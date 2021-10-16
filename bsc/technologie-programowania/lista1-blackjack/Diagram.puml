@@ -1,0 +1,30 @@
+@startuml
+
+
+abstract class Player
+class CpuPlayer
+class GameManager
+enum Card
+
+Player <|- GameManager : manages
+Player <|--CpuPlayer : playing automaticly
+Card <|- Player : is used for game
+CpuPlayer <|- GameManager : manages
+
+class Player{
+    Card [] hand
+    draw()
+    call()
+    evaluate()
+}
+class CpuPlayer{
+    analyze(Player opponent)
+}
+enum Card{
+    1,2,...,10,J,Q,K,A
+}
+class GameManager{
+
+}
+
+@enduml
