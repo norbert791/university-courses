@@ -8,7 +8,7 @@ public class Player {
         hand.add(Card.createRandom());
         hand.sort(Comparator.comparingInt(Card::getValue));
     }
-    public Player(){draw();draw();}
+    public Player(){ draw(); draw(); }
     public final String showHand(){
         StringBuilder result = new StringBuilder();
         for (Card card:hand) {
