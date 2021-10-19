@@ -1,6 +1,10 @@
 package blackjack;
 import java.util.Scanner;
 
+/**
+ * This class manages our game.
+ * This comment is added to test git push
+ */
 public class GameManager {
     private static final Scanner input = new Scanner(System.in);
     public static void main(final String [] args) {
