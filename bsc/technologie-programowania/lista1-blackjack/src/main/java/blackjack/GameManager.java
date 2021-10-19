@@ -4,6 +4,7 @@ import java.util.Scanner;
 /**
  * This class manages our game.
  * This comment is added to test git push
+ * I am really sorry
  */
 public class GameManager {
     private static final Scanner input = new Scanner(System.in);
