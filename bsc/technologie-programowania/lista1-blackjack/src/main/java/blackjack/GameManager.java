@@ -12,9 +12,9 @@ public class GameManager {
             p = " again";
             s = input.nextLine();
             switch (s) {
-                case "Y":
+                case "y":
                     break;
-                case "N":
+                case "n":
                     return;
                 default:
                     continue;
