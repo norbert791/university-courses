@@ -1,5 +1,6 @@
 @startuml
 'https://plantuml.com/class-diagram
+skinparam classAttributeIconSize 0
 
 Class Master
 Interface Client
@@ -8,30 +9,41 @@ Interface PDFGenerator
 Interface DataBaseManager
 Interface GUI
 
+Client --> Master
+DataBaseManager ..|> Master : uses
+PDFGenerator ..|> Master : uses
+Invoice --> Client
+GUI <-- Master
+
 Class Master{
-    clients : List
-    invoices : Invoice
-    dataBase : DataBaseManager
-    generator : PDFGenerator
+    - clients : List
+    - invoices : Invoice
+    - dataBase : DataBaseManager
+    - generator : PDFGenerator
 }
 
 Interface GUI{
-
+    + importDataBase() : void
+    + printInvoice() : void
+    + showInvoice() : void
+    + createInvoice() : void
 }
 
 Interface Client{
-    getInvoices() : List
-    getData() : List
+    + getInvoices() : List
+    + getData() : List
+    + AddInvoice() : void
 }
 
 Interface Invoice{
-    getData() : List
-    getClient() : List
+    + getData() : List
 }
 
 Interface PDFGenerator{
+    + generatePdf() : void
 }
 
 Interface DataBaseManager{
+    + importData() : void
 }
 @enduml
