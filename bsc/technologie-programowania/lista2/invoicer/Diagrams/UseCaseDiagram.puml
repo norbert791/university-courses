@@ -1,0 +1,12 @@
+@startuml
+'https://plantuml.com/use-case-diagram
+
+Użytkownik as user
+(Wyświetlanie faktur) as view
+(Dodanie Faktury) as Add
+
+
+user --> (view)
+(view) <|-- (Add) : extends
+
+@enduml
