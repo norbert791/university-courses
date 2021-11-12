@@ -1,2 +1,4 @@
-package wppt.invoicer;public interface PDFGenerator {
+package wppt.invoicer;
+
+public interface PDFGenerator {
 }

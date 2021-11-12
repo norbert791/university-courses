@@ -7,22 +7,33 @@ Interface Client
 Interface Invoice
 Interface PDFGenerator
 Interface DataBaseManager
-Interface GUI
+Interface UserInterface
 
-Client --> Master
+Client --> Master : managed by >
 DataBaseManager ..|> Master : uses
 PDFGenerator ..|> Master : uses
 Invoice --> Client
-GUI <-- Master
+UserInterface <-- Master : controlled by <
 
 Class Master{
     - clients : List
-    - invoices : Invoice
     - dataBase : DataBaseManager
     - generator : PDFGenerator
+    __
+    + importDataBase() : void
+    + exportDataBase() : void
+    + getClients() : List
+    + printInvoice() : List
+    + createInvoice() : List
+    + addClient() : void
+    + removeClient() : void
+    ..getClients() overloads..
+        + getInvoices(String) : List
+        + getInvoices(Client) : List
+        + getInvoices() : List
 }
 
-Interface GUI{
+Interface UserInterface{
     + importDataBase() : void
     + printInvoice() : void
     + showInvoice() : void
@@ -37,6 +48,7 @@ Interface Client{
 
 Interface Invoice{
     + getData() : List
+    + createInvoice() : List
 }
 
 Interface PDFGenerator{
@@ -45,5 +57,6 @@ Interface PDFGenerator{
 
 Interface DataBaseManager{
     + importData() : void
+    + exportData() : void
 }
 @enduml

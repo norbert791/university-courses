@@ -1,7 +1,9 @@
 package wppt.invoicer;
 
-public interface Clients {
-    public Invoice[] getInvoices();
+import java.util.Collection;
+
+public interface Client {
+    public Invoice [] getInvoices();
     public String [] getData();
-    public void addInvoice();
+    public void addInvoice(String [] data);
 }

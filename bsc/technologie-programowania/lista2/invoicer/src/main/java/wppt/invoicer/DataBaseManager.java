@@ -1,2 +1,4 @@
-package wppt.invoicer;public interface DataBaseManager {
+package wppt.invoicer;
+
+public interface DataBaseManager {
 }
