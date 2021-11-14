@@ -3,8 +3,8 @@
 skinparam classAttributeIconSize 0
 
 Class Master
-Interface Client
-Interface Invoice
+Class Client
+Class Invoice
 Interface PDFGenerator
 Interface DataBaseManager
 Interface UserInterface
@@ -40,13 +40,13 @@ Interface UserInterface{
     + createInvoice() : void
 }
 
-Interface Client{
+class Client{
     + getInvoices() : List
     + getData() : List
     + AddInvoice() : void
 }
 
-Interface Invoice{
+class Invoice{
     + getData() : List
     + createInvoice() : List
 }

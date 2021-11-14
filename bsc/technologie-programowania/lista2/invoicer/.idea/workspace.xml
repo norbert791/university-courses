@@ -6,6 +6,7 @@
   <component name="ChangeListManager">
     <list default="true" id="5680cfe8-f148-48e0-9241-5b0617b96aab" name="Changes" comment="">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/diagrams/ClassDiagram.puml" beforeDir="false" afterPath="$PROJECT_DIR$/diagrams/ClassDiagram.puml" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
