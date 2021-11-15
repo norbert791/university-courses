@@ -28,6 +28,8 @@ public class InvoiceBuilder {
                 quantitySpecifier, taxCalculator.tax(id),
                 taxCalculator.taxedPrice(id)));
     }
+    public void removeItem(int index) throws IndexOutOfBoundsException {
+        items.remove(index);}
 
     /**
      * Creates invoice based on item list.
@@ -40,5 +42,8 @@ public class InvoiceBuilder {
     public Invoice createInvoice(final String nip, final String name,
                                  final String lastName, final String address, final String date) {
         return new Invoice(items, nip, name, lastName, address, date);
+    }
+    public Invoice createInvoice(final Customer customer, final String date){
+        return new Invoice(customer,items,date);
     }
 }

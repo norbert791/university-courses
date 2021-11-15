@@ -30,7 +30,7 @@ public class Invoice {
      */
     private String date;
     /**
-     * The only allowed constructor.
+     * The constructor utilizing customer's raw data
      * @param items Items that are to be added to the Invoice
      * @param nip Nip of the customer
      * @param name Name of the customer
@@ -47,26 +47,29 @@ public class Invoice {
         this.address = address;
         this.date = date;
     }
-    private Invoice() { }
 
+    /**
+     * The constructor utilizing customer's object data
+     * @param customer Customer whose data will be included in the Invoice
+     * @param items Customer's items
+     * @param date The date of transaction, given in arbitrary format
+     */
+    public Invoice(final Customer customer, final ArrayList<Item> items,String date){
+        this.items = items.toArray(new Item[0]);
+        this.nip = customer.getNip();
+        this.name = customer.getName();
+        this.lastName = customer.getLastName();
+        this.address = customer.getAddress();
+        this.date = date;
+    }
+    private Invoice() { }
     public final Item[] getItems() { return items.clone(); }
     public final String getName() { return name; }
     public final String getLastName() { return lastName; }
     public final String getNip() { return nip; }
     public final String getAddress() { return address; }
     public final String getDate() { return  address; }
-
-    /**
-     * Return String containing all the invoice's data
-     * @return String with  invoice's data
-     */
-    public final String[] getInvoiceString(){
-        ArrayList<String> result = new ArrayList<>();
-        result.add(nip + "|" + name + "|" +
-                lastName + "|" + address + date);
-        for(Item item : items){
-            result.add(item.getItemString());
-        }
-        return result.toArray(new String[0]);
+    public final String[][] getInfoArray(){
+        String[] customerData = new String[]{ "#", nip, name, lastname, address }
     }
 }

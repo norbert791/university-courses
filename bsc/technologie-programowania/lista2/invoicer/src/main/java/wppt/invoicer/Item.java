@@ -67,4 +67,9 @@ public class Item {
                 + tax + "|" + String.valueOf(totalPrice);
 
     }
+    public final String[] getInfoArray(){
+        String[] result = new String[]{String.valueOf(id), name, String.valueOf(unitPrice),
+                String.valueOf(quantity), quantitySpecifier, tax, String.valueOf(totalPrice)};
+        return result;
+    }
 }
