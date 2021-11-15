@@ -91,7 +91,18 @@ public class Customer {
     public Invoice[] getInvoices() {
         return invoices.toArray(new Invoice[0]);
     }
+
+    /**
+     * Shows all data in single String devided with '|'
+     * @return single String containing all the invoice's data
+     */
     public String showData() {
         return nip + "|" + name + "|" + lastName + "|" + address;
+    }
+    public String[] showInvoices{
+        ArrayList<String>result = new ArrayList<>();
+        for(Invoice invoice : invoices ){
+            result.add(invoice.getInvoiceString());
+        }
     }
 }

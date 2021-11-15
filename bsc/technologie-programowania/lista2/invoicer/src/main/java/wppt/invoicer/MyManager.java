@@ -40,6 +40,7 @@ public class MyManager implements CustomerManager{
     }
     @Override
     public String[] getInvoices(int orderingNumber) throws IndexOutOfBoundsException {
-
+        Customer temp = customers.get(orderingNumber);
+        temp.showData();
     }
 }

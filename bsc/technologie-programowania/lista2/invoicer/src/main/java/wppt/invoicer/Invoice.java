@@ -55,6 +55,11 @@ public class Invoice {
     public final String getNip() { return nip; }
     public final String getAddress() { return address; }
     public final String getDate() { return  address; }
+
+    /**
+     * Return String containing all the invoice's data
+     * @return String with  invoice's data
+     */
     public final String[] getInvoiceString(){
         ArrayList<String> result = new ArrayList<>();
         result.add(nip + "|" + name + "|" +
