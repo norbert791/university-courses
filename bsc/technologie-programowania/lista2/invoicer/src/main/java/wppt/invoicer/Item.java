@@ -48,6 +48,18 @@ public class Item {
         this.unitPrice = unitPrice;
         this.quantity = quantity;
         this.quantitySpecifier = quantitySpecifier;
+        this.tax = tax;
+        this.totalPrice = totalPrice;
+    }
+    Item(final int id, final String name, final float unitPrice,
+         final float quantity, final String quantitySpecifier){
+        this.id = id;
+        this.name = name;
+        this.unitPrice = unitPrice;
+        this.quantity = quantity;
+        this.quantitySpecifier = quantitySpecifier;
+        this.tax = "None";
+        this.totalPrice = quantity * unitPrice;
     }
     public final int getId() { return id; }
     public final String getName() { return name; }

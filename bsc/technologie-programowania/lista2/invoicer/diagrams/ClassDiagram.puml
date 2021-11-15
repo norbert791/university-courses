@@ -15,7 +15,7 @@ Interface UI
 Interface DataBaseManager
 Interface PDFPrinter
 
-CustomerManager "1" -- "*" Terminal : Input/Output
+CustomerManager "1" -- "*" Terminal : Mediates between other elements
 Invoice "*" --> "1" Customer
 Item "*" --> "1" InvoiceBuilder
 Customer ..> MyManager
@@ -40,11 +40,11 @@ Class Terminal{
 
 Interface CustomerManager{
     selectCustomer(int) : void
-    CreateInvoice() : void
-    addItem(<<ItemFields>>) : void
-    getInvoices(int) : <String>Matrix
-    getInvoices() : <String>Matrix
-    getCustomers() : <String> Matrix
+    CreateInvoice(String date) : void
+    addItem(Item) : void
+    getInvoices(int) : Invoice List
+    getInvoices() : Invoice List
+    getCustomers() : Customer List
 }
 
 Class Customer{

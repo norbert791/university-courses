@@ -8,11 +8,11 @@ public class InvoiceBuilder {
     /**
      * Used for determining and calculating tax rates.
      */
-    private TaxMaster taxCalculator; //TODO add taxCalculator
+    private final TaxMaster taxCalculator = new SimpleTax();
     /**
      * List containing Items that are to be added to the invoice.
      */
-    private ArrayList<Item> items;
+    private ArrayList<Item> items = new ArrayList<>();
 
     /**
      * Adds item to the invoice that is currently built.
@@ -26,11 +26,25 @@ public class InvoiceBuilder {
                         final float quantity, final String quantitySpecifier) {
         items.add(new Item(id, name, unitPrice, quantity,
                 quantitySpecifier, taxCalculator.tax(id),
-                taxCalculator.taxedPrice(id)));
+                taxCalculator.taxedPrice(id, unitPrice,quantity)));
     }
     public void removeItem(int index) throws IndexOutOfBoundsException {
         items.remove(index);}
 
+    /**
+     * Create and add to the list of items new item with given
+     * item's data expanded with tax name(s) and totalPrice
+     * after applying taxes
+     * @param item item that should be appended to the invoice being built.
+     */
+    public void addItem(final Item item){
+        // This method utilizes item's data and taxCalculator to create and add
+        // item with tax(es) names and taxed total price
+        items.add(new Item(item.getId(), item.getName(), item.getUnitPrice(),
+                item.getQuantity(), item.getQuantitySpecifier(),
+                taxCalculator.tax(item.getId()),
+                taxCalculator.taxedPrice(item.getId(), item.getUnitPrice(), item.getQuantity())));
+    }
     /**
      * Creates invoice based on item list.
      * @param nip customer's nip.
@@ -45,5 +59,8 @@ public class InvoiceBuilder {
     }
     public Invoice createInvoice(final Customer customer, final String date){
         return new Invoice(customer,items,date);
+    }
+    public void flushItems(){
+        items = new ArrayList<>();
     }
 }

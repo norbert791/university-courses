@@ -1,6 +1,6 @@
 package wppt.invoicer;
 
-import java.util.ArrayList;
+import java.util.*;
 
 public class MyManager implements CustomerManager{
     private ArrayList<Customer> customers = new ArrayList<>();
@@ -8,38 +8,54 @@ public class MyManager implements CustomerManager{
     private InvoiceBuilder builder = new InvoiceBuilder();
 
     @Override
-    public void addItem(int id, String name, float unitPrice,
-                        float quantity, String quantitySpecifier){
-        builder.addItem(id, name, unitPrice, quantity, quantitySpecifier);
+    public void addItem(Item item){
+        builder.addItem(item);
     }
 
     @Override
     public void selectCustomer(int index) throws IndexOutOfBoundsException {
             selectedCustomer = customers.get(index);
     }
+
     @Override
     public void createInvoice(String date) throws NullPointerException{
-        if (selectedCustomer == null){
+        if (selectedCustomer == null) {
             throw new NullPointerException("No customer selected");
         }
-    }
-    @Override
-    public void createInvoice(String nip, String name, String lastName, String address, String date){
-        for (Customer customer : customers) {
-            if (nip.equals(customer.getNip())) {
-                selectedCustomer = customer;
-                customer.addInvoice(builder.createInvoice(customer, date));
-                break;
-            }
-        }
-        Customer temp = new Customer(nip, name, lastName, address);
-        customers.add(temp);
-        selectedCustomer = temp;
-        temp.addInvoice(builder.createInvoice(temp, address));
+        selectedCustomer.addInvoice(builder.createInvoice(selectedCustomer,date));
+        builder.flushItems();
     }
 
     @Override
-    public String[][] getInvoices(int index) throws IndexOutOfBoundsException {
-        ArrayList<String[]> temp = new ArrayList<>();
+    public Invoice[] getInvoices(int index) throws IndexOutOfBoundsException {
+        return customers.get(index).getInvoices();
+    }
+
+    @Override
+    public Invoice[] getInvoices() {
+        ArrayList<Invoice> result = new ArrayList<>();
+        for (Customer customer : customers){
+            result.addAll(Arrays.asList(customer.getInvoices()));
+        }
+        return result.toArray(new Invoice[0]);
+    }
+
+    @Override
+    public Customer[] getCustomers() {
+        return customers.toArray(new Customer[0]);
+    }
+
+    @Override
+    public void createInvoice(Customer newCustomer, String date) {
+        for (Customer customer : customers) {
+            if(newCustomer.getNip().equals(customer.getNip())){
+                selectedCustomer = customer;
+                createInvoice(date);
+                return;
+            }
+        }
+        selectedCustomer = newCustomer;
+        customers.add(newCustomer);
+        createInvoice(date);
     }
 }

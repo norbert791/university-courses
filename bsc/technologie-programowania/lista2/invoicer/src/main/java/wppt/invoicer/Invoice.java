@@ -68,8 +68,5 @@ public class Invoice {
     public final String getLastName() { return lastName; }
     public final String getNip() { return nip; }
     public final String getAddress() { return address; }
-    public final String getDate() { return  address; }
-    public final String[][] getInfoArray(){
-        String[] customerData = new String[]{ "#", nip, name, lastname, address }
-    }
+    public final String getDate() { return  date; }
 }
