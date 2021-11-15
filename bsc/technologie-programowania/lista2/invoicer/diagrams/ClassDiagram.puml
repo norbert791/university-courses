@@ -2,61 +2,90 @@
 'https://plantuml.com/class-diagram
 skinparam classAttributeIconSize 0
 
-Class Master
-Class Client
+Class Item
 Class Invoice
-Interface PDFGenerator
+Class Customer
+Class InvoiceBuilder
+Interface CustomerManager
+Class Terminal
+Class NewCustomer
+Class MyManager
+Interface TaxMaster
+Interface UI
 Interface DataBaseManager
-Interface UserInterface
+Interface PDFPrinter
 
-Client --> Master : managed by >
-DataBaseManager ..|> Master : uses
-PDFGenerator ..|> Master : uses
-Invoice --> Client
-UserInterface <-- Master : controlled by <
+CustomerManager "1" -- "*" Terminal : Input/Output
+Invoice "*" --> "1" Customer
+Item "*" --> "1" InvoiceBuilder
+Customer ..> MyManager
+InvoiceBuilder ..> MyManager
+MyManager --|> CustomerManager : implements
+TaxMaster ..> InvoiceBuilder
+UI ..> Terminal
+PDFPrinter ..> Terminal
+MyManager --|> DataBaseManager: implements
+NewCustomer --+ Terminal
+Item --> Invoice
+DataBaseManager "1" --> "*" Terminal : database management
 
-Class Master{
-    - clients : List
-    - dataBase : DataBaseManager
-    - generator : PDFGenerator
-    __
-    + importDataBase() : void
-    + exportDataBase() : void
-    + getClients() : List
-    + printInvoice() : List
-    + createInvoice() : List
-    + addClient() : void
-    + removeClient() : void
-    ..getClients() overloads..
-        + getInvoices(String) : List
-        + getInvoices(Client) : List
-        + getInvoices() : List
+Class Terminal{
+    showCustomers() : String
+    showInvoices() : String
+    showInvoices(Int) : String
+    addItem(<<String>>) : void
+    CreateInvoice() : void
+    CreateInvoice(int) : void
 }
 
-Interface UserInterface{
-    + importDataBase() : void
-    + printInvoice() : void
-    + showInvoice() : void
-    + createInvoice() : void
+Interface CustomerManager{
+    selectCustomer(int) : void
+    CreateInvoice() : void
+    addItem(<<ItemFields>>) : void
+    getInvoices(int) : <String>Matrix
+    getInvoices() : <String>Matrix
+    getCustomers() : <String> Matrix
 }
 
-class Client{
-    + getInvoices() : List
-    + getData() : List
-    + AddInvoice() : void
+Class Customer{
+    nip : String
+    address : String
+    firstName : String
+    lastName : String
+    AddInvoice() : void
+    showData() : <String>List
 }
 
-class Invoice{
-    + getData() : List
-    + createInvoice() : List
+Class Invoice{
+    <CustomerFields>
+    --
+    items : <TaxedItem> List
 }
-
-Interface PDFGenerator{
-    + generatePdf() : void
+Class Item{
+    id : Int
+    name : String
+    unitPrice : float
+    quantity : float
+    quantitySpecifier : String
+    tax : String
+    totalPrice : int
 }
-
+Interface TaxMaster{
+    TaxedPrice(int) : float
+    tax(int) : String
+}
+Class InvoiceBuilder{
+    items : Item
+    AddItem (String List) : void
+    CreateInvoice(<<Customer Data>>) : Invoice
+}
+Class MyManager{
+    customers : <Customer> ArrayList
+    selectedCustomer : Customer
+    builder : InvoiceBuilder
+}
 Interface DataBaseManager{
-    + importData() : void
-    + exportData() : void
+    exportData() : void
+    importData() : void
 }
 @enduml
