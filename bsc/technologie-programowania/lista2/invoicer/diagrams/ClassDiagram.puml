@@ -88,4 +88,9 @@ Interface DataBaseManager{
     exportData() : void
     importData() : void
 }
+Interface UI{
+    printInvoices();
+    printInvoices(int);
+    printClients();
+}
 @enduml

@@ -6,14 +6,14 @@ public interface CustomerManager {
      * @param index Customer's index on the customer list.
      * @throws IndexOutOfBoundsException equal or larger to number of customers in the system.
      */
-    public void selectCustomer(int index) throws ArrayIndexOutOfBoundsException;
+    public void selectCustomer(int index) throws IndexOutOfBoundsException;
 
     /**
      * Ads item to the cart. The "cart" may be used to create invoice for selected customer.
      * @param item - item to be added to the current order.
      */
     public void addItem(Item item);
-    public Invoice[] getInvoices(int index) throws ArrayIndexOutOfBoundsException;
+    public Invoice[] getInvoices(int index) throws IndexOutOfBoundsException;
     public Invoice[] getInvoices();
     public Customer[] getCustomers();
 
