@@ -183,7 +183,7 @@ public class MyUI implements UserInterface{
         Panel panel = new Panel();
         Table<String> customer = new Table<String>("L. porz.", "NIP", "Imie", "Nazwisko", "Adres");
         for(int i = 0; i < customers.length; i++){
-            customer.getTableModel().addRow(String.valueOf(i + 1), customers[i].getNip(), customers[i].getName(),
+            customer.getTableModel().addRow(String.valueOf(i), customers[i].getNip(), customers[i].getName(),
                     customers[i].getLastName(), customers[i].getAddress());
         }
         panel.setLayoutManager(new GridLayout(1));

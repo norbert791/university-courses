@@ -35,19 +35,20 @@ public class Terminal {
                 System.out.println("New Invoice : 4");
                 System.out.println("add new Invoice to the selected customer : 5");
                 System.out.println("Clear the list of items : 6");
-                System.out.println("Print Invoices of selected customer :7");
+                System.out.println("Print Invoices of [insert number] customer :7");
                 System.out.println("Print all invoices : 8");
                 System.out.println("Exit: 11");
-                choice = input.nextInt();
+
+                choice = Integer.parseInt(input.next());
                 switch(choice){
                     case 1 -> ui.addItem(this);
-                    case 2 -> {int i = input.nextInt(); manager.selectCustomer(i);}
+                    case 2 -> {int i = Integer.parseInt(input.next()); manager.selectCustomer(i);}
                     case 3 -> ui.printCustomers(manager.getCustomers());
                     case 4 -> ui.createInvoice(this);
                     case 5 -> {String tempDate = input.next(); manager.createInvoice(tempDate);}
                     case 6 -> manager.flush();
-                    case 7 -> ui.printInvoices(getInvoices());
-                    case 8 -> {int i = input.nextInt(); ui.printInvoices(getInvoices(i));}
+                    case 7 -> {int i = Integer.parseInt(input.next()); ui.printInvoices(getInvoices(i));}
+                    case 8 -> ui.printInvoices(getInvoices());
                     case 11 -> {System.exit(0);}
                     default -> {System.out.println("Nie  poprawna opcja");}
                 }
@@ -61,9 +62,12 @@ public class Terminal {
             catch (InputMismatchException e){
                 System.out.println("Nie poprawny argument funkcji");
             }
+            catch (NumberFormatException e){
+                System.out.println("Niepoprawny format argumentu");
+            }
         }
     }
-    public void main(String args[]){
+    public static void main(String[] args){
         Terminal terminal = new Terminal();
         terminal.run();
     }

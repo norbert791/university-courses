@@ -5,16 +5,11 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="5680cfe8-f148-48e0-9241-5b0617b96aab" name="Changes" comment="">
-      <change afterPath="$PROJECT_DIR$/src/main/java/wppt/invoicer/SimpleTax.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.gitignore" beforeDir="false" afterPath="$PROJECT_DIR$/.gitignore" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/compiler.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/compiler.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/diagrams/ClassDiagram.puml" beforeDir="false" afterPath="$PROJECT_DIR$/diagrams/ClassDiagram.puml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/wppt/invoicer/CustomerManager.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/wppt/invoicer/CustomerManager.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/wppt/invoicer/Invoice.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/wppt/invoicer/Invoice.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/wppt/invoicer/InvoiceBuilder.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/wppt/invoicer/InvoiceBuilder.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/wppt/invoicer/Item.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/wppt/invoicer/Item.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/wppt/invoicer/MyManager.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/wppt/invoicer/MyManager.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/wppt/invoicer/TaxMaster.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/wppt/invoicer/TaxMaster.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/test/java/wppt/invoicer/MasterTest.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/test/java/wppt/invoicer/MyManagerTest.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/wppt/invoicer/MyUI.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/wppt/invoicer/MyUI.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/wppt/invoicer/Terminal.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/wppt/invoicer/Terminal.java" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -24,8 +19,8 @@
   <component name="FileTemplateManagerImpl">
     <option name="RECENT_TEMPLATES">
       <list>
-        <option value="Interface" />
         <option value="Class" />
+        <option value="Interface" />
       </list>
     </option>
   </component>
@@ -53,11 +48,15 @@
     <property name="project.structure.last.edited" value="Modules" />
     <property name="project.structure.proportion" value="0.0" />
     <property name="project.structure.side.proportion" value="0.0" />
+    <property name="run.code.analysis.last.selected.profile" value="pProject Default" />
     <property name="settings.editor.selected.configurable" value="org.infernus.idea.checkstyle.CheckStyleConfigurable" />
   </component>
   <component name="RecentsManager">
     <key name="CreateClassDialog.RecentsKey">
       <recent name="wppt.invoicer" />
+    </key>
+    <key name="MoveFile.RECENT_KEYS">
+      <recent name="$PROJECT_DIR$" />
     </key>
     <key name="MoveClassesOrPackagesDialog.RECENTS_KEY">
       <recent name="wppt.invoicer" />
@@ -68,7 +67,33 @@
       <command value="mvn test" />
     </option>
   </component>
-  <component name="RunManager">
+  <component name="RunManager" selected="Application.Terminal">
+    <configuration name="MyUI" type="Application" factoryName="Application" temporary="true" nameIsGenerated="true">
+      <option name="MAIN_CLASS_NAME" value="wppt.invoicer.MyUI" />
+      <module name="invoicer" />
+      <extension name="coverage">
+        <pattern>
+          <option name="PATTERN" value="wppt.invoicer.*" />
+          <option name="ENABLED" value="true" />
+        </pattern>
+      </extension>
+      <method v="2">
+        <option name="Make" enabled="true" />
+      </method>
+    </configuration>
+    <configuration name="Terminal" type="Application" factoryName="Application" temporary="true" nameIsGenerated="true">
+      <option name="MAIN_CLASS_NAME" value="wppt.invoicer.Terminal" />
+      <module name="invoicer" />
+      <extension name="coverage">
+        <pattern>
+          <option name="PATTERN" value="wppt.invoicer.*" />
+          <option name="ENABLED" value="true" />
+        </pattern>
+      </extension>
+      <method v="2">
+        <option name="Make" enabled="true" />
+      </method>
+    </configuration>
     <configuration name="All in invoicer" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
       <module name="invoicer" />
       <option name="PACKAGE_NAME" value="" />
@@ -77,9 +102,42 @@
         <option name="Make" enabled="true" />
       </method>
     </configuration>
+    <configuration name="UITest" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
+      <module name="invoicer" />
+      <extension name="coverage">
+        <pattern>
+          <option name="PATTERN" value="wppt.invoicer.*" />
+          <option name="ENABLED" value="true" />
+        </pattern>
+      </extension>
+      <option name="PACKAGE_NAME" value="wppt.invoicer" />
+      <option name="MAIN_CLASS_NAME" value="wppt.invoicer.UITest" />
+      <option name="TEST_OBJECT" value="class" />
+      <method v="2">
+        <option name="Make" enabled="true" />
+      </method>
+    </configuration>
+    <configuration name="wppt.invoicer in invoicer" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
+      <module name="invoicer" />
+      <extension name="coverage">
+        <pattern>
+          <option name="PATTERN" value="wppt.invoicer.*" />
+          <option name="ENABLED" value="true" />
+        </pattern>
+      </extension>
+      <option name="PACKAGE_NAME" value="wppt.invoicer" />
+      <option name="TEST_OBJECT" value="package" />
+      <method v="2">
+        <option name="Make" enabled="true" />
+      </method>
+    </configuration>
     <recent_temporary>
       <list>
+        <item itemvalue="Application.Terminal" />
+        <item itemvalue="JUnit.wppt.invoicer in invoicer" />
+        <item itemvalue="JUnit.UITest" />
         <item itemvalue="JUnit.All in invoicer" />
+        <item itemvalue="Application.MyUI" />
       </list>
     </recent_temporary>
   </component>
