@@ -7,6 +7,7 @@ import java.util.Scanner;
 public class Terminal {
     private final CustomerManager manager = new MyManager();
     private final UserInterface ui = new MyUI();
+    private final DbManager db = new DbManager();
     public final Customer[] getCustomers() {
         return manager.getCustomers();
     }
@@ -22,7 +23,7 @@ public class Terminal {
     public final void createInvoice(Customer customer, String date) {
         manager.createInvoice(customer, date);
     }
-    public void run() {
+    public final void run() {
         boolean works = true;
         Scanner input = new Scanner(System.in);
         int choice;
@@ -37,7 +38,10 @@ public class Terminal {
                 System.out.println("Clear the list of items : 6");
                 System.out.println("Print Invoices of [insert number] customer :7");
                 System.out.println("Print all invoices : 8");
-                System.out.println("Exit: 11");
+                System.out.println("Import from DB: 9");
+                System.out.println("Export to DB : 10");
+                System.out.println("Connect to DB : 11");
+                System.out.println("Exit: 12");
 
                 choice = Integer.parseInt(input.next());
                 switch(choice){
@@ -49,7 +53,10 @@ public class Terminal {
                     case 6 -> manager.flush();
                     case 7 -> {int i = Integer.parseInt(input.next()); ui.printInvoices(getInvoices(i));}
                     case 8 -> ui.printInvoices(getInvoices());
-                    case 11 -> {System.exit(0);}
+                    case 9 -> db.importDataBase();
+                    case 10 -> db.exportDataBase();
+                    case 11 -> db.connect("");
+                    case 12 -> {System.exit(0);}
                     default -> {System.out.println("Nie  poprawna opcja");}
                 }
             }
