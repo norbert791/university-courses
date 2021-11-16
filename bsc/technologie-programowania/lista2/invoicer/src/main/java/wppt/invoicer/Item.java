@@ -52,7 +52,7 @@ public class Item {
         this.totalPrice = totalPrice;
     }
     Item(final int id, final String name, final float unitPrice,
-         final float quantity, final String quantitySpecifier){
+         final float quantity, final String quantitySpecifier) {
         this.id = id;
         this.name = name;
         this.unitPrice = unitPrice;
@@ -62,26 +62,25 @@ public class Item {
         this.totalPrice = quantity * unitPrice;
     }
     public final int getId() { return id; }
-    public final String getName() { return name; }
-    public final float getUnitPrice() { return unitPrice; }
-    public final float getQuantity() { return quantity; }
-    public final String getQuantitySpecifier() { return quantitySpecifier; }
-    public final String getTax() { return tax; }
-    public final float getTotalPrice() { return totalPrice; }
 
-    /**
-     * Return string containing all item data packed
-     * @return String with all item's data
-     */
-    public final String getItemString(){
-        return String.valueOf(id) + "|" + name + "|" + String.valueOf(unitPrice)
-                + "|" + String.valueOf(quantity) + String.valueOf(quantitySpecifier) + "|"
-                + tax + "|" + String.valueOf(totalPrice);
+    public final String getName() {
+        return name; }
+    public final float getUnitPrice() {
+        return unitPrice; }
+    public final float getQuantity() {
+        return quantity; }
+    public final String getQuantitySpecifier() {
+        return quantitySpecifier; }
+    public final String getTax() {
+        return tax; }
+    public final float getTotalPrice() {
+        return totalPrice; }
 
-    }
-    public final String[] getInfoArray(){
-        String[] result = new String[]{String.valueOf(id), name, String.valueOf(unitPrice),
-                String.valueOf(quantity), quantitySpecifier, tax, String.valueOf(totalPrice)};
+    public final String[] getInfoArray() {
+        String[] result = new String[]{String.valueOf(id), name,
+                String.valueOf(unitPrice),
+                String.valueOf(quantity), quantitySpecifier, tax,
+                String.valueOf(totalPrice)};
         return result;
     }
 }

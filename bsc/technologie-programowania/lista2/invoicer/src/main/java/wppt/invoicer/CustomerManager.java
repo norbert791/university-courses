@@ -4,25 +4,45 @@ public interface CustomerManager {
     /**
      * Selects a customer by list index on the list.
      * @param index Customer's index on the customer list.
-     * @throws IndexOutOfBoundsException equal or larger to number of customers in the system.
+     * @throws IndexOutOfBoundsException equal or
+     * larger to number of customers in the system.
      */
-    public void selectCustomer(int index) throws IndexOutOfBoundsException;
+    void selectCustomer(int index) throws IndexOutOfBoundsException;
 
     /**
-     * Ads item to the cart. The "cart" may be used to create invoice for selected customer.
+     * Ads item to the cart. The "cart" may be used to create
+     * invoice for selected customer.
      * @param item - item to be added to the current order.
      */
-    public void addItem(Item item);
-    public Invoice[] getInvoices(int index) throws IndexOutOfBoundsException;
-    public Invoice[] getInvoices();
-    public Customer[] getCustomers();
+    void addItem(Item item);
 
     /**
-     * Creates invoice assigned to the selected customer
+     * Gets invoices of target customer.
+     * @param index customer's index on ist
+     * @return Array containing customer's invoices
+     * @throws IndexOutOfBoundsException When customers' list
+     * is shorter tha
+     */
+    Invoice[] getInvoices(int index) throws IndexOutOfBoundsException;
+
+    /**
+     * Get all invoices.
+     * @return Array containing every customer's invoices
+     */
+    Invoice[] getInvoices();
+
+    /**
+     * Get all customers.
+     * @return Array containing all customers' invoices.
+     */
+    Customer[] getCustomers();
+
+    /**
+     * Creates invoice assigned to the selected customer.
      * @param date The date of transaction.
      * @throws NullPointerException when no customer has been selected
      */
-    public void createInvoice(String date) throws NullPointerException;
+    void createInvoice(String date) throws NullPointerException;
 
     /**
      * Creates invoice using new customer.
@@ -32,6 +52,10 @@ public interface CustomerManager {
      * @param newCustomer customer to whom the invoice will be added.
      * @param date the date of transaction
      */
-    public void createInvoice(Customer newCustomer, String date);
-    public void flush();
+    void createInvoice(Customer newCustomer, String date);
+
+    /**
+     * Flushes current list of items.
+     */
+    void flush();
 }

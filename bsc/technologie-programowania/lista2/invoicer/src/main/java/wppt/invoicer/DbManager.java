@@ -1,6 +1,6 @@
 package wppt.invoicer;
 
-public class DbManager implements DataBaseManager{
+public class DbManager implements DataBaseManager {
     @Override
     public void connect(String url) {
         return;

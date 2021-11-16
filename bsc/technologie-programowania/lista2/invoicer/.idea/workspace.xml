@@ -5,12 +5,18 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="5680cfe8-f148-48e0-9241-5b0617b96aab" name="Changes" comment="">
-      <change afterPath="$PROJECT_DIR$/src/main/java/wppt/invoicer/DbManager.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/test/java/wppt/invoicer/DBTest.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/wppt/invoicer/Customer.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/wppt/invoicer/Customer.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/wppt/invoicer/CustomerManager.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/wppt/invoicer/CustomerManager.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/main/java/wppt/invoicer/DataBaseManager.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/wppt/invoicer/DataBaseManager.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/wppt/invoicer/DbManager.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/wppt/invoicer/DbManager.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/wppt/invoicer/InvoiceBuilder.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/wppt/invoicer/InvoiceBuilder.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/wppt/invoicer/Item.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/wppt/invoicer/Item.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/wppt/invoicer/MyManager.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/wppt/invoicer/MyManager.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/wppt/invoicer/MyUI.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/wppt/invoicer/MyUI.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/wppt/invoicer/SimpleTax.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/wppt/invoicer/SimpleTax.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/main/java/wppt/invoicer/Terminal.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/wppt/invoicer/Terminal.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/test/java/wppt/invoicer/MyManagerTest.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/test/java/wppt/invoicer/MyManagerTest.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/wppt/invoicer/UserInterface.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/wppt/invoicer/UserInterface.java" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />

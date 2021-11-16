@@ -27,7 +27,7 @@ public class Terminal {
         boolean works = true;
         Scanner input = new Scanner(System.in);
         int choice;
-        while(works){
+        while(works) {
             try{
                 System.out.println("Select option:");
                 System.out.println("Add Item(s) : 1");
@@ -46,35 +46,35 @@ public class Terminal {
                 choice = Integer.parseInt(input.next());
                 switch(choice){
                     case 1 -> ui.addItem(this);
-                    case 2 -> {int i = Integer.parseInt(input.next()); manager.selectCustomer(i);}
+                    case 2 -> { int i = Integer.parseInt(input.next()); manager.selectCustomer(i); }
                     case 3 -> ui.printCustomers(manager.getCustomers());
                     case 4 -> ui.createInvoice(this);
-                    case 5 -> {String tempDate = input.next(); manager.createInvoice(tempDate);}
+                    case 5 -> { String tempDate = input.next(); manager.createInvoice(tempDate); }
                     case 6 -> manager.flush();
-                    case 7 -> {int i = Integer.parseInt(input.next()); ui.printInvoices(getInvoices(i));}
+                    case 7 -> { int i = Integer.parseInt(input.next()); ui.printInvoices(getInvoices(i)); }
                     case 8 -> ui.printInvoices(getInvoices());
                     case 9 -> db.importDataBase();
                     case 10 -> db.exportDataBase();
                     case 11 -> db.connect("");
-                    case 12 -> {System.exit(0);}
-                    default -> {System.out.println("Nie  poprawna opcja");}
+                    case 12 -> { System.exit(0); }
+                    default -> { System.out.println("Nie  poprawna opcja"); }
                 }
             }
             catch (IOException e){
                 System.out.println(e.getMessage());
             }
-            catch (IndexOutOfBoundsException e){
+            catch (IndexOutOfBoundsException e) {
                 System.out.println("Incorrect customer");
             }
-            catch (InputMismatchException e){
+            catch (InputMismatchException e) {
                 System.out.println("Nie poprawny argument funkcji");
             }
-            catch (NumberFormatException e){
+            catch (NumberFormatException e) {
                 System.out.println("Niepoprawny format argumentu");
             }
         }
     }
-    public static void main(String[] args){
+    public static void main(String[] args) {
         Terminal terminal = new Terminal();
         terminal.run();
     }

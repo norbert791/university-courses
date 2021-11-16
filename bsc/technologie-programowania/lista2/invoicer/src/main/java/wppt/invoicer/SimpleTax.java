@@ -2,11 +2,12 @@ package wppt.invoicer;
 
 public class SimpleTax implements TaxMaster{
     @Override
-    public String tax(int id){
+    public String tax(final int id) {
         return "vat 23%";
     }
     @Override
-    public float taxedPrice(int id, float unitPrice, float quantity){
-        return Math.round(100.0f * 1.23f * unitPrice * quantity)/100.0f;
+    public float taxedPrice(final int id, final float unitPrice,
+                            final float quantity) {
+        return Math.round(100.0f * 1.23f * unitPrice * quantity) / 100.0f;
     }
 }

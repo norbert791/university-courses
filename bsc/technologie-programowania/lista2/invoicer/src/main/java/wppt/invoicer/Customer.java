@@ -3,7 +3,7 @@ package wppt.invoicer;
 import java.util.ArrayList;
 
 /**
- * Class storing Customer's data along with his invoices
+ * Class storing Customer's data along with his invoices.
  */
 public class Customer {
     /**
