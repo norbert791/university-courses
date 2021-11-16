@@ -1,5 +1,8 @@
 package wppt.invoicer;
 
+/**
+ * Privudes logic for dataBase operations.
+ */
 public interface DataBaseManager {
     /**
      * Imports dataBase to the @see CustomerManager.

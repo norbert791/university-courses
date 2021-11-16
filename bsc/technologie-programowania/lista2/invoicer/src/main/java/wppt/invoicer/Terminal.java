@@ -4,6 +4,9 @@ import java.io.IOException;
 import java.util.InputMismatchException;
 import java.util.Scanner;
 
+/**
+ * Shell for user's operations.
+ */
 public class Terminal {
     private final CustomerManager manager = new MyManager();
     private final UserInterface ui = new MyUI();
@@ -17,14 +20,11 @@ public class Terminal {
     public final Invoice[] getInvoices() throws IndexOutOfBoundsException {
         return manager.getInvoices();
     }
-    public final Invoice[] getInvoices(int index) throws IndexOutOfBoundsException {
-        return manager.getInvoices(index);
-    }
     public final void createInvoice(Customer customer, String date) {
         manager.createInvoice(customer, date);
     }
     public final void run() {
-        boolean works = true;
+        /*boolean works = true;
         Scanner input = new Scanner(System.in);
         int choice;
         while(works) {
@@ -45,19 +45,19 @@ public class Terminal {
 
                 choice = Integer.parseInt(input.next());
                 switch(choice){
-                    case 1 -> ui.addItem(this);
+                    case 1 -> ui.addItem(manager);
                     case 2 -> { int i = Integer.parseInt(input.next()); manager.selectCustomer(i); }
-                    case 3 -> ui.printCustomers(manager.getCustomers());
-                    case 4 -> ui.createInvoice(this);
+                    case 3 -> ui.printCustomers(manager);
+                    case 4 -> ui.createInvoice(manager);
                     case 5 -> { String tempDate = input.next(); manager.createInvoice(tempDate); }
                     case 6 -> manager.flush();
-                    case 7 -> { int i = Integer.parseInt(input.next()); ui.printInvoices(getInvoices(i)); }
-                    case 8 -> ui.printInvoices(getInvoices());
+                    case 7 -> { int i = Integer.parseInt(input.next()); ui.printInvoices(manager); }
+                    case 8 -> ui.printInvoices(manager);
                     case 9 -> db.importDataBase();
                     case 10 -> db.exportDataBase();
                     case 11 -> db.connect("");
-                    case 12 -> { System.exit(0); }
-                    default -> { System.out.println("Nie  poprawna opcja"); }
+                    case 12 -> { return; }
+                    default -> { System.out.println("incorrect option"); }
                 }
             }
             catch (IOException e){
@@ -67,12 +67,12 @@ public class Terminal {
                 System.out.println("Incorrect customer");
             }
             catch (InputMismatchException e) {
-                System.out.println("Nie poprawny argument funkcji");
+                System.out.println("Incorrect argument");
             }
             catch (NumberFormatException e) {
-                System.out.println("Niepoprawny format argumentu");
+                System.out.println("Incorrect argument format");
             }
-        }
+        }*/
     }
     public static void main(String[] args) {
         Terminal terminal = new Terminal();

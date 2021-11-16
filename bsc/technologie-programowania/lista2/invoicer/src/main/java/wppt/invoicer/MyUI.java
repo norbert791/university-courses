@@ -1,6 +1,9 @@
 package wppt.invoicer;
 import com.googlecode.lanterna.TextColor;
 import com.googlecode.lanterna.gui2.*;
+import com.googlecode.lanterna.gui2.menu.Menu;
+import com.googlecode.lanterna.gui2.menu.MenuBar;
+import com.googlecode.lanterna.gui2.menu.MenuItem;
 import com.googlecode.lanterna.gui2.table.Table;
 import com.googlecode.lanterna.screen.Screen;
 import com.googlecode.lanterna.screen.TerminalScreen;
@@ -8,10 +11,33 @@ import com.googlecode.lanterna.terminal.DefaultTerminalFactory;
 import com.googlecode.lanterna.terminal.Terminal;
 
 import java.io.IOException;
+import java.util.Objects;
 import java.util.regex.Pattern;
 
+/**
+ * UI implementation.
+ */
 public final class MyUI implements UserInterface{
 
+    CustomerManager CMManager;
+    Terminal terminal;
+    Screen screen;
+    BasicWindow window;
+    MultiWindowTextGUI gui;
+    MyUI(){
+        try {
+            terminal = new DefaultTerminalFactory().createTerminal();
+            screen = new TerminalScreen(terminal);
+            screen.startScreen();
+            window = new BasicWindow();
+            gui = new MultiWindowTextGUI(screen, new DefaultWindowManager(),
+                    new EmptySpace(TextColor.ANSI.BLUE));
+            gui.addWindowAndWait(window);
+        }
+        catch (IOException e) {
+            System.out.println("Failed to initialized the window");
+        }
+    }
     private class ItemPanel extends Panel {
         ItemPanel(Item item, int index) {
             this.setLayoutManager(new LinearLayout(Direction.HORIZONTAL));
@@ -33,7 +59,6 @@ public final class MyUI implements UserInterface{
             this.addComponent(totalPrice);
         }
     }
-
     private class InvoicePanel extends Panel {
         InvoicePanel(Invoice invoice) {
             this.setLayoutManager(new LinearLayout(Direction.VERTICAL));
@@ -55,8 +80,7 @@ public final class MyUI implements UserInterface{
     }
     private class ItemPrompt extends Panel{
         wppt.invoicer.Terminal terminal;
-        ItemPrompt(wppt.invoicer.Terminal terminal){
-            this.terminal = terminal;
+        ItemPrompt(CustomerManager cm){
             this.setLayoutManager(new LinearLayout(Direction.VERTICAL));
             Panel tags = new Panel();
             tags.setLayoutManager(new LinearLayout(Direction.HORIZONTAL));
@@ -80,7 +104,7 @@ public final class MyUI implements UserInterface{
                     Item item = new Item(Integer.parseInt(id.getText()),name.getText(),
                             Float.parseFloat(unitPrice.getText()),
                             Float.parseFloat(quantity.getText()),quantitySpecifier.getText());
-                    terminal.addItem(item);
+                    cm.addItem(item);
                     id.setText("");
                     name.setText("");
                     unitPrice.setText("");
@@ -96,9 +120,7 @@ public final class MyUI implements UserInterface{
         final TextBox quantitySpecifier = new TextBox();
     }
     private class CustomerPrompt extends Panel{
-        wppt.invoicer.Terminal terminal;
-        CustomerPrompt(wppt.invoicer.Terminal terminal){
-            this.terminal = terminal;
+        CustomerPrompt(CustomerManager cm){
             this.setLayoutManager(new LinearLayout(Direction.VERTICAL));
             Panel tags = new Panel();
             tags.setLayoutManager(new LinearLayout(Direction.HORIZONTAL));
@@ -121,7 +143,7 @@ public final class MyUI implements UserInterface{
                 public void run() {
                     Customer customer = new Customer(nip.getText(),name.getText(),
                             lastName.getText(),address.getText());
-                    terminal.createInvoice(customer, date.getText());
+                    cm.createInvoice(customer, date.getText());
                     CustomerPrompt.this.removeAllComponents();
                     CustomerPrompt.this.addComponent(new Label("Dodano fakture"));
                 }
@@ -133,71 +155,84 @@ public final class MyUI implements UserInterface{
         final TextBox address = new TextBox();
         final TextBox date = new TextBox();
     }
-    public void printInvoices(Invoice[] invoices) throws IOException {
+    private class MainMenu extends Panel{
+        Menu actionMenu = new Menu("Select action");
+        MenuItem tempItem = new MenuItem("Add Item", new Runnable() {
+        @Override
+        public void run() {
+            addItem(CMManager);
+        }
+        com.googlecode.lanterna.gui2.menu.Menu actionMenu = new Menu("name");
+    });
+    }
+    public void printInvoices(CustomerManager cm){
         Panel panel = new Panel();
         panel.setLayoutManager(new LinearLayout(Direction.VERTICAL));
-        for (Invoice invoice : invoices) {
+        for (Invoice invoice : cm.getInvoices()) {
             panel.addComponent(new InvoicePanel(invoice));
         }
-        Terminal terminal = new DefaultTerminalFactory().createTerminal();
-        Screen screen = new TerminalScreen(terminal);
-        screen.startScreen();
-
-        BasicWindow window = new BasicWindow();
-        window.setComponent(panel);
-
-        MultiWindowTextGUI gui = new MultiWindowTextGUI(screen, new DefaultWindowManager(),
-                new EmptySpace(TextColor.ANSI.BLUE));
-        gui.addWindowAndWait(window);
-
     }
-    public void printCustomers(Customer[] customers) throws IOException{
-        Panel panel = new Panel();
-        Table<String> customer = new Table<String>("L. porz.", "NIP", "Imie", "Nazwisko", "Adres");
-        for(int i = 0; i < customers.length; i++){
-            customer.getTableModel().addRow(String.valueOf(i), customers[i].getNip(), customers[i].getName(),
-                    customers[i].getLastName(), customers[i].getAddress());
+    public void printCustomers(CustomerManager cm){
+        Customer[] customers = cm.getCustomers();
+        String selectedCustomerNip;
+        try{
+            selectedCustomerNip = cm.selectedCustomerInvoices()[0].getNip();
         }
+        catch (NullPointerException e){
+            selectedCustomerNip = null;
+        }
+        final String selected = "+++";
+        final String notSelected = "---";
+        Panel panel = new Panel();
+        Table<String> customer = new Table<String>("L. porz.",
+                "NIP", "Imie", "Nazwisko", "Adres", "Selected");
+        for(int i = 0; i < customers.length; i++) {
+            customer.getTableModel().addRow(String.valueOf(i), customers[i].getNip(), customers[i].getName(),
+                    customers[i].getLastName(), customers[i].getAddress(),
+                    Objects.equals(customers[i].getNip(), selectedCustomerNip) ? "+++" : "---");
+        }
+        customer.setSelectAction(new Runnable() {
+            final int horizontalLength = customer.getTableModel().getColumnCount();
+            final int verticalLength = customer.getTableModel().getRowCount();
+            @Override
+            public void run() {
+                for (int i = 0; i < verticalLength; i++)
+                    customer.getTableModel().setCell(horizontalLength - 1, i, notSelected);
+                customer.getTableModel().setCell(horizontalLength, customer.getSelectedRow(), "selected");
+                cm.selectCustomer(Integer.parseInt(customer.getTableModel().
+                        getCell(0,customer.getSelectedRow())));
+            }
+        });
         panel.setLayoutManager(new GridLayout(1));
         panel.addComponent(customer);
 
-        Terminal terminal = new DefaultTerminalFactory().createTerminal();
-        Screen screen = new TerminalScreen(terminal);
-        screen.startScreen();
 
-        BasicWindow window = new BasicWindow();
-        window.setComponent(panel);
-
-        MultiWindowTextGUI gui = new MultiWindowTextGUI(screen, new DefaultWindowManager(),
-                new EmptySpace(TextColor.ANSI.BLUE));
-        gui.addWindowAndWait(window);
     }
-    public void addItem(wppt.invoicer.Terminal UITerminal) throws IOException {
-        ItemPrompt panel = new ItemPrompt(UITerminal);
+    public void addItem(CustomerManager cm) {
+        ItemPrompt panel = new ItemPrompt(cm);
 
-        Terminal terminal = new DefaultTerminalFactory().createTerminal();
-        Screen screen = new TerminalScreen(terminal);
-        screen.startScreen();
-
-        BasicWindow window = new BasicWindow();
-        window.setComponent(panel);
-
-        MultiWindowTextGUI gui = new MultiWindowTextGUI(screen, new DefaultWindowManager(),
-                new EmptySpace(TextColor.ANSI.BLUE));
-        gui.addWindowAndWait(window);
     }
-    public void createInvoice(wppt.invoicer.Terminal UIterminal) throws IOException{
-        CustomerPrompt panel = new CustomerPrompt(UIterminal);
+    public void createInvoice(CustomerManager cm) {
 
-        Terminal terminal = new DefaultTerminalFactory().createTerminal();
-        Screen screen = new TerminalScreen(terminal);
-        screen.startScreen();
+    }
+    public void Initialize(CustomerManager cm){
+        CMManager = cm;
 
-        BasicWindow window = new BasicWindow();
-        window.setComponent(panel);
 
-        MultiWindowTextGUI gui = new MultiWindowTextGUI(screen, new DefaultWindowManager(),
-                new EmptySpace(TextColor.ANSI.BLUE));
-        gui.addWindowAndWait(window);
+    }
+    private void showMenu(){
+
     }
 }
+/*
+        Terminal terminal = new DefaultTerminalFactory().createTerminal();
+        Screen screen = new TerminalScreen(terminal);
+        screen.startScreen();
+
+        BasicWindow window = new BasicWindow();
+        window.setComponent(panel);
+
+        MultiWindowTextGUI gui = new MultiWindowTextGUI(screen, new DefaultWindowManager(),
+                new EmptySpace(TextColor.ANSI.BLUE));
+        gui.addWindowAndWait(window);
+ */

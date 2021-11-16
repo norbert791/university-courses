@@ -1,5 +1,8 @@
 package wppt.invoicer;
 
+/**
+ * Provides logic for customers and invoices.
+ */
 public interface CustomerManager {
     /**
      * Selects a customer by list index on the list.
@@ -18,12 +21,11 @@ public interface CustomerManager {
 
     /**
      * Gets invoices of target customer.
-     * @param index customer's index on ist
      * @return Array containing customer's invoices
-     * @throws IndexOutOfBoundsException When customers' list
+     * @throws NullPointerException When no customer is not selected
      * is shorter tha
      */
-    Invoice[] getInvoices(int index) throws IndexOutOfBoundsException;
+    Invoice[] selectedCustomerInvoices() throws NullPointerException;
 
     /**
      * Get all invoices.

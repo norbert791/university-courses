@@ -1,5 +1,8 @@
 package wppt.invoicer;
 
+/**
+ * Class containing item information.
+ */
 public class Item {
     /**
      * id of item, used to match with tax calculator.

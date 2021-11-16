@@ -40,7 +40,8 @@ public class MyManagerTest {
         testManager.createInvoice("nov 2021");
         testManager.addItem(testItem2);
         testManager.createInvoice(testCustomer2, "nov 2021");
-        Invoice[] testInvoices= testManager.getInvoices(0);
+        testManager.selectCustomer(0);
+        Invoice[] testInvoices= testManager.selectedCustomerInvoices();
         assertEquals(testInvoices[0].getNip(), testCustomer1.getNip());
         assertEquals(testInvoices[0].getItems()[0].getTax(),"vat 23%");
         assertEquals(testInvoices[1].getName(), testCustomer1.getName());

@@ -2,6 +2,9 @@ package wppt.invoicer;
 
 import java.util.*;
 
+/**
+ * Implementation of Customer Manager.
+ */
 public final class MyManager implements CustomerManager {
     private ArrayList<Customer> customers = new ArrayList<>();
     private Customer selectedCustomer = null;
@@ -27,9 +30,9 @@ public final class MyManager implements CustomerManager {
     }
 
     @Override
-    public Invoice[] getInvoices(final int index)
-            throws IndexOutOfBoundsException {
-        return customers.get(index).getInvoices();
+    public Invoice[] selectedCustomerInvoices()
+            throws NullPointerException {
+        return selectedCustomer.getInvoices();
     }
 
     @Override
