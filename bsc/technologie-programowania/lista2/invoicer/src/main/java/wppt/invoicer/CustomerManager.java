@@ -33,4 +33,5 @@ public interface CustomerManager {
      * @param date the date of transaction
      */
     public void createInvoice(Customer newCustomer, String date);
+    public void flush();
 }

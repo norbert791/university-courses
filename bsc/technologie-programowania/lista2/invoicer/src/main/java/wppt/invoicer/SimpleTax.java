@@ -7,6 +7,6 @@ public class SimpleTax implements TaxMaster{
     }
     @Override
     public float taxedPrice(int id, float unitPrice, float quantity){
-        return 1.23f * unitPrice * quantity;
+        return Math.round(100.0f * 1.23f * unitPrice * quantity)/100.0f;
     }
 }
