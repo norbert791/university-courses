@@ -10,4 +10,6 @@ public interface UserInterface {
     void printCustomers(CustomerManager cm);
     void addItem (CustomerManager cm);
     void createInvoice (CustomerManager cm);
+    void printSelectedInvoices(CustomerManager cm);
+    UserInterface initialize(CustomerManager);
 }

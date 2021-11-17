@@ -10,6 +10,8 @@ import com.googlecode.lanterna.screen.TerminalScreen;
 import com.googlecode.lanterna.terminal.DefaultTerminalFactory;
 import com.googlecode.lanterna.terminal.Terminal;
 
+import javax.swing.plaf.ComponentUI;
+import java.io.BufferedReader;
 import java.io.IOException;
 import java.util.Objects;
 import java.util.regex.Pattern;
@@ -24,6 +26,7 @@ public final class MyUI implements UserInterface{
     Screen screen;
     BasicWindow window;
     MultiWindowTextGUI gui;
+    CustomerManager cm;
     MyUI(){
         try {
             terminal = new DefaultTerminalFactory().createTerminal();
@@ -156,15 +159,59 @@ public final class MyUI implements UserInterface{
         final TextBox date = new TextBox();
     }
     private class MainMenu extends Panel{
-        Menu actionMenu = new Menu("Select action");
-        MenuItem tempItem = new MenuItem("Add Item", new Runnable() {
-        @Override
-        public void run() {
-            addItem(CMManager);
+        MainMenu(){
+            this.setLayoutManager(new LinearLayout(Direction.HORIZONTAL));
+            this.addComponent(new Button("Add Item", new Runnable (){
+                @Override
+                public void run() {
+                    addItem(CMManager);
+                }
+            }));
+            this.addComponent(new Button("Print Customers", new Runnable() {
+                @Override
+                public void run() {
+                    printCustomers(CMManager);
+                }
+            }));
+            this.addComponent(new Button("Print Invoice", new Runnable() {
+                @Override
+                public void run() {
+                    printInvoices(CMManager);
+                }
+            }));
+            this.addComponent(new Button("Print selected invoices", new Runnable() {
+                @Override
+                public void run() {
+
+                }
+            }));
+            this.addComponent(new Button("Add invoice to selected customer", new Runnable() {
+                @Override
+                public void run() {
+
+                }
+            }));
+            this.addComponent(new Button("Add new Customer", new Runnable() {
+                @Override
+                public void run() {
+
+                }
+            }));
+            this.addComponent(new Button("Flush Item list", new Runnable() {
+                @Override
+                public void run() {
+
+                }
+            }));
+            this.addComponent(new Button("Exit", new Runnable() {
+                @Override
+                public void run() {
+
+                }
+            }));
         }
-        com.googlecode.lanterna.gui2.menu.Menu actionMenu = new Menu("name");
-    });
     }
+    @Override
     public void printInvoices(CustomerManager cm){
         Panel panel = new Panel();
         panel.setLayoutManager(new LinearLayout(Direction.VERTICAL));
@@ -172,6 +219,7 @@ public final class MyUI implements UserInterface{
             panel.addComponent(new InvoicePanel(invoice));
         }
     }
+    @Override
     public void printCustomers(CustomerManager cm){
         Customer[] customers = cm.getCustomers();
         String selectedCustomerNip;
@@ -208,20 +256,27 @@ public final class MyUI implements UserInterface{
 
 
     }
+    @Override
     public void addItem(CustomerManager cm) {
         ItemPrompt panel = new ItemPrompt(cm);
 
     }
+    @Override
     public void createInvoice(CustomerManager cm) {
 
     }
-    public void Initialize(CustomerManager cm){
-        CMManager = cm;
-
+    @Override
+    public void printSelectedInvoices(CustomerManager cm){
 
     }
+
     private void showMenu(){
 
+    }
+    @Override
+    public MyUI initialize(CustomerManager cm){
+        this.cm = cm;
+        return this;
     }
 }
 /*
