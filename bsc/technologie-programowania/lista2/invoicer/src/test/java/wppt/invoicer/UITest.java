@@ -49,7 +49,7 @@ public class UITest {
     }
     @Test
     public void ItemAddingTest(){
-        Terminal terminal = new Terminal();
+        MainClass terminal = new MainClass();
         MyUI ui = new MyUI();
         boolean works = true;
         try {
@@ -62,7 +62,7 @@ public class UITest {
     }
     @Test
     public void CreatingInvoiceTest(){
-        Terminal terminal = new Terminal();
+        MainClass terminal = new MainClass();
         terminal.addItem(new Item(1,"mleko", 2.41f, 2.0f, "liter"));
         MyUI ui = new MyUI();
         boolean works = true;

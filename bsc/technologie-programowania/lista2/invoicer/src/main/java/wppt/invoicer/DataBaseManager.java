@@ -6,13 +6,15 @@ package wppt.invoicer;
 public interface DataBaseManager {
     /**
      * Imports dataBase to the @see CustomerManager.
+     * @param customerManager to whom it should insert database.
      */
-    void importDataBase();
+    void importDataBase(CustomerManager customerManager);
 
     /**
      * Exports dataBase from @see CustomerManager.
+     * @param customerManager from whom it should export data.
      */
-    void exportDataBase();
+    void exportDataBase(CustomerManager customerManager);
 
     /**
      * Connects to database given by url.

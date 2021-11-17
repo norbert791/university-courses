@@ -9,23 +9,23 @@ public class Customer {
     /**
      * List of all customer's invoices.
      */
-    private ArrayList<Invoice> invoices;
+    private final ArrayList<Invoice> invoices;
     /**
      * Customer's nip.
      */
-    private String nip;
+    private final String nip;
     /**
      * Customer's name.
      */
-    private String name;
+    private final String name;
     /**
      * Customer's lastName.
      */
-    private String lastName;
+    private final String lastName;
     /**
      * Customer's address.
      */
-    private String address;
+    private final String address;
 
     /**
      * The only legal constructor.
@@ -42,7 +42,6 @@ public class Customer {
         this.lastName = lastName;
         this.address = address;
     }
-    private Customer() { }
 
     /**
      * Getter.

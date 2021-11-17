@@ -3,7 +3,7 @@ package wppt.invoicer;
 /**
  * Mocking tax calculator at this point.
  */
-public class SimpleTax implements TaxMaster{
+public class SimpleTax implements TaxMaster {
     @Override
     public String tax(final int id) {
         return "vat 23%";

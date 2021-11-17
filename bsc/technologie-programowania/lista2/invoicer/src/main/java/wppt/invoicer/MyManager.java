@@ -1,14 +1,24 @@
 package wppt.invoicer;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Arrays;
 
 /**
  * Implementation of Customer Manager.
  */
 public final class MyManager implements CustomerManager {
-    private ArrayList<Customer> customers = new ArrayList<>();
-    private Customer selectedCustomer = null;
-    private InvoiceBuilder builder = new InvoiceBuilder();
+    /**
+     * List of customers.
+     */
+    private final ArrayList<Customer> customers = new ArrayList<>();
+    /**
+     * The currently selected customer.
+     */
+    private Customer selectedCustomer;
+    /**
+     * The invoice builder.
+     */
+    private final InvoiceBuilder builder = new InvoiceBuilder();
 
     @Override
     public void addItem(final Item item) {
@@ -16,16 +26,19 @@ public final class MyManager implements CustomerManager {
     }
 
     @Override
-    public void selectCustomer(final int index) throws IndexOutOfBoundsException {
+    public void selectCustomer(final int index)
+            throws IndexOutOfBoundsException {
             selectedCustomer = customers.get(index);
     }
 
     @Override
-    public void createInvoice(final String date) throws NullPointerException {
+    public void createInvoice(final String date)
+            throws NullPointerException {
         if (selectedCustomer == null) {
             throw new NullPointerException("No customer selected");
         }
-        selectedCustomer.addInvoice(builder.createInvoice(selectedCustomer, date));
+        selectedCustomer.addInvoice(
+                builder.createInvoice(selectedCustomer, date));
         builder.flushItems();
     }
 
@@ -37,8 +50,8 @@ public final class MyManager implements CustomerManager {
 
     @Override
     public Invoice[] getInvoices() {
-        ArrayList<Invoice> result = new ArrayList<>();
-        for (Customer customer : customers) {
+        final ArrayList<Invoice> result = new ArrayList<>();
+        for (final Customer customer : customers) {
             result.addAll(Arrays.asList(customer.getInvoices()));
         }
         return result.toArray(new Invoice[0]);
@@ -51,7 +64,7 @@ public final class MyManager implements CustomerManager {
 
     @Override
     public void createInvoice(final Customer newCustomer, final String date) {
-        for (Customer customer : customers) {
+        for (final Customer customer : customers) {
             if (newCustomer.getNip().equals(customer.getNip())) {
                 selectedCustomer = customer;
                 createInvoice(date);

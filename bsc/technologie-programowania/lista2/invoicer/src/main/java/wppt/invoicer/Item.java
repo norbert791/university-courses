@@ -7,32 +7,31 @@ public class Item {
     /**
      * id of item, used to match with tax calculator.
      */
-    private int id;
+    private final int id;
     /**
      * name of product/service.
      */
-    private String name;
+    private final String name;
     /**
      * Price of the unit.
      */
-    private float unitPrice;
+    private final float unitPrice;
     /**
      * quantity of the unity.
      */
-    private float quantity;
+    private final float quantity;
     /**
      * Specifier of the unit's quantity e.g. kg, count.
      */
-    private String quantitySpecifier;
+    private final String quantitySpecifier;
     /**
      * Arbitrary tax(es) rate(s) (provided by tax calculator in most cases).
      */
-    private String tax;
+    private final String tax;
     /**
      * Total price: Quantity * product - taxes.
      */
-    private float totalPrice;
-    private Item() { }
+    private final float totalPrice;
 
     /**
      * The only constructor.
@@ -45,7 +44,8 @@ public class Item {
      * @param totalPrice The total price of the item.
      */
     public Item(final int id, final String name, final float unitPrice,
-                 final float quantity, final String quantitySpecifier, final String tax, final float totalPrice) {
+                 final float quantity, final String quantitySpecifier,
+                final String tax, final float totalPrice) {
         this.id = id;
         this.name = name;
         this.unitPrice = unitPrice;
@@ -64,26 +64,54 @@ public class Item {
         this.tax = "None";
         this.totalPrice = quantity * unitPrice;
     }
-    public final int getId() { return id; }
 
+    /**
+     * Getter.
+     * @return Item id
+     */
+    public final int getId() {
+        return id; }
+
+    /**
+     * Getter.
+     * @return name of product / service
+     */
     public final String getName() {
         return name; }
+
+    /**
+     * Getter.
+     * @return Price for unit for the product / service
+     */
     public final float getUnitPrice() {
         return unitPrice; }
+
+    /**
+     * Getter.
+     * @return Quantity of service
+     */
     public final float getQuantity() {
         return quantity; }
+
+    /**
+     * Getter.
+     * @return The specifier of quantity i.e. kg
+     */
     public final String getQuantitySpecifier() {
         return quantitySpecifier; }
+
+    /**
+     * Getter.
+     * @return Tax(es) name(s)
+     */
     public final String getTax() {
         return tax; }
+
+    /**
+     * Getter.
+     * @return Quantity * unitPrice + tax(es).
+     */
     public final float getTotalPrice() {
         return totalPrice; }
 
-    public final String[] getInfoArray() {
-        String[] result = new String[]{String.valueOf(id), name,
-                String.valueOf(unitPrice),
-                String.valueOf(quantity), quantitySpecifier, tax,
-                String.valueOf(totalPrice)};
-        return result;
-    }
 }

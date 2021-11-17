@@ -5,17 +5,17 @@ package wppt.invoicer;
  */
 public class DbManager implements DataBaseManager {
     @Override
-    public void connect(String url) {
+    public void connect(final String url) {
         return;
     }
 
     @Override
-    public void importDataBase() {
+    public void importDataBase(final CustomerManager customerManager) {
         return;
     }
 
     @Override
-    public void exportDataBase() {
+    public void exportDataBase(final CustomerManager customerManager) {
         return;
     }
 }

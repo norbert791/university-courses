@@ -11,12 +11,12 @@ public interface TaxMaster {
      * @param quantity quantity for item
      * @return total taxed price of the item
      */
-    public float taxedPrice(int id, float unitPrice, float quantity);
+     float taxedPrice(int id, float unitPrice, float quantity);
 
     /**
      * Arbitrary tax name.
      * @param id item id
      * @return tax(es) names
      */
-    public String tax(int id);
+     String tax(int id);
 }
