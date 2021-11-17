@@ -62,7 +62,6 @@ public final class MyManager implements CustomerManager {
         customers.add(newCustomer);
         createInvoice(date);
     }
-
     @Override
     public void flush() {
         builder.flushItems();

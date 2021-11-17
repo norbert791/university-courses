@@ -1,17 +1,12 @@
 package wppt.invoicer;
 import com.googlecode.lanterna.TextColor;
 import com.googlecode.lanterna.gui2.*;
-import com.googlecode.lanterna.gui2.menu.Menu;
-import com.googlecode.lanterna.gui2.menu.MenuBar;
-import com.googlecode.lanterna.gui2.menu.MenuItem;
 import com.googlecode.lanterna.gui2.table.Table;
 import com.googlecode.lanterna.screen.Screen;
 import com.googlecode.lanterna.screen.TerminalScreen;
 import com.googlecode.lanterna.terminal.DefaultTerminalFactory;
 import com.googlecode.lanterna.terminal.Terminal;
 
-import javax.swing.plaf.ComponentUI;
-import java.io.BufferedReader;
 import java.io.IOException;
 import java.util.Objects;
 import java.util.regex.Pattern;
@@ -21,7 +16,7 @@ import java.util.regex.Pattern;
  */
 public final class MyUI implements UserInterface{
 
-    CustomerManager CMManager;
+    DataBaseManager db;
     Terminal terminal;
     Screen screen;
     BasicWindow window;
@@ -35,31 +30,9 @@ public final class MyUI implements UserInterface{
             window = new BasicWindow();
             gui = new MultiWindowTextGUI(screen, new DefaultWindowManager(),
                     new EmptySpace(TextColor.ANSI.BLUE));
-            gui.addWindowAndWait(window);
         }
         catch (IOException e) {
             System.out.println("Failed to initialized the window");
-        }
-    }
-    private class ItemPanel extends Panel {
-        ItemPanel(Item item, int index) {
-            this.setLayoutManager(new LinearLayout(Direction.HORIZONTAL));
-            Label orderingNumber = new Label(String.valueOf(index));
-            Label id = new Label(String.valueOf(item.getId()));
-            Label name = new Label(item.getName());
-            Label unitPrice = new Label(String.valueOf(item.getUnitPrice()));
-            Label quantity = new Label(String.valueOf(item.getQuantity()));
-            Label quantitySpecifier = new Label(item.getQuantitySpecifier());
-            Label tax = new Label(item.getTax());
-            Label totalPrice = new Label(String.valueOf(item.getTotalPrice()));
-            this.addComponent(orderingNumber);
-            this.addComponent(id);
-            this.addComponent(name);
-            this.addComponent(unitPrice);
-            this.addComponent(quantity);
-            this.addComponent(quantitySpecifier);
-            this.addComponent(tax);
-            this.addComponent(totalPrice);
         }
     }
     private class InvoicePanel extends Panel {
@@ -82,7 +55,6 @@ public final class MyUI implements UserInterface{
         }
     }
     private class ItemPrompt extends Panel{
-        wppt.invoicer.Terminal terminal;
         ItemPrompt(CustomerManager cm){
             this.setLayoutManager(new LinearLayout(Direction.VERTICAL));
             Panel tags = new Panel();
@@ -160,53 +132,65 @@ public final class MyUI implements UserInterface{
     }
     private class MainMenu extends Panel{
         MainMenu(){
-            this.setLayoutManager(new LinearLayout(Direction.HORIZONTAL));
+            this.setLayoutManager(new LinearLayout(Direction.VERTICAL));
             this.addComponent(new Button("Add Item", new Runnable (){
                 @Override
                 public void run() {
-                    addItem(CMManager);
+                    addItem(cm);
                 }
             }));
             this.addComponent(new Button("Print Customers", new Runnable() {
                 @Override
                 public void run() {
-                    printCustomers(CMManager);
+                    printCustomers(cm);
                 }
             }));
             this.addComponent(new Button("Print Invoice", new Runnable() {
                 @Override
                 public void run() {
-                    printInvoices(CMManager);
+                    printInvoices(cm);
                 }
             }));
             this.addComponent(new Button("Print selected invoices", new Runnable() {
                 @Override
                 public void run() {
-
+                    printSelectedInvoices(cm);
                 }
             }));
             this.addComponent(new Button("Add invoice to selected customer", new Runnable() {
                 @Override
                 public void run() {
-
+                    addInvoice(cm);
                 }
             }));
-            this.addComponent(new Button("Add new Customer", new Runnable() {
+            this.addComponent(new Button("Create new Invoice", new Runnable() {
                 @Override
                 public void run() {
-
+                    createInvoice(cm);
                 }
             }));
             this.addComponent(new Button("Flush Item list", new Runnable() {
                 @Override
                 public void run() {
-
+                    cm.flush();
+                }
+            }));
+            this.addComponent(new Button("Create DataBase", new Runnable() {
+                @Override
+                public void run() {
+                    cm.flush();
+                }
+            }));
+            this.addComponent(new Button("Flush Item list", new Runnable() {
+                @Override
+                public void run() {
+                    cm.flush();
                 }
             }));
             this.addComponent(new Button("Exit", new Runnable() {
                 @Override
                 public void run() {
-
+                    System.exit(0);
                 }
             }));
         }
@@ -218,6 +202,7 @@ public final class MyUI implements UserInterface{
         for (Invoice invoice : cm.getInvoices()) {
             panel.addComponent(new InvoicePanel(invoice));
         }
+        printWindow(panel);
     }
     @Override
     public void printCustomers(CustomerManager cm){
@@ -253,29 +238,53 @@ public final class MyUI implements UserInterface{
         });
         panel.setLayoutManager(new GridLayout(1));
         panel.addComponent(customer);
-
+        printWindow(panel);
 
     }
     @Override
     public void addItem(CustomerManager cm) {
         ItemPrompt panel = new ItemPrompt(cm);
+        printWindow(panel);
 
     }
     @Override
     public void createInvoice(CustomerManager cm) {
-
+        CustomerPrompt c = new CustomerPrompt(cm);
+        printWindow(c);
+    }
+    @Override
+    public void addInvoice(CustomerManager cm){
+        CustomerPrompt p = new CustomerPrompt(cm);
+        printWindow(p);
     }
     @Override
     public void printSelectedInvoices(CustomerManager cm){
-
+        Panel panel = new Panel();
+        panel.setLayoutManager(new LinearLayout(Direction.VERTICAL));
+        for (Invoice invoice : cm.selectedCustomerInvoices()) {
+            panel.addComponent(new InvoicePanel(invoice));
+        }
+        printWindow(panel);
     }
 
     private void showMenu(){
-
+        gui.removeWindow(window);
+        window = new BasicWindow();
+        window.setComponent(new MainMenu());
+        gui.addWindowAndWait(window);
+    }
+    private void printWindow(Panel panel){
+        BasicWindow t = new BasicWindow();
+        t.setCloseWindowWithEscape(true);
+        t.setComponent(panel);
+        gui.addWindow(t);
     }
     @Override
     public MyUI initialize(CustomerManager cm){
+        System.out.println("here");
         this.cm = cm;
+        System.out.println("here");
+        showMenu();
         return this;
     }
 }

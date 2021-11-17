@@ -24,10 +24,11 @@ public class Terminal {
         manager.createInvoice(customer, date);
     }
     public final void run() {
-
+        Terminal terminal = new Terminal();
+        ui.initialize(manager);
     }
     public static void main(String[] args) {
-        Terminal terminal = new Terminal();
-        terminal.run();
+        Terminal t = new Terminal();
+        t.run();
     }
 }
