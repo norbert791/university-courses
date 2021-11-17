@@ -5,11 +5,22 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="5680cfe8-f148-48e0-9241-5b0617b96aab" name="Changes" comment="">
+      <change afterPath="$PROJECT_DIR$/src/main/java/wppt/invoicer/MainClass.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/wppt/invoicer/Customer.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/wppt/invoicer/Customer.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/wppt/invoicer/DataBaseManager.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/wppt/invoicer/DataBaseManager.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/wppt/invoicer/DbManager.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/wppt/invoicer/DbManager.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/wppt/invoicer/Invoice.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/wppt/invoicer/Invoice.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/wppt/invoicer/Item.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/wppt/invoicer/Item.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/main/java/wppt/invoicer/MyManager.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/wppt/invoicer/MyManager.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/main/java/wppt/invoicer/MyUI.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/wppt/invoicer/MyUI.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/wppt/invoicer/Terminal.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/wppt/invoicer/Terminal.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/wppt/invoicer/PDFGenerator.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/wppt/invoicer/SimpleTax.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/wppt/invoicer/SimpleTax.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/wppt/invoicer/TaxMaster.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/wppt/invoicer/TaxMaster.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/wppt/invoicer/Terminal.java" beforeDir="false" />
       <change beforePath="$PROJECT_DIR$/src/main/java/wppt/invoicer/UserInterface.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/wppt/invoicer/UserInterface.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/test/java/wppt/invoicer/DBTest.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/test/java/wppt/invoicer/DBTest.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/test/java/wppt/invoicer/UITest.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/test/java/wppt/invoicer/UITest.java" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -67,9 +78,9 @@
       <command value="mvn test" />
     </option>
   </component>
-  <component name="RunManager" selected="Application.Terminal">
-    <configuration name="MyUI" type="Application" factoryName="Application" temporary="true" nameIsGenerated="true">
-      <option name="MAIN_CLASS_NAME" value="wppt.invoicer.MyUI" />
+  <component name="RunManager">
+    <configuration name="MainClass" type="Application" factoryName="Application" temporary="true" nameIsGenerated="true">
+      <option name="MAIN_CLASS_NAME" value="wppt.invoicer.MainClass" />
       <module name="invoicer" />
       <extension name="coverage">
         <pattern>
@@ -81,8 +92,8 @@
         <option name="Make" enabled="true" />
       </method>
     </configuration>
-    <configuration name="Terminal" type="Application" factoryName="Application" temporary="true" nameIsGenerated="true">
-      <option name="MAIN_CLASS_NAME" value="wppt.invoicer.Terminal" />
+    <configuration name="MyUI" type="Application" factoryName="Application" temporary="true" nameIsGenerated="true">
+      <option name="MAIN_CLASS_NAME" value="wppt.invoicer.MyUI" />
       <module name="invoicer" />
       <extension name="coverage">
         <pattern>
@@ -133,7 +144,7 @@
     </configuration>
     <recent_temporary>
       <list>
-        <item itemvalue="Application.Terminal" />
+        <item itemvalue="Application.MainClass" />
         <item itemvalue="JUnit.All in invoicer" />
         <item itemvalue="JUnit.wppt.invoicer in invoicer" />
         <item itemvalue="JUnit.UITest" />
@@ -163,21 +174,5 @@
       </map>
     </option>
     <option name="oldMeFiltersMigrated" value="true" />
-  </component>
-  <component name="XDebuggerManager">
-    <breakpoint-manager>
-      <breakpoints>
-        <line-breakpoint enabled="true" type="java-line">
-          <url>file://$PROJECT_DIR$/src/main/java/wppt/invoicer/Customer.java</url>
-          <line>93</line>
-          <option name="timeStamp" value="2" />
-        </line-breakpoint>
-        <line-breakpoint enabled="true" type="java-line">
-          <url>file://$PROJECT_DIR$/src/main/java/wppt/invoicer/MyManager.java</url>
-          <line>46</line>
-          <option name="timeStamp" value="3" />
-        </line-breakpoint>
-      </breakpoints>
-    </breakpoint-manager>
   </component>
 </project>
