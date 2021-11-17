@@ -1,13 +1,19 @@
 package wppt.invoicer;
+import com.googlecode.lanterna.TerminalPosition;
+import com.googlecode.lanterna.TerminalSize;
 import com.googlecode.lanterna.TextColor;
 import com.googlecode.lanterna.gui2.*;
 import com.googlecode.lanterna.gui2.table.Table;
+import com.googlecode.lanterna.input.KeyStroke;
+import com.googlecode.lanterna.input.KeyType;
 import com.googlecode.lanterna.screen.Screen;
 import com.googlecode.lanterna.screen.TerminalScreen;
 import com.googlecode.lanterna.terminal.DefaultTerminalFactory;
 import com.googlecode.lanterna.terminal.Terminal;
+import com.googlecode.lanterna.terminal.swing.TerminalEmulatorAutoCloseTrigger;
 
 import java.io.IOException;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.regex.Pattern;
 
 public class MyUI implements UserInterface{
@@ -40,6 +46,8 @@ public class MyUI implements UserInterface{
         gui.addWindowAndWait(window);
 
     }*/
+    Screen screen;
+    Terminal terminal;
     private class ItemPanel extends Panel {
         ItemPanel(Item item, int index) {
             this.setLayoutManager(new LinearLayout(Direction.HORIZONTAL));
@@ -132,7 +140,7 @@ public class MyUI implements UserInterface{
             tags.setLayoutManager(new LinearLayout(Direction.HORIZONTAL));
             tags.addComponent(new Label("NIP\t"));
             tags.addComponent(new Label("Imie\t"));
-            tags.addComponent (new Label("Nazwiskot"));
+            tags.addComponent (new Label("Nazwisko"));
             tags.addComponent(new Label("Adres\t"));
             tags.addComponent(new Label("Data"));
             Panel fields = new Panel();
@@ -167,17 +175,7 @@ public class MyUI implements UserInterface{
         for (Invoice invoice : invoices) {
             panel.addComponent(new InvoicePanel(invoice));
         }
-        Terminal terminal = new DefaultTerminalFactory().createTerminal();
-        Screen screen = new TerminalScreen(terminal);
-        screen.startScreen();
-
-        BasicWindow window = new BasicWindow();
-        window.setComponent(panel);
-
-        MultiWindowTextGUI gui = new MultiWindowTextGUI(screen, new DefaultWindowManager(),
-                new EmptySpace(TextColor.ANSI.BLUE));
-        gui.addWindowAndWait(window);
-
+        printWindow(panel);
     }
     public void printCustomers(Customer[] customers) throws IOException{
         Panel panel = new Panel();
@@ -188,44 +186,28 @@ public class MyUI implements UserInterface{
         }
         panel.setLayoutManager(new GridLayout(1));
         panel.addComponent(customer);
-
-        Terminal terminal = new DefaultTerminalFactory().createTerminal();
-        Screen screen = new TerminalScreen(terminal);
-        screen.startScreen();
-
-        BasicWindow window = new BasicWindow();
-        window.setComponent(panel);
-
-        MultiWindowTextGUI gui = new MultiWindowTextGUI(screen, new DefaultWindowManager(),
-                new EmptySpace(TextColor.ANSI.BLUE));
-        gui.addWindowAndWait(window);
+        printWindow(panel);
     }
     public void addItem(wppt.invoicer.Terminal UITerminal) throws IOException {
         ItemPrompt panel = new ItemPrompt(UITerminal);
-
-        Terminal terminal = new DefaultTerminalFactory().createTerminal();
-        Screen screen = new TerminalScreen(terminal);
-        screen.startScreen();
-
-        BasicWindow window = new BasicWindow();
-        window.setComponent(panel);
-
-        MultiWindowTextGUI gui = new MultiWindowTextGUI(screen, new DefaultWindowManager(),
-                new EmptySpace(TextColor.ANSI.BLUE));
-        gui.addWindowAndWait(window);
+        printWindow(panel);
     }
-    public void createInvoice(wppt.invoicer.Terminal UIterminal) throws IOException{
-        CustomerPrompt panel = new CustomerPrompt(UIterminal);
-
-        Terminal terminal = new DefaultTerminalFactory().createTerminal();
-        Screen screen = new TerminalScreen(terminal);
+    public void createInvoice(wppt.invoicer.Terminal UITerminal) throws IOException{
+        CustomerPrompt panel = new CustomerPrompt(UITerminal);
+        printWindow(panel);
+    }
+    private void printWindow(Panel panel) throws IOException{
+        DefaultTerminalFactory terminal = new DefaultTerminalFactory();
+        terminal.addTerminalEmulatorFrameAutoCloseTrigger(TerminalEmulatorAutoCloseTrigger.CloseOnEscape);
+        screen = new TerminalScreen(terminal.createTerminal());
         screen.startScreen();
 
-        BasicWindow window = new BasicWindow();
+        BasicWindow window = new BasicWindow("Invoicer");
         window.setComponent(panel);
 
         MultiWindowTextGUI gui = new MultiWindowTextGUI(screen, new DefaultWindowManager(),
                 new EmptySpace(TextColor.ANSI.BLUE));
+        gui.isEOFWhenNoWindows();
         gui.addWindowAndWait(window);
     }
 }
