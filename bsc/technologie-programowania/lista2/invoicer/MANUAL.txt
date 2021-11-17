@@ -1,0 +1,15 @@
+Instrukcja obsługi:
+
+Nawigacja:
+	Strzałki. Klawisz enter zatwierdza wybór, klawisz ESC zamyka aktualnie otwarte okno, poza menu głównym, z którego można wyjść przy użyciu stosownej opcji
+Dodawanie przedmiotu:
+	Aby dodać przedmiot należy wybrać odpowiednią opcję, następnie wypełnić wszystkie pola. Po dodaniu przedmiotu pola zostaną wyczyszczone, aby ułatwić dalsze wprowadzanie
+	Przedmioty zostaną dodane do następnej faktury, a następnie usunięte z listy.
+Dodanie faktury:
+	"Dodaj nową fakture" - Po wypełnienu danych klienta i daty, zostanie dodany nowy klient razem z fakturą.
+	"Dodaj do wybranego klienta" - Po wypełnieniu daty zostanie dodana nowa faktura.
+	Dodanie faktury wykorzystuje dodane wcześniej przedmioty i czyści ich listę.
+Łączenie z bazą danych:
+	Placeholdery.
+Czyszczenie listy przedmiotów.
+	Usuwa wszystkie przedmioty z listy.

@@ -20,14 +20,6 @@ public final class MyUI implements UserInterface {
      */
     private DataBaseManager defaultDatabase;
     /**
-     * Low-level gui element.
-     */
-    private Terminal terminal;
-    /**
-     * High-level display element.
-     */
-    private Screen screen;
-    /**
      * Displayed window.
      */
     private BasicWindow window;
@@ -41,8 +33,8 @@ public final class MyUI implements UserInterface {
     private CustomerManager defaultCustomerManager;
     MyUI() {
         try {
-            terminal = new DefaultTerminalFactory().createTerminal();
-            screen = new TerminalScreen(terminal);
+            final Terminal terminal = new DefaultTerminalFactory().createTerminal();
+            final Screen screen = new TerminalScreen(terminal);
             screen.startScreen();
             window = new BasicWindow();
             gui = new MultiWindowTextGUI(screen, new DefaultWindowManager(),
@@ -52,12 +44,11 @@ public final class MyUI implements UserInterface {
             System.out.println("Failed to initialized the window");
         }
     }
-
     /**
-     * 
+     *  Date insertion
      */
     private class DatePrompt extends Panel {
-         DatePrompt(final CustomerManager cm) {
+         DatePrompt(final CustomerManager customerManager) {
             this.setLayoutManager(new LinearLayout(Direction.VERTICAL));
             this.addComponent(new Label("Podaj date"));
             final TextBox textBox = new TextBox();
@@ -66,22 +57,30 @@ public final class MyUI implements UserInterface {
                 @Override
                 public void run() {
                        try {
-                           cm.createInvoice(textBox.getText());
+                           customerManager.createInvoice(textBox.getText());
+                           final Panel panel = new Panel();
+                           panel.addComponent(
+                                   new Label("Dodano fakture"));
+                           gui.removeWindow(window);
+                           printWindow(panel);
                        }
                        catch (NullPointerException e) {
                            final Panel panel = new Panel();
                            panel.addComponent(
-                                   new Label("No customer selected"));
+                                   new Label("Nie wybrano klienta"));
                            printWindow(panel);
                        }
                 }
             }));
         }
     }
+    /**
+     * Representation of invoice.
+     */
     private class InvoicePanel extends Panel {
         InvoicePanel(final Invoice invoice) {
             this.setLayoutManager(new LinearLayout(Direction.VERTICAL));
-            final Table<String> table = new Table<String>("L.porz.", "Id", "Nazwa",
+            final Table<String> table = new Table<>("L.porz.", "Id", "Nazwa",
                     "Cena za jednostke", "Ilosc", "Rodzaj Ilosci",
                     "Podatek", "Cena calkowita Netto");
             final Item[] temp = invoice.getItems();
@@ -94,7 +93,7 @@ public final class MyUI implements UserInterface {
                     temp[i].getQuantitySpecifier(),
                     temp[i].getTax(), String.valueOf(temp[i].getTotalPrice()));
             }
-            final Table<String> customer = new Table<String>(
+            final Table<String> customer = new Table<>(
                     "NIP", "Imie", "Nazwisko", "Adres", "Data");
             customer.getTableModel().addRow(invoice.getNip(),
                     invoice.getName(), invoice.getLastName(),
@@ -103,8 +102,41 @@ public final class MyUI implements UserInterface {
             this.addComponent(table);
         }
     }
+    /**
+     * Item data insertion.
+     */
     private class ItemPrompt extends Panel {
-        ItemPrompt(final CustomerManager cm) {
+
+        /**
+         * Used for inserting id.
+         * The magic var is for enforcing int input
+         */
+        private final TextBox id =
+                new TextBox().setValidationPattern(Pattern.compile("[0-9]*"));
+        /**
+         * Used for inserting name.
+         */
+        private final TextBox name = new TextBox();
+        /**
+         * Used for inserting unitPrice.
+         * The magic var is for enforcing float format
+         */
+        private final TextBox unitPrice =
+                new TextBox().setValidationPattern(
+                        Pattern.compile("^([+-]?\\d*\\.?\\d*)$"));
+        /**
+         * Used for inserting quantity.
+         * The magic var is for enforcing float input
+         */
+        private final TextBox quantity =
+                new TextBox().setValidationPattern(
+                        Pattern.compile("^([+-]?\\d*\\.?\\d*)$"));
+        /**
+         * Used for inserting quantity.
+         */
+        private final TextBox quantitySpecifier = new TextBox();
+
+        ItemPrompt(final CustomerManager customerManager) {
             this.setLayoutManager(new LinearLayout(Direction.VERTICAL));
             final Panel tags = new Panel();
             tags.setLayoutManager(new LinearLayout(Direction.HORIZONTAL));
@@ -130,7 +162,7 @@ public final class MyUI implements UserInterface {
                             Float.parseFloat(unitPrice.getText()),
                             Float.parseFloat(quantity.getText()),
                             quantitySpecifier.getText());
-                    cm.addItem(item);
+                    customerManager.addItem(item);
                     id.setText("");
                     name.setText("");
                     unitPrice.setText("");
@@ -140,35 +172,11 @@ public final class MyUI implements UserInterface {
             }).addTo(this);
         }
 
-        /**
-         * Used for inserting id.
-         * The magic var is for enforcing int input
-         */
-        private final TextBox id =
-                new TextBox().setValidationPattern(Pattern.compile("[0-9]*"));
-        /**
-         * Used for inserting name.
-         */
-        private final TextBox name = new TextBox();
-        /**
-         * Used for inserting unitPrice.
-         * The magic var is for enforcing float format
-         */
-         private final TextBox unitPrice =
-                new TextBox().setValidationPattern(
-                        Pattern.compile("^([+-]?\\d*\\.?\\d*)$"));
-        /**
-         * Used for inserting quantity.
-         * The magic var is for enforcing float input
-         */
-         private final TextBox quantity =
-                new TextBox().setValidationPattern(
-                        Pattern.compile("^([+-]?\\d*\\.?\\d*)$"));
-        /**
-         * Used for inserting quantity.
-         */
-         private final TextBox quantitySpecifier = new TextBox();
     }
+
+    /**
+     * Customer data insertion.
+     */
     private class CustomerPrompt extends Panel {
         CustomerPrompt(final CustomerManager customerManager) {
             this.setLayoutManager(new LinearLayout(Direction.VERTICAL));
@@ -225,73 +233,77 @@ public final class MyUI implements UserInterface {
          */
         private final TextBox date = new TextBox();
     }
+
+    /**
+     * Main menu.
+     */
     private class MainMenu extends Panel {
         MainMenu() {
             this.setLayoutManager(new LinearLayout(Direction.VERTICAL));
-            this.addComponent(new Button("Add Item", new Runnable() {
+            this.addComponent(new Button("Dodaj przedmiot", new Runnable() {
                 @Override
                 public void run() {
                     addItem(defaultCustomerManager);
                 }
             }));
-            this.addComponent(new Button("Print Customers", new Runnable() {
+            this.addComponent(new Button("Pokaz klientow", new Runnable() {
                 @Override
                 public void run() {
                     printCustomers(defaultCustomerManager);
                 }
             }));
-            this.addComponent(new Button("Print Invoice", new Runnable() {
+            this.addComponent(new Button("Pokaz faktury", new Runnable() {
                 @Override
                 public void run() {
                     printInvoices(defaultCustomerManager);
                 }
             }));
             this.addComponent(new Button(
-                    "Print selected invoices", new Runnable() {
+                    "Pokaz faktury wybranego klienta", new Runnable() {
                 @Override
                 public void run() {
                     printSelectedInvoices(defaultCustomerManager);
                 }
             }));
             this.addComponent(new Button(
-                    "Add invoice to selected customer", new Runnable() {
+                    "Dodaj fakture do wybranego klienta", new Runnable() {
                 @Override
                 public void run() {
                     addInvoice(defaultCustomerManager);
                 }
             }));
             this.addComponent(new Button(
-                    "Create new Invoice", new Runnable() {
+                    "Stworz nowa fakture", new Runnable() {
                 @Override
                 public void run() {
                     createInvoice(defaultCustomerManager);
                 }
             }));
-            this.addComponent(new Button("Flush Item list", new Runnable() {
+            this.addComponent(new Button("Wyczysc liste przedmiotow", new Runnable() {
                 @Override
                 public void run() {
                     defaultCustomerManager.flush();
                 }
             }));
-            this.addComponent(new Button("Import database", new Runnable() {
+            this.addComponent(new Button("Wczytaj baze danych", new Runnable() {
                 @Override
                 public void run() {
                     defaultDatabase.importDataBase(defaultCustomerManager);
                 }
             }));
-            this.addComponent(new Button("Export database", new Runnable() {
+            this.addComponent(new Button("Zapisz baze danych", new Runnable() {
                 @Override
                 public void run() {
                     defaultDatabase.exportDataBase(defaultCustomerManager);
                 }
             }));
-            this.addComponent(new Button("connect to database", new Runnable() {
+            this.addComponent(new Button("Polacz z baza danych", new Runnable() {
                 @Override
                 public void run() {
                     defaultDatabase.connect("");
                 }
             }));
-            this.addComponent(new Button("Exit", new Runnable() {
+            this.addComponent(new Button("Wyjdz", new Runnable() {
                 @Override
                 public void run() {
                     System.exit(0);
@@ -322,7 +334,7 @@ public final class MyUI implements UserInterface {
         final String selected = "+++";
         final String notSelected = "---";
         final Panel panel = new Panel();
-        final Table<String> customer = new Table<String>("L. porz.",
+        final Table<String> customer = new Table<>("L. porz.",
                 "NIP", "Imie", "Nazwisko", "Adres", "Selected");
         for (int i = 0; i < customers.length; i++) {
             customer.getTableModel().addRow(String.valueOf(i),
@@ -332,8 +344,14 @@ public final class MyUI implements UserInterface {
                             selectedCustomerNip) ? selected : notSelected);
         }
         customer.setSelectAction(new Runnable() {
+            /**
+             * length of customer table
+             */
             private final int horizontalLength =
                     customer.getTableModel().getColumnCount();
+            /**
+             * height of customer table
+             */
             private final int verticalLength =
                     customer.getTableModel().getRowCount();
             @Override
@@ -363,8 +381,8 @@ public final class MyUI implements UserInterface {
     }
     @Override
     public void createInvoice(final CustomerManager customerManager) {
-        final CustomerPrompt c = new CustomerPrompt(customerManager);
-        printWindow(c);
+        final CustomerPrompt customerPrompt = new CustomerPrompt(customerManager);
+        printWindow(customerPrompt);
     }
     @Override
     public void addInvoice(final CustomerManager customerManager) {
@@ -376,12 +394,13 @@ public final class MyUI implements UserInterface {
         final Panel panel = new Panel();
         try {
             panel.setLayoutManager(new LinearLayout(Direction.VERTICAL));
-            for (final Invoice invoice : customerManager.selectedCustomerInvoices()) {
+            for (final Invoice invoice
+                    : customerManager.selectedCustomerInvoices()) {
                 panel.addComponent(new InvoicePanel(invoice));
             }
         }
         catch (NullPointerException e) {
-            panel.addComponent(new Label("No customer selected"));
+            panel.addComponent(new Label("Nie wybrano zadnego klienta"));
         }
         printWindow(panel);
     }
@@ -393,10 +412,10 @@ public final class MyUI implements UserInterface {
         gui.addWindowAndWait(window);
     }
     private void printWindow(final Panel panel) {
-        final BasicWindow t = new BasicWindow();
-        t.setCloseWindowWithEscape(true);
-        t.setComponent(panel);
-        gui.addWindow(t);
+        window = new BasicWindow();
+        window.setCloseWindowWithEscape(true);
+        window.setComponent(panel);
+        gui.addWindow(window);
     }
     @Override
     public void initialize(final CustomerManager customerManager,
