@@ -1,0 +1,3 @@
+DELIMITER $$
+CREATE FUNCTION read_boards()
+RETURNS TAB

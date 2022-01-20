@@ -1,0 +1,14 @@
+DELIMITER $$
+CREATE PROCEDURE read_boards()
+BEGIN
+    SELECT * FROM boards;
+
+END $$
+
+DELIMITER ;
+
+DELIMITER $$
+CREATE PROCEDURE read_posts(board_id INT)
+BEGIN
+    SELECT * FROM posts INNER JOIN
+END ;
