@@ -65,7 +65,7 @@ class BitReader {
             input.close();
         }
         bool good() {
-            return input.good();
+            return !input.eof();
         }
         uc readByte() {
             uc result = 0;

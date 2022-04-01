@@ -20,13 +20,12 @@ int main(int N, char** args) {
         tree.insertSymbol(buffer);
         output.writeChar(buffer);
 
-        while(input.good()) {
+        while(input.peek() != EOF) {
            // cout<<"New tree"<<endl;
             //tree.print();
             input>>buffer;
             if(tree.isInTree(buffer)) {
                 auto temp = tree.generateCode(buffer);
-                cout<<"code size"<<" "<<temp.size()<<endl;
                 output.writeBits(temp);
                 tree.insertSymbol(buffer);
                // cout<<"charater insert"<<endl;
@@ -39,6 +38,7 @@ int main(int N, char** args) {
                 tree.insertSymbol(buffer);
             }
         }
+        output.writeBits(tree.currentNYT());
         input.close();
     }
     catch(exception &e) {

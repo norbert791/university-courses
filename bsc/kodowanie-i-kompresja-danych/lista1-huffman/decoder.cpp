@@ -35,14 +35,15 @@ int main (int N, char** args) {
                 //cout<<"nyt found"<<endl;
                 //printNyt(tree.currentNYT());
                 buffer = input.readByte();
-                cout<<buffer<<endl;
+                if (!input.good()) {break;}
+               // cout<<buffer<<endl;
                 tree.insertSymbol(buffer);
                 output<<buffer;
                 symbol = vector<bool>();
             }
             else if (temp.flag == 1) {
                 //cout<<"decoded"<<endl;
-                cout<<temp.symbol<<endl;
+                //cout<<temp.symbol<<endl;
                 tree.insertSymbol(temp.symbol);
                 symbol = vector<bool>();
                 output<<temp.symbol;

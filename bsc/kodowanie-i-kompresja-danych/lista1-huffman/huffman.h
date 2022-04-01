@@ -103,7 +103,7 @@ class Node {
 
         }
         void printTree() {
-            cout<<weight<<" "<<symbol<<" "<<leaf<<endl;
+            //cout<<weight<<" "<<symbol<<" "<<leaf<<endl;
             if (leaf) {return;}
             left->printTree();
             right->printTree();
