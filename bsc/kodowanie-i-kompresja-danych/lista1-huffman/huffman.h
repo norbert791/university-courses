@@ -9,6 +9,23 @@ using namespace std;
 #define ull unsigned long long
 #define uc unsigned char
 
+void printCode(vector<bool> code) {
+    for (auto b : code){
+        cout<<b;
+    }
+    cout<<endl;
+}
+
+class OptionalChar {
+    public:
+        OptionalChar(uc flag, uc symbol) {
+            this->flag = flag;
+            this->symbol = symbol;
+        }
+        uc flag; //0-nyt,1-char,2-node
+        uc symbol;
+};
+
 class Node {
     public:
         Node() = default;
@@ -93,13 +110,14 @@ class Node {
         }
 
         vector<bool> generateCode(uc symbol, vector<bool> previous) {
-            if (leaf && weight == 1 && this->symbol == symbol) {
-                auto temp = previous;
+           // printCode(previous);
+            if (leaf && (weight > 0) && this->symbol == symbol) {
+                vector<bool> temp = previous;
                 return temp;
             }
             else if (leaf) {
-                previous.clear();
                 auto temp = previous;
+                temp.clear();
                 return temp;
             }
             else {
@@ -116,6 +134,7 @@ class Node {
                     return temp1;
                 }
             }
+
         }
 
         vector<bool> currentNYT(vector<bool> previous) {
@@ -140,6 +159,31 @@ class Node {
                     temp1.push_back(true);
                     temp1 = right->currentNYT(temp1);
                     return temp1;
+                }
+            }
+        }
+
+        OptionalChar findSymbol(vector<bool> symbol, int index) {
+            bool temp = symbol[index];
+            if (leaf && weight == 0) {
+                OptionalChar result = OptionalChar(0,0);
+                return result;
+            }
+            else if (leaf && weight > 0) {
+                OptionalChar result = OptionalChar(1,this->symbol);
+                return result;
+            }
+            else {
+                if (index == symbol.size()) {
+                    return OptionalChar(2,0);
+                }
+                else {
+                    if (temp) {
+                        return right->findSymbol(symbol, index + 1);
+                    }
+                    else {
+                        return left->findSymbol(symbol, index + 1);
+                    }
                 }
             }
         }
@@ -206,5 +250,8 @@ class HuffmanTree{
         vector<bool> currentNYT() {
             vector<bool> temp;
             return root->currentNYT(temp);
+        }
+        OptionalChar findSymbol(vector<bool> symbol) {
+            return root->findSymbol(symbol, 0);
         }
 };

@@ -7,29 +7,46 @@
 
 using namespace std;
 
+void printNyt(vector<bool> temp) {
+    for (bool b : temp) {
+        cout<<b;
+    }
+    cout<<endl;
+}
 
-int main () {
+int main (int N, char** args) {
         try{
-        ifstream input(args[1]);
-        BitWriter output(args[2]);
+        ofstream output(args[2]);
+        BitReader input(args[1]);
         unsigned char buffer;
         HuffmanTree tree;
+        vector<bool> symbol;
+
+        buffer = input.readByte();
+        output<<buffer;
+        tree.insertSymbol(buffer);
+
         while(input.good()) {
-            input>>buffer;
-            cout<<"here"<<endl;
-            if(tree.isInTree(buffer)) {
-                auto temp = tree.generateCode(buffer);
-                output.writeBits(temp);
+            //cout<<"New tree"<<endl;
+            //tree.print();
+            symbol.push_back(input.readBit());
+            OptionalChar temp = tree.findSymbol(symbol);
+            if (temp.flag == 0) {
+                cout<<"nyt found"<<endl;
+                printNyt(tree.currentNYT());
+                buffer = input.readByte();
                 tree.insertSymbol(buffer);
+                output<<buffer;
+                symbol = vector<bool>();
             }
-            else {
-                auto temp = tree.currentNYT();
-                output.writeBits(temp);
-                output.writeChar(buffer);
-                tree.insertSymbol(buffer);
+            else if (temp.flag == 1) {
+                cout<<"decoded"<<endl;
+                cout<<temp.symbol;
+                tree.insertSymbol(temp.symbol);
+                symbol = vector<bool>();
             }
         }
-        input.close();
+        output.close();
     }
     catch(exception &e) {
         cout<<e.what()<<endl;
