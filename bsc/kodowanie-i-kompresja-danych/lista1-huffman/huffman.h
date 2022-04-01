@@ -163,7 +163,7 @@ class Node {
             }
         }
 
-        OptionalChar findSymbol(vector<bool> symbol, int index) {
+        OptionalChar findSymbol(vector<bool> symbol, unsigned int index) {
             bool temp = symbol[index];
             if (leaf && weight == 0) {
                 OptionalChar result = OptionalChar(0,0);
@@ -174,7 +174,7 @@ class Node {
                 return result;
             }
             else {
-                if (index == symbol.size()) {
+                if (index >= symbol.size()) {
                     return OptionalChar(2,0);
                 }
                 else {

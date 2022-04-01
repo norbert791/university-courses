@@ -32,18 +32,20 @@ int main (int N, char** args) {
             symbol.push_back(input.readBit());
             OptionalChar temp = tree.findSymbol(symbol);
             if (temp.flag == 0) {
-                cout<<"nyt found"<<endl;
-                printNyt(tree.currentNYT());
+                //cout<<"nyt found"<<endl;
+                //printNyt(tree.currentNYT());
                 buffer = input.readByte();
+                cout<<buffer<<endl;
                 tree.insertSymbol(buffer);
                 output<<buffer;
                 symbol = vector<bool>();
             }
             else if (temp.flag == 1) {
-                cout<<"decoded"<<endl;
-                cout<<temp.symbol;
+                //cout<<"decoded"<<endl;
+                cout<<temp.symbol<<endl;
                 tree.insertSymbol(temp.symbol);
                 symbol = vector<bool>();
+                output<<temp.symbol;
             }
         }
         output.close();
