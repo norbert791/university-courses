@@ -16,14 +16,14 @@ int main(int N, char** args) {
         unsigned char buffer;
         HuffmanTree tree;
 
-        input>>buffer;
+        buffer = input.get();
         tree.insertSymbol(buffer);
         output.writeChar(buffer);
 
         while(input.peek() != EOF) {
            // cout<<"New tree"<<endl;
             //tree.print();
-            input>>buffer;
+            buffer = input.get();
             if(tree.isInTree(buffer)) {
                 auto temp = tree.generateCode(buffer);
                 output.writeBits(temp);

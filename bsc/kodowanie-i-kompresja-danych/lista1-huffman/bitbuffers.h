@@ -18,7 +18,7 @@ class BitWriter {
                 buffer = (uc)(buffer << 1);
                 bufferCounter++;
             }
-            output<<buffer;
+            output.put(buffer);
         }
         output.close();
     }
@@ -30,7 +30,7 @@ class BitWriter {
           //cout<<(int)bufferCounter<<endl;
             if (bufferCounter == 8) {
                 bufferCounter = 0;
-                output<<buffer;
+                output.put(buffer);
                 buffer = 0;
             }
         }
@@ -43,7 +43,7 @@ class BitWriter {
 
             if (bufferCounter == 8) {
                 bufferCounter = 0;
-                output<<buffer;
+                output.put(buffer);
                 buffer = 0;;
             }
         }
@@ -59,7 +59,7 @@ class BitReader {
     public:
         BitReader(string filerName) {
             input = ifstream(filerName);
-            input>>buffer;
+            buffer = input.get();
         }
         ~BitReader(){
             input.close();
@@ -87,7 +87,7 @@ class BitReader {
             bufferCounter++;
             if (bufferCounter == 8) {
                 bufferCounter = 0;
-                input>>buffer;
+                buffer = input.get();
             }
             return result;
         }
