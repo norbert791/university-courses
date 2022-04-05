@@ -110,6 +110,7 @@ class BitReader {
                 result = result << 8;
                 result += buffer;
             }
+            buffer = input.get();
             return result;
         }
         uint32_t readLength() {

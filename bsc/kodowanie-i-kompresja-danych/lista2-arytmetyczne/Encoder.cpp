@@ -46,7 +46,7 @@ void Encoder::encode(string inputFileName, string outputFileName) {
         }
         while (inputFile.peek() != EOF) {
         inputLength++;
-        inputFile>>tempInput;
+        tempInput = inputFile.get();
     }
     inputFile.seekg (0, ios::beg);
         writer = make_unique<BitWriter>(outputFileName);
@@ -56,8 +56,8 @@ void Encoder::encode(string inputFileName, string outputFileName) {
     }
     writer->writeLength(inputLength);
     while (inputLength > 0) {
-        inputFile>>tempInput;
-      //  cout<<tempInput<<endl;
+        tempInput = inputFile.get();
+    //    cout<<"char: "<<tempInput<<endl;
         prevl = l, prevu = u;
       //  cout<<(int)l<<" "<<(int)u<<endl;
         model->increaseFrequency(tempInput);
