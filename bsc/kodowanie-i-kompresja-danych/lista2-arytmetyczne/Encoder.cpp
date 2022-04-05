@@ -6,6 +6,7 @@
 #include<exception>
 #include<cmath>
 #include "supportingClasses.h"
+#include<memory>
 
 using namespace std;
 
@@ -14,137 +15,90 @@ using namespace std;
 #define uc unsigned char 
 
 const int alphabetSize = 256;
-const ull msbMask = 9223372036854775808U; //binary 1000.....
-const ull secMsbMask = 4611686018427387904; //second msb mask 
+const uint32_t msbMask = 0x80000000;//0x80000000; //binary 1000.....
+const uint32_t secMsbMask = 0x040000000;//0x040000000; //second msb mask 
 
 class Encoder {
-    
     public:
         void encode(string inputFileName, string outputFileName);
-        
-    private:
-        ull totalCount = 256;
-        ull partialSums[alphabetSize + 1] = {0};
-        ull finalLength = 0;
-        map<uc,ull> frequencies{};
-        void updateSums() {
-            for (int i = 0; i < alphabetSize; i++) {
-                partialSums[i + 1] = partialSums[i] + frequencies.at(i);
-            }
-            totalCount = ([] (map<uc,ull>x) {
-                ull y = 0;
-                for (int key = 0; key < 256; key++){
-                        y += x.at(key);
-                    }
-                return y;
-                })(frequencies);
-            cout<<"updateSums"<<endl;
+        virtual ~Encoder() {
+            delete model;
         }
-        void rescale(map<uc,ull> frequencies) {
-            for (int i = 0; i < alphabetSize; i++) {
-                frequencies.at(i) = frequencies.at(i) / 2 > 0 ? frequencies.at(i) / 2 : 1;
-            }
-            totalCount = ([] (map<uc,ull>x) {
-                ull y = 0;
-                for (int key = 0; key < 256; key++){
-                        y+= x.at(key);
-                    }
-                return y;
-                })(frequencies);
-        }
+    private: 
+        Model* model = new MyModel();
 
 };
 
 void Encoder::encode(string inputFileName, string outputFileName) {
     ifstream inputFile(inputFileName);
-    ofstream outputFile(outputFileName);
     uc tempInput = 0;
-    uc outputBuffer = 0;
-    uc bufferCounter = 0;
-    const uc bufferSize = 8;
-    ull l = 0, u = numeric_limits<ull>::max();
-    ull scale3 = 0;
-    ull currentCount = totalCount;
-        
-
-    if (!inputFile.good() || !outputFile.good()) {
-        throw exception();
-    }
-    while (inputFile.peek() != EOF) {
-        finalLength++;
+    uint32_t l = 0, u = numeric_limits<uint32_t>::max();
+    uint32_t scale3 = 0;
+    uint32_t currentCount = model->getTotalLength();
+    uint32_t inputLength = 0;
+    uint32_t prevl, prevu;
+    bool bit;
+    unique_ptr<BitWriter> writer;
+    
+    try {
+        if (!inputFile.good()) {
+            throw logic_error("Input error");
+        }
+        while (inputFile.peek() != EOF) {
+        inputLength++;
         inputFile>>tempInput;
     }
     inputFile.seekg (0, ios::beg);
-    outputFile<<finalLength;
-    cout<<finalLength<<endl;
-    
-    frequencies.insert(make_pair(0,1));
-    partialSums[0] = 0;
-    
-    for (int i = 1; i < alphabetSize + 1; i++) {
-        frequencies.insert(make_pair(i,1));
-        partialSums[i] = partialSums[i - 1] + 1;
+        writer = make_unique<BitWriter>(outputFileName);
+    } catch(logic_error &e) {
+        cerr<<e.what()<<endl;
+        exit(1);
     }
-    ull prevl, prevu;
-    uc bit;
-
-    while (finalLength > 0) {
+    writer->writeLength(inputLength);
+    while (inputLength > 0) {
         inputFile>>tempInput;
+      //  cout<<tempInput<<endl;
         prevl = l, prevu = u;
-        frequencies.at(tempInput)++;
-        l = prevl + (ull)floor((prevu*1.0 - prevl + 1) * partialSums[tempInput] / totalCount);
-        u = prevl + (ull)floor((prevu*1.0 - prevl + 1) * partialSums[tempInput + 1] / totalCount) - 1;
-        cout<<l<<" "<<u<<" "<<endl;
+      //  cout<<(int)l<<" "<<(int)u<<endl;
+        model->increaseFrequency(tempInput);
+        l = prevl + (uint32_t)((((uint64_t) prevu - prevl + 1) * model->getPartialSums()[tempInput]) / model->getTotalLength());
+        u = prevl + (uint32_t)((((uint64_t) prevu - prevl + 1) * model->getPartialSums()[tempInput + 1]) / model->getTotalLength()) - 1;
+      //  cout<<(int)l<<" "<<(int)u<<endl;
         while (((l & msbMask) == (u & msbMask)) || ((l & secMsbMask) == secMsbMask && (u & secMsbMask) == 0)) {
+         //   cout<<"here"<<endl;
             if (((l & msbMask) == ( u & msbMask))) {
-                bit = (l & msbMask) == 0 ? 0 : 1;
-                outputBuffer = outputBuffer << 1;
-                outputBuffer += 1;
-                bufferCounter = (bufferCounter + 1 ) % bufferSize;
-                if (bufferCounter == 0) {
-                    outputFile<<outputBuffer;
-                    outputBuffer = 0;
-                }
-                l = l<<1;
-                u = (u<<1) + 1;
+                bit = ((l & msbMask) == msbMask ? true : false);
+                writer->writeBit(bit);
+                l = (uint32_t) (l<<1);
+                u = (uint32_t) (u<<1) + 1;
                 while (scale3 > 0) {
-                    bit = bit ^ 1;
-                    outputBuffer = outputBuffer << 1;
-                    outputBuffer += 1;
-                    bufferCounter = (bufferCounter + 1 ) % bufferSize;
-                    if (bufferCounter == 0) {
-                        outputFile<<outputBuffer;
-                        outputBuffer = 0;
-                    }
+                    writer->writeBit(!bit);
                     scale3--;
                 }
             }
             if ((l & secMsbMask) == secMsbMask && (u & secMsbMask) == 0) {
-                l = l << 1;
-                u = (u << 1) + 1;
+                l = (uint32_t) (l << 1);
+                u = (uint32_t) (u << 1) + 1;
                 l = l ^ msbMask;
                 u = u ^ msbMask;
                 scale3++;
             }
+        //    cout<<(int)l<<" "<<(int)u<<endl;
         }
         currentCount++;
         if (currentCount % 256 == 0) {
-            updateSums();
+            model->updateProbabilities();
         }
-        if (currentCount == numeric_limits<ull>::max() / 4) {
-            updateSums();
-            rescale(this->frequencies);
-        
+        if (currentCount == numeric_limits<uint32_t>::max() / 4) {
+            model->updateProbabilities();
+            model->rescale();
+            currentCount = model->getTotalLength();
         }
-        finalLength--;
-    }
-    if (bufferCounter > 0) {
-        outputBuffer = outputBuffer << (bufferSize - bufferCounter);
-        outputFile<<outputBuffer;
-    }
-    outputFile.close();
-    inputFile.close();
-    
+        inputLength--;
+   }
+ //  cout<<(int)scale3<<endl;
+   writer->writeTag(l, scale3);
+   
 }
 
 int main(int N, char** args) {
