@@ -1,8 +1,9 @@
+#pragma once
 #include<vector>
 #include<iostream>
 #include "Encoding.hpp"
 
-class GammaCoding : Encoding {
+class GammaEncoding : public Encoding {
     public:
         void encodeSymbol(uint32_t symbol) override final;
 

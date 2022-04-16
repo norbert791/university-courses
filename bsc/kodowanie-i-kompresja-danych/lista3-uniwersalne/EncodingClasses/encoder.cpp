@@ -1,7 +1,7 @@
 #include <vector>
 #include <memory>
-#include "LZWEncodingProcess.hpp"
-#include "GammaEncoding.hpp"
+#include "LzwClasses/LZWEncodingProcess.hpp"
+#include "Encodings/GammaEncoding.hpp"
 
 int main(int argC, char** argV) {
 
@@ -14,12 +14,12 @@ int main(int argC, char** argV) {
 
     std::vector<std::string> temp = {};
 
-    for (unsigned char i = 0; i < 256; i++) {
+    for (size_t i = 0; i < 256; i++) {
         temp.push_back(std::string(1, i));
     }
 
     process.setAlphabet(temp);
-    process.setSecondaryAlgorithm(std::make_unique<Encoding>(new GammaEncoding));
+    process.setSecondaryAlgorithm(std::make_unique<GammaEncoding>());
     process.runProcess(argV[1], argV[2]);
 
     return 0;

@@ -1,5 +1,5 @@
 #include "LZWEncodingProcess.hpp"
-#include "BitWriter.hpp"
+#include "../BitBuffers/BitWriter.hpp"
 #include "LzwEncoder.hpp"
 
 void LZWEncodingProcess::setSecondaryAlgorithm(std::unique_ptr<Encoding> encoding) {
@@ -30,7 +30,7 @@ void LZWEncodingProcess::runProcess(const std::string& inputfile, const std::str
 
     std::string word = "";
 
-    unsigned char symbol = input.get();
+    char symbol = input.get();
 
     while(symbol != EOF) {
         word = symbol;

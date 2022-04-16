@@ -5,7 +5,7 @@ void GammaEncoding::encodeSymbol(uint32_t symbol) {
     constexpr uint32_t msbBitMask = 2147483648; //hex 1000....0
     uint16_t counter = 0;
 
-    while ( (msbBitMask & symbol != msbBitMask) && counter < 32) {
+    while ( ((msbBitMask & symbol) != msbBitMask) && counter < 32) {
         counter++;
         symbol = (uint32_t) (symbol << 1);
     }
