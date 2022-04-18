@@ -2,7 +2,7 @@
 #include "Decoding.hpp"
 
 class DeltaDecoding : public Decoding {
-        public:
+    public:
         uint32_t decodeSymbol() override final;
         bool good() override final;
         void openFile(const std::string& filename) override final;
