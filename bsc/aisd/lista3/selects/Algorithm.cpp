@@ -17,7 +17,7 @@ int Algorithm<T>::compare(const T& element1, const T& element2) {
 }
 
 template<typename T>
-void Algorithm<T>::swap(T& element1,  T& element2) {
+void Algorithm<T>::replace(T& element1,  T& element2) {
     std::swap(element1, element2);
     swaps += 2;
 }
