@@ -11,5 +11,8 @@ class Algorithm {
         size_t comparisons = 0;
         size_t swaps = 0;
         virtual void replace(T& element1, T& element2);
-        virtual int compare(const T& element1, const T& element2);
+        virtual int compareElements(const T& element1, const T& element2);
+        virtual int compare(const size_t& element1, const size_t& element2);
 };
+
+#include "Algorithm.tpp"

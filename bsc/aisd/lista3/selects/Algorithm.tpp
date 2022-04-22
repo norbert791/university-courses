@@ -11,13 +11,19 @@ size_t Algorithm<T>::getComparisons() const {
 }
 
 template<typename T>
-int Algorithm<T>::compare(const T& element1, const T& element2) {
+int Algorithm<T>::compareElements(const T& element1, const T& element2) {
     comparisons++;
-    return element1 - element2;
+    return -1*(element1 < element2) + 1*(element1 > element2);
 }
 
 template<typename T>
 void Algorithm<T>::replace(T& element1,  T& element2) {
     std::swap(element1, element2);
     swaps += 2;
+}
+
+template<typename T>
+int Algorithm<T>::compare(const size_t& element1, const size_t& element2) {
+    comparisons++;
+    return -1*(element1 < element2) + 1*(element1 > element2);
 }
