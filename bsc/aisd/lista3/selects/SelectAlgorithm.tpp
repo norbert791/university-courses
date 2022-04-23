@@ -1,7 +1,7 @@
 #include "SelectAlgorithm.hpp"
 
-template<typename T, size_t S>
-size_t SelectAlgorithm<T, S>::partition(std::array<T, S>& array, size_t p, size_t q) {
+template<typename T>
+size_t SelectAlgorithm<T>::partition(std::vector<T>& array, size_t p, size_t q) {
     T pivot = array[q];
     size_t i = p - 1;
     for (size_t j = p; j < q; j++) {
@@ -14,3 +14,12 @@ size_t SelectAlgorithm<T, S>::partition(std::array<T, S>& array, size_t p, size_
     return i;
 }
 
+template<typename T>
+void SelectAlgorithm<T>::keyMoment(const std::vector<T>& array) const {
+    if (array.size() <= 50) {
+        for (auto el : array) {
+            std::cout<<el<<" ";
+        }
+        std::cout<<std::endl;
+    }
+}

@@ -4,11 +4,14 @@
 #include "selects/RandomizedSelect.hpp"
 #include "selects/SelectAlgorithm.hpp"
 #include "selects/RandomizedSelect.hpp"
+#include "selects/DeterministicSelect.hpp"
 
 int main() {
-    std::array<int, 5> temp({1,5,2,0,4}); //0,1,2,4,5
-    RandomizedSelect<int, 5> algorithm;
+    const std::vector<int> temp = {1,5,2,0,4}; //0,1,2,4,5
 
-    std::cout<<algorithm.select(temp, 5)<<std::endl;
+    std::vector<int> temp2 = temp;
+    DeterministicSelect<int> algorithm;
+
+    std::cout<<algorithm.select(temp, 4)<<std::endl;
 
 }

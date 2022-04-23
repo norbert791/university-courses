@@ -1,31 +1,32 @@
 #include "RandomizedSelect.hpp"
 
-template<typename T, size_t S>
-T RandomizedSelect<T, S>::select(std::array<T, S>& array, size_t p, size_t q, size_t stat) {
+template<typename T>
+T RandomizedSelect<T>::select(std::vector<T>& array, size_t p, size_t q, size_t stat) {
     if (p == q) {
         return array[p];
     }
     //Randomly picking pivot and moving it at the end of the array
-    auto rng = std::uniform_int_distribution<size_t>(p, q + 1);
-    size_t r = rng(generator);
-    this->replace(array[r], array[q]);
-    r = this->partition(array, r, q);
-    size_t k = r - p + 1;
+    auto rng = std::uniform_int_distribution<size_t>(p, q);
+    size_t pivotIndex = rng(generator);
+    this->replace(array[pivotIndex], array[q]);
+    pivotIndex = this->partition(array, p, q);
+    size_t k = pivotIndex - p;
+    
+    this->keyMoment(array);
     
     if (this->compare(stat, k) == 0) {
-        return array[r];
+        return array[pivotIndex];
     }
     else if (this->compare(stat, k) < 0) {
-        return this->select(array, p, r - 1, stat);
+        return this->select(array, p, pivotIndex - 1, stat);
     }
     else {
-        return this->select(array, r + 1, q, stat - k);
+        return this->select(array, pivotIndex + 1, q, stat - k - 1);
     }
 }
 
-template<typename T, size_t S>
-T RandomizedSelect<T, S>::select(const std::array<T, S>& array, size_t stat){
-    std::array<T, S> temp;
-    std::copy(array.begin(), array.end(), temp.begin());
-    return select(temp, 0, S - 1, stat);
+template<typename T>
+T RandomizedSelect<T>::select(const std::vector<T>& array, size_t stat){
+    std::vector<T> temp = array;
+    return select(temp, 0, array.size() - 1, stat);
 }
