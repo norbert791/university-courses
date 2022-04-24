@@ -26,7 +26,6 @@ T RandomizedSelect<T>::select(std::vector<T>& array, size_t p, size_t q, size_t 
 }
 
 template<typename T>
-T RandomizedSelect<T>::select(const std::vector<T>& array, size_t stat){
-    std::vector<T> temp = array;
-    return select(temp, 0, array.size() - 1, stat);
+T RandomizedSelect<T>::select(std::vector<T>& array, size_t stat) {
+    return select(array, 0, array.size() - 1, stat);
 }

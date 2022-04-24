@@ -7,6 +7,7 @@ class Algorithm {
     public:
         size_t getSwaps() const;
         size_t getComparisons() const;
+        virtual void clear();
     protected:
         size_t comparisons = 0;
         size_t swaps = 0;

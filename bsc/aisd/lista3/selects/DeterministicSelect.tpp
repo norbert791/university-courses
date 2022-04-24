@@ -44,25 +44,22 @@ T DeterministicSelect<T>::select(std::vector<T>& array, size_t p, size_t q, size
 }
 
 template<typename T>
-T DeterministicSelect<T>::select(const std::vector<T>& array, size_t stat) {
-    std::vector<T> result;
-    for (auto it : array) {
-        result.push_back(it);
-    }
-    std::vector<T> temp = computeMedians(result);
+T DeterministicSelect<T>::select(std::vector<T>& array, size_t stat) {
+    activated = array.size() <= 50;
+    std::vector<T> temp = computeMedians(array);
     T median = select(temp, 0, temp.size() - 1, temp.size() / 2);
-    auto index = std::find(result.begin(), result.end(), median) - result.begin();
+    auto index = std::find(array.begin(), array.end(), median) - array.begin();
 
-    this->replace(result[index], result[result.size() - 1]);
-    auto k = this->partition(result, 0, result.size() - 1);
+    this->replace(array[index], array[array.size() - 1]);
+    auto k = this->partition(array, 0, array.size() - 1);
     if (this->compare(stat, k) == 0) {
         return median;
     }
     else if (this->compare(stat, k) < 0) {
-        return select(result, 0, index - 1, stat);
+        return select(array, 0, k - 1, stat);
     }
     else {
-        return select(result, index + 1, result.size() - 1, stat - k - 1);
+        return select(array, k + 1, array.size() - 1, stat - k - 1);
     }
 
 }
@@ -80,5 +77,15 @@ void DeterministicSelect<T>::insertionSort(std::vector<T>& array, size_t p, size
         }
         this->swaps++;
         array[j + 1] = key;
+    }
+}
+
+template<typename T>
+void DeterministicSelect<T>::keyMoment(const std::vector<T>& array) const {
+    if (activated && array.size() <= 50) {
+        for (auto el : array) {
+            std::cout<<el<<" ";
+        }
+        std::cout<<std::endl;
     }
 }
