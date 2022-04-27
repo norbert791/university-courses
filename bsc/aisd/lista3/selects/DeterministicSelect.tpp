@@ -11,7 +11,8 @@ std::vector<T> DeterministicSelect<T>::computeMedians(std::vector<T>& array) {
         result.push_back(array[i / 2 + bucketSize / 2]);
     }
     if (i != array.size()) {
-        insertionSort(array, i, i + bucketSize);
+        i -= bucketSize;
+        insertionSort(array, i, array.size());
         result.push_back(array[(array.size() - i) / 2]);
     }
     return result;

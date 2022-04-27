@@ -25,7 +25,7 @@ int main(int argc, char** argv) {
 
     RandomizedSelect<int> rSelect;
     DeterministicSelect<int> dSelect;
-    std::ofstream file("zad2Dump.csv");
+    std::ofstream file("dumps/zad2Dump.csv");
     if (file.bad()) {
         std::cerr<<"Io issue"<<std::endl;
         return 1;
