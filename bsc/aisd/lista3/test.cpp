@@ -5,13 +5,10 @@
 #include "selects/SelectAlgorithm.hpp"
 #include "selects/RandomizedSelect.hpp"
 #include "selects/DeterministicSelect.hpp"
+#include "zad4/BinarySearch.hpp"
 
 int main() {
-    std::vector<int> temp = {11, 15, 16, 18, 18, 0, 0, 9, 18, 19 };
-
-    std::vector<int> temp2 = temp;
-    DeterministicSelect<int> algorithm;
-    algorithm.setBucketSize(9);
-    std::cout<<algorithm.select(temp, 6)<<std::endl;
-
+    std::vector<int> temp = {1, 2, 3, 4, 5, 9, 10};
+    BinarySearch<int> algorithm;
+    std::cout<<algorithm.find(temp, 11)<<std::endl;
 }

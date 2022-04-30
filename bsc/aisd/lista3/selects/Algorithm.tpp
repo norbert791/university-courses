@@ -24,7 +24,6 @@ void Algorithm<T>::replace(T& element1,  T& element2) {
 
 template<typename T>
 int Algorithm<T>::compare(const size_t& element1, const size_t& element2) {
-    comparisons++;
     return -1*(element1 < element2) + 1*(element1 > element2);
 }
 
