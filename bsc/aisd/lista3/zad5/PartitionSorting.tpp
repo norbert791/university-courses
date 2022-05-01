@@ -10,7 +10,10 @@ size_t PartitionSorting<T>::partition(std::vector<T>& array, size_t p, size_t q)
     std::vector<T> temp = computeMedians(array, p, q);
     auto selected = selection.select(temp, temp.size() / 2);
     
-    return myfind(array, selected);
+    size_t piv = myfind(array, selected, p, q);
+    this->replace(array[q], array[piv]);
+      
+    return dividing(array, p, q); 
 }
 
 template<typename T>
@@ -43,8 +46,8 @@ std::vector<T> PartitionSorting<T>::computeMedians(std::vector<T>& array, size_t
 }
 
 template<typename T>
-size_t PartitionSorting<T>::myfind(std::vector<T> array, T value) {
-      for (size_t i = 0; i < array.size(); i++) {
+size_t PartitionSorting<T>::myfind(const std::vector<T>& array, T value, size_t p, size_t q) {
+      for (size_t i = p; i <= q; i++) {
         if (this->compareElements(value, array[i]) == 0) {
             return i;
         }
@@ -66,4 +69,15 @@ void PartitionSorting<T>::insertionSort(std::vector<T>& array, size_t p, size_t 
         this->swaps++;
         array[j + 1] = key;
     }
+}
+
+template<typename T>
+size_t PartitionSorting<T>::dividing(std::vector<T>& array, size_t p, size_t q) {
+    int i = p - 1;
+    for (int j = p; j < q; j++) {
+        if (this->compare(array[j], array[q]) < 1) {//array[j] <= pivot
+           this->replace(array[++i], array[j]); //std::swap<T>(array[++i], array[j]);     
+        }
+    }
+    return (size_t)i;
 }

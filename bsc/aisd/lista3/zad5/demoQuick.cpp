@@ -21,7 +21,7 @@ int main() {
 
     std::cout<<std::endl;
     std::cin>>searched;*/
-    std::vector<int> temp = {1,32,0,5,17,8, 100};
+    std::vector<int> temp = {1,32,0,5,17,8, 100, 3};
     QuickSortSelect<int> quick;
     quick.sort(temp);
     bool s = std::is_sorted(temp.begin(), temp.end());
