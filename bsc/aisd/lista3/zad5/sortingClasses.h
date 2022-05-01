@@ -1,5 +1,6 @@
 #pragma once
-#include<iostream>
+#include <iostream>
+#include <vector>
 
 template<typename T>
 class SortingAlgorithm {
@@ -19,7 +20,8 @@ class SortingAlgorithmExperiment : public SortingAlgorithm<T> {
         virtual void keyMoment(int n , T* array);
         virtual int compare(const T &leftside, const T &rightside);
         int numberOfComparisons = 0;
-        size_t computeMedian(T* array, p, q);
+        std::vector<T> computeMedians(T* array, size_t p, size_t q);
+        const size_t bucketSize = 5;
 };
 
 template<typename T>

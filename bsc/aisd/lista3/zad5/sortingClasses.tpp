@@ -1,6 +1,7 @@
-#include<iostream>
-#include<string>
-#include<exception>
+#include <iostream>
+#include <string>
+#include <exception>
+#include <vector>
 #include "sortingClasses.h"
 
 template<typename T>
@@ -22,21 +23,22 @@ void SortingAlgorithmExperiment<T>::keyMoment(int n , T* array) {
 }
 
 template<typename T>
-size_t DeterministicSelect<T>::computeMedian(t* array, size_t p, size_t q) {
-    size_t result;
+std::vector<T> SortingAlgorithmExperiment<T>::computeMedians(T* array, size_t p, size_t q) {
+    std::vector<T> result;
     size_t i = 0;
 
-    for (i = 0; i + 1 <= array.size(); i += 1) {
-        insertionSort(array, i, i + 1);
-        result.push_back(array[i / 2 + 1 / 2]);
+    for (i = 0; i + bucketSize <= array.size(); i += bucketSize) {
+        insertionSort(array, i, i + bucketSize);
+        result.push_back(array[i / 2 + bucketSize / 2]);
     }
     if (i != array.size()) {
-        i -= 1;
+        i -= bucketSize;
         insertionSort(array, i, array.size());
         result.push_back(array[(array.size() - i) / 2]);
     }
     return result;
 }
+
 
 template<typename T>
 void QuickSortAlgorithm<T>::quickSortStep(T* array, int p, int q) {

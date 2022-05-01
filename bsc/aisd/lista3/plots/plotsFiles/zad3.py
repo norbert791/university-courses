@@ -2,42 +2,42 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
-df = pd.read_csv("dumps/zad3Dump.csv")
 
-
-
-tab = ["5", "7", "9"]
-
-tab2 = ["blue", "green", "red"]
-
-counter = 0
-
-ax = df.plot.scatter(x="Size", y='Comparisons', label="k=3", color="orange")
+tab = ["0", "1", "2", "3", "4", "r"]
+dict = {"0" : "beginning", "1" : "left mid", "2" : "mid", "3" : "right mid", "4" : "end", "r" : "random"}
 
 for l in tab:
-    df.plot.scatter(x="Size", y='Comparisons', label=f"l={l}", color=f"{tab2[counter]}", ax=ax)
-    counter += 1
 
-fig = ax.get_figure()
+    df = pd.read_csv(f'dumps/zad3{l}.csv')
 
-ax.set_xlabel("Number of elements")
-ax.set_ylabel("Number of comparisons")
-ax.set_title(f"Average Comparisons ({dict[l]})")
+    ax = df.plot.scatter(x="Size", y="k=3 comparisons", label="k=3", color="orange")
+    df.plot.scatter(x="Size", y=f"k=5 comparisons", label="k=5", color="blue", ax=ax)
+    df.plot.scatter(x="Size", y=f"k=7 comparisons", label="k=7", color="red", ax=ax)
+    df.plot.scatter(x="Size", y=f"k=9 comparisons", label="k=9", color="green", ax=ax)
 
-fig.savefig("plots/plotDump/zad3Comparisons.jpg")
-plt.close()
+    ax.set_xlabel("Number of elements")
+    ax.set_ylabel("Number of comparisons")
+    ax.set_title(f"Average Comparisons ({dict[l]})")
 
-counter = 0
+    fig = ax.get_figure()
 
-ax = df.plot.scatter(x="Size", y='Swaps', label="k=3", color="orange")
 
-for l in tab:
-    df.plot.scatter(x="Size", y='Swaps', label=f"l={l}", color=f"{tab2[counter]}", ax=ax)
-    counter += 1
 
-fig = ax.get_figure()
+    fig.savefig(f"plots/plotDump/zad3{l}Comps.jpg")
 
-fig.savefig("plots/plotDump/zad3Swaps.jpg")
-plt.close()
+    plt.close()
+
+    ax = df.plot.scatter(x="Size", y=f"k=3 swaps", label="k=3", color="orange")
+    df.plot.scatter(x="Size", y=f"k=5 swaps", label="k=5", color="blue", ax=ax)
+    df.plot.scatter(x="Size", y=f"k=7 swaps", label="k=7", color="red", ax=ax)
+    df.plot.scatter(x="Size", y=f"k=9 swaps", label="k=9", color="green", ax=ax)
+
+    ax.set_xlabel("Number of elements")
+    ax.set_ylabel("Number of swaps")
+    ax.set_title(f"Average Swaps ({dict[l]})")
+
+    fig.savefig(f"plots/plotDump/zad3{l}Swaps.jpg")
+
+    plt.close()
 
     
