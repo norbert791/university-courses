@@ -7,24 +7,10 @@
 template<typename T>
 size_t PartitionSorting<T>::partition(std::vector<T>& array, size_t p, size_t q) {
     
-    std::vector<T> temp = computeMedians(array);
+    std::vector<T> temp = computeMedians(array, p, q);
+    auto selected = selection.select(temp, temp.size() / 2);
     
-    T median = select(temp, 0, temp.size() - 1, temp.size() / 2);
-    size_t index = temp.size() / 2;
-
-    this->replace(array[index], array[array.size() - 1]);
-    auto k = this->partitionPrivate(array, 0, array.size() - 1);
-
-    size_t pivot = array[q];
-    size_t i = p - 1;
-    
-    for (size_t j = p; j < q; j++) {
-        if (this->compare(array[j], pivot) < 1) {//array[j] <= pivot
-            replace(array[++i], array[j]); //std::swap<T>(array[++i], array[j]);
-        }
-    }
-    replace(array[++i], array[q]); //std::swap<T>(array[++i], array[q]);
-    return i;
+    return myfind(array, selected);
 }
 
 template<typename T>
@@ -38,55 +24,32 @@ void PartitionSorting<T>::keyMoment(const std::vector<T>& array) const {
 }
 
 template<typename T>
-std::vector<T> PartitionSorting<T>::computeMedians(std::vector<T>& array) {
+std::vector<T> PartitionSorting<T>::computeMedians(std::vector<T>& array, size_t p, size_t q) {
     std::vector<T> result;
     size_t i = 0;
 
-    for (i = 0; i + bucketSize <= array.size(); i += bucketSize) {
+    for (i = p; i + bucketSize <= q + 1; i += bucketSize) {
         insertionSort(array, i, i + bucketSize);
-        result.push_back(array[i / 2 + bucketSize / 2]);
+        result.push_back(array[i + bucketSize / 2]);
     }
-    if (i != array.size()) {
-        i -= bucketSize;
-        insertionSort(array, i, array.size());
-        result.push_back(array[(array.size() - i) / 2]);
+    if (i != q + 1) {
+        if (i > q + 1) {
+            i -= bucketSize;
+        }
+        insertionSort(array, i, q + 1);
+        result.push_back(array[(q + i) / 2]);
     }
     return result;
 }
 
 template<typename T>
-size_t PartitionSorting<T>::partitionPrivate(std::vector<T>& array, size_t p, size_t q) {
-    T pivot = array[q];
-    size_t i = p - 1;
-    for (size_t j = p; j < q; j++) {
-        if (this->compareElements(array[j], pivot) < 1) {//array[j] <= pivot
-           this->replace(array[++i], array[j]); //std::swap<T>(array[++i], array[j]);     
+size_t PartitionSorting<T>::myfind(std::vector<T> array, T value) {
+      for (size_t i = 0; i < array.size(); i++) {
+        if (this->compareElements(value, array[i]) == 0) {
+            return i;
         }
     }
-    this->replace(array[++i], array[q]); //std::swap<T>(array[++i], array[q]);
-    
-    return i;
-}
-
-template<typename T>
-T PartitionSorting<T>::select(std::vector<T>& array, size_t p, size_t q, size_t stat) {
-    if (p == q) {
-        return array[p];
-    }
-    size_t pivotIndex = this->partition(array, p, q);
-    size_t k = pivotIndex - p;
-
-    this->keyMoment(array);
-
-    if (this->compare(stat, k) == 0) {
-        return array[pivotIndex];
-    }
-    else if (this->compare(stat, k) < 0) {
-        return this->select(array, p, pivotIndex - 1, stat);
-    }
-    else {
-        return this->select(array, pivotIndex + 1, q, stat - k - 1);
-    }
+    return 0;
 }
 
 template<typename T>

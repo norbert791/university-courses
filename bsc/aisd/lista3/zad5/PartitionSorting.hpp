@@ -21,10 +21,10 @@ protected:
     void keyMoment(const std::vector<T>& input) const;
     bool activated = true;
 private:
-    std::vector<T> computeMedians(std::vector<T>& array);
-    size_t partitionPrivate(std::vector<T>& array, size_t p, size_t q);
-    T select(std::vector<T>& array, size_t p, size_t q, size_t stat);
+    std::vector<T> computeMedians(std::vector<T>& array, size_t p, size_t q);
+    DeterministicSelect<T> selection;
     size_t bucketSize = 5;
+    size_t myfind(std::vector<T> array, T value);
     void insertionSort(std::vector<T>& array, size_t p, size_t q);
 };
 

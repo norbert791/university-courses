@@ -17,6 +17,8 @@ void QuickSortSelect<T>::sort(std::vector<T>& array, size_t p, size_t q) {
 
     size_t i = this->partition(array, p, q);
     this->keyMoment(array);
-    sort(array, p, i - 1);
+    if (i > 0) {
+        sort(array, p, i - 1);
+    }
     sort(array, i + 1, q);
 }

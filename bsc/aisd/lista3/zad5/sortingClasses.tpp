@@ -1,8 +1,8 @@
-#include <iostream>
-#include <string>
-#include <exception>
-#include <vector>
+#include<iostream>
+#include<string>
+#include<exception>
 #include "sortingClasses.h"
+#include "myFunctions.h"
 
 template<typename T>
 int SortingAlgorithmExperiment<T>::compare(const T &leftside, const T &rightside) {
@@ -11,7 +11,6 @@ int SortingAlgorithmExperiment<T>::compare(const T &leftside, const T &rightside
     if (leftside == rightside) {return 0;}
     else {return 1;}
 }
-
 template<typename T>
 void SortingAlgorithmExperiment<T>::keyMoment(int n , T* array) {
     if (n < 50) {
@@ -20,50 +19,93 @@ void SortingAlgorithmExperiment<T>::keyMoment(int n , T* array) {
         }
         std::cout<<std::endl;
     } 
+}        
+template<typename T>
+void MergeSortAlgorithm<T>::insertionStep(T* resultArray, T* sourceArray, const int& firstIndex, const int& lastIndex) {
+    if (lastIndex - firstIndex == 1) {
+        return;
+    }
+    else {
+        int mid = (firstIndex + lastIndex) / 2;
+        insertionStep(sourceArray, resultArray, firstIndex, mid);
+        insertionStep(sourceArray, resultArray, mid, lastIndex);
+        //Merge
+        int i = firstIndex;
+        int j = mid;
+        int t = firstIndex;
+        while (i < mid && j < lastIndex) {
+            if(this->compare(sourceArray[i], sourceArray[j]) == -1) { //sourceArray[i] < sourceArray[j]
+                replace(resultArray[t++], sourceArray[i++]);
+            }
+            else {
+                replace(resultArray[t++], sourceArray[j++]);;
+            }
+        }
+        while (i < mid) {
+            replace(resultArray[t++], sourceArray[i++]);
+        }
+        while(j < lastIndex) {
+            replace(resultArray[t++], sourceArray[j++]);
+        }
+        this->keyMoment(this->n, resultArray);
+    }
 }
 
 template<typename T>
-std::vector<T> SortingAlgorithmExperiment<T>::computeMedians(T* array, size_t p, size_t q) {
-    std::vector<T> result;
-    size_t i = 0;
-
-    for (i = 0; i + bucketSize <= array.size(); i += bucketSize) {
-        insertionSort(array, i, i + bucketSize);
-        result.push_back(array[i / 2 + bucketSize / 2]);
+void MergeSortAlgorithm<T>::sort(const int& n, T* array) {
+    this->n = n;
+    T* temp = new T[n];
+    for (int i = 0; i < n; i++) {
+        temp[i] = array[i];
     }
-    if (i != array.size()) {
-        i -= bucketSize;
-        insertionSort(array, i, array.size());
-        result.push_back(array[(array.size() - i) / 2]);
-    }
-    return result;
+    insertionStep(array, temp, 0, n);
+    delete[] temp;
 }
 
+template<typename T>
+void MergeSortAlgorithm<T>::replace(T &target, T &replacement) {
+    this->numberOfReplacements++;
+    target = replacement;
+}
+
+template<typename T>
+void InsertionSortAlgorithm<T>::sort(const int& n, T* array) {
+    T temp;
+    int j;
+    for (int i = 1; i < n; i++ ) {
+        replace(temp, array[i]);
+        j = i - 1;
+        while (j >= 0 && this->compare(array[j],temp) == 1) { //array[j] > temp
+            replace(array[j+1], array[j]);
+            j--;
+        }
+        replace(array[j+1], temp);
+        this->keyMoment(n, array);
+    }
+}
+
+template<typename T>
+void InsertionSortAlgorithm<T>::replace(T& target, T& replacement) {
+    this->numberOfReplacements++;
+    target = replacement;
+}
 
 template<typename T>
 void QuickSortAlgorithm<T>::quickSortStep(T* array, int p, int q) {
     if(q <= p || p < 0) {
         return;
     }
-
-    int i = this->partition(array, p, q);
-    this->keyMoment(this->n, array);
-    quickSortStep(array, p, i - 1);
-    quickSortStep(array, i + 1, q);
-}
-
-template<typename T>
-size_t QuickSortAlgorithm<T>::partition(T* array, int p, int q) {
     int pivot = array[q];
     int i = p - 1;
-
     for (int j = p; j < q; j++) {
         if (this->compare(array[j], pivot) < 1) {//array[j] <= pivot
-            replace(array[++i], array[j]); //std::swap<T>(array[++i], array[j]);
+           replace(array[++i], array[j]); //std::swap<T>(array[++i], array[j]);     
         }
     }
     replace(array[++i], array[q]); //std::swap<T>(array[++i], array[q]);
-    return i;
+    this->keyMoment(this->n, array);
+    quickSortStep(array, p, i - 1);
+    quickSortStep(array, i + 1, q);
 }
 
 template<typename T>
@@ -152,4 +194,183 @@ template<typename T>
 void DualPivotQuickSortAlgorithm<T>::sort(const int &n, T* array) {
     this-> n = n;
     sortStep(array, 0, n - 1);
+}
+
+template<typename T>
+HybridMergeSortAlgorithm<T>::HybridMergeSortAlgorithm(int treshhold) {
+    this->treshhold = treshhold;
+    this->supportingAlgorithm = new InsertionSortAlgorithmForHybrid<T>();
+}
+
+template<typename T>
+HybridMergeSortAlgorithm<T>::~HybridMergeSortAlgorithm() {
+    delete supportingAlgorithm;
+}
+
+template<typename T>
+void HybridMergeSortAlgorithm<T>::sort(const int &n, T* array) {
+    this->n = n;
+    T* temp = new T[n];
+    for (int i = 0; i < n; i++) {
+        temp[i] = array[i];
+    }
+    insertionStep(array, temp, 0, n);
+    this->numberOfComparisons += supportingAlgorithm->getNumberOfComparisons();
+    this->numberOfReplacements += supportingAlgorithm->getNumberOfReplacements();
+    delete[] temp;
+}
+
+template<typename T>
+void HybridMergeSortAlgorithm<T>::insertionStep(T* resultArray, T* sourceArray, const int& firstIndex, const int& lastIndex) {
+    if (lastIndex - firstIndex < this->treshhold) {
+        this->supportingAlgorithm->sort(lastIndex - firstIndex, resultArray + firstIndex);
+        return;
+    }
+    else {
+        int mid = (firstIndex + lastIndex) / 2;
+        insertionStep(sourceArray, resultArray, firstIndex, mid);
+        insertionStep(sourceArray, resultArray, mid, lastIndex);
+        //Merge
+        int i = firstIndex;
+        int j = mid;
+        int t = firstIndex;
+        while (i < mid && j < lastIndex) {
+            if(this->compare(sourceArray[i], sourceArray[j]) == -1) { //sourceArray[i] < sourceArray[j]
+                this->replace(resultArray[t++], sourceArray[i++]);
+            }
+            else {
+                this->replace(resultArray[t++], sourceArray[j++]);;
+            }
+        }
+        while (i < mid) {
+            this->replace(resultArray[t++], sourceArray[i++]);
+        }
+        while(j < lastIndex) {
+            this->replace(resultArray[t++], sourceArray[j++]);
+        }
+        this->keyMoment(this->n, resultArray);
+    }
+}
+
+void Demo::startDemonstration() {
+    int size;
+    int* array;
+    std::string temp;
+    try {
+        SortingAlgorithmExperiment<int>* sort = this->algorithm;
+        std::cin>>temp;
+        size = stoi(temp);
+        array = new int[size];
+        for (int i = 0; i < size; i++) {
+            std::cin>>temp;
+            array[i] = stoi(temp);
+        }
+        if (size < 50) {
+            printArray<int>(size, array);
+            sort->sort(size, array);
+            printArray<int>(size, array);
+            
+        }
+        else {
+            sort->sort(size, array);
+            std::cout<<"Liczba porownan kluczy: "<<sort->getNumberOfComparisons()<<std::endl;
+            std::cout<<"Liczba podstawien kluczy: "<<sort->getNumberOfReplacements()<<std::endl;
+        }
+        if ([] (int k, int* temp) -> bool {
+                for (int i = 0; i < k - 1; i++) {
+                    if(temp[i] > temp[i + 1]) {
+                        return false;
+                    }
+                }
+                return true;
+            }(size, array)) {
+                std::cout<<"Sorted correctly"<<std::endl;
+            }
+            else {
+                std::cout<<"Sorted incorrectly"<<std::endl;
+            }
+        delete sort;
+    } catch(std::exception &e) {
+        std::cerr<<"Exception occurred"<<std::endl;
+        std::cout<<e.what()<<std::endl;
+    }
+}
+
+
+void Demo::startExperiment() {
+    int size;
+    int* array;
+    std::string temp;
+    try {
+        SortingAlgorithmExperiment<int>* sort = this->algorithm;
+        std::cin>>temp;
+        size = stoi(temp);
+        array = new int[size];
+        for (int i = 0; i < size; i++) {
+            std::cin>>temp;
+            array[i] = stoi(temp);
+        }
+        if (size < 50) {
+            printArray<int>(size, array);
+            sort->sort(size, array);
+            printArray<int>(size, array);
+            
+        }
+        else {
+            sort->sort(size, array);
+            std::cout<<sort->getNumberOfComparisons()<<" "<<sort->getNumberOfReplacements()<<std::endl;
+        }
+    } catch(std::exception &e) {
+        std::cerr<<"Exception occurred"<<std::endl;
+        std::cout<<e.what()<<std::endl;
+    }
+}
+
+Demo::Demo(SortingAlgorithmExperiment<int>* sortingAlgorithm) {
+    this->algorithm = sortingAlgorithm;
+}
+
+Demo::~Demo() {
+    delete algorithm;
+}
+
+template<typename T>
+void HybridQuickSortAlgorithm<T>::quickSortStep(T* array, int p, int q) {
+    if (p < 0 || q - p <= 0) {
+        return;
+    }
+    else if(q - p <= this->treshhold) {
+        this->supportingAlgorithm->sort(q - p, array + p);
+        return;
+    }
+    int pivot = array[q];
+    int i = p - 1;
+    for (int j = p; j < q; j++) {
+        if (this->compare(array[j], pivot) < 1) {//array[j] <= pivot
+           this->replace(array[++i], array[j]); //std::swap<T>(array[++i], array[j]);     
+        }
+    }
+    this->replace(array[++i], array[q]); //std::swap<T>(array[++i], array[q]);
+    this->keyMoment(this->n, array);
+    quickSortStep(array, p, i - 1);
+    quickSortStep(array, i + 1, q);
+}
+
+template<typename T>
+void HybridQuickSortAlgorithm<T>::sort(const int &n, T* array) {
+    this->n = n;
+    quickSortStep(array, 0, n - 1);
+    this->numberOfComparisons += supportingAlgorithm->getNumberOfComparisons();
+    this->numberOfReplacements += supportingAlgorithm->getNumberOfReplacements();
+}
+
+template<typename T>
+HybridQuickSortAlgorithm<T>::HybridQuickSortAlgorithm(int treshhold) {
+    this->treshhold = treshhold;
+    this->supportingAlgorithm = new InsertionSortAlgorithmForHybrid<T>();
+}
+
+template<typename T>
+HybridQuickSortAlgorithm<T>::~HybridQuickSortAlgorithm() {
+    delete supportingAlgorithm;
 }

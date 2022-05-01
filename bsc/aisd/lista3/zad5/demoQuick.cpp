@@ -11,16 +11,17 @@ int main() {
 
     size_t size = 0;
     int searched = 0;
-    std::cin>>size;
+    /*std::cin>>size;
     std::vector<int> temp(size);
 
     for (size_t i = 0; i < size; i++) {
         std::cin>>temp[i];
-        size--;
+        std::cout<<temp[i]<<" ";
     }
 
     std::cout<<std::endl;
-    std::cin>>searched;
+    std::cin>>searched;*/
+    std::vector<int> temp = {1,32,0,5,17,8, 100};
     QuickSortSelect<int> quick;
     quick.sort(temp);
     bool s = std::is_sorted(temp.begin(), temp.end());
