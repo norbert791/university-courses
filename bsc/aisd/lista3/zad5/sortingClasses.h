@@ -13,6 +13,7 @@ class SortingAlgorithmExperiment : public SortingAlgorithm<T> {
     public:
         int getNumberOfComparisons () {return numberOfComparisons;}
         int getNumberOfReplacements () {return numberOfReplacements;}
+        virtual void clear();
     protected:
         int numberOfReplacements = 0;       
         virtual void replace(T &target, T &replacement) = 0;

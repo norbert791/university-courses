@@ -91,11 +91,11 @@ int main(int argc, char** argv) {
         counter = 0;
     }
     
-    saveToFile(randomComps[0], determComps[0], determSwaps[0], determComps[0], "dumps/zad20.csv");
-    saveToFile(randomComps[1], determComps[1], determSwaps[1], determComps[1], "dumps/zad21.csv");
-    saveToFile(randomComps[2], determComps[2], determSwaps[2], determComps[2], "dumps/zad22.csv");
-    saveToFile(randomComps[3], determComps[3], determSwaps[3], determComps[3], "dumps/zad23.csv");
-    saveToFile(randomComps[4], determComps[4], determSwaps[4], determComps[4], "dumps/zad24.csv");
+    saveToFile(randomComps[0], randomSwaps[0], determSwaps[0], determComps[0], "dumps/zad20.csv");
+    saveToFile(randomComps[1], randomSwaps[1], determSwaps[1], determComps[1], "dumps/zad21.csv");
+    saveToFile(randomComps[2], randomSwaps[2], determSwaps[2], determComps[2], "dumps/zad22.csv");
+    saveToFile(randomComps[3], randomSwaps[3], determSwaps[3], determComps[3], "dumps/zad23.csv");
+    saveToFile(randomComps[4], randomSwaps[4], determSwaps[4], determComps[4], "dumps/zad24.csv");
 
     for (size_t i = 0; i < 100; i++) {
         randomComps[0][i] = randomComps[0][i] / 5 + randomComps[1][i] / 5 + randomComps[2][i] / 5 + randomComps[3][i] / 5

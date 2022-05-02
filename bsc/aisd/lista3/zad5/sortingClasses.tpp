@@ -19,7 +19,13 @@ void SortingAlgorithmExperiment<T>::keyMoment(int n , T* array) {
         }
         std::cout<<std::endl;
     } 
-}        
+}
+template<typename T>
+void SortingAlgorithmExperiment<T>::clear() {
+    this->numberOfComparisons = 0;
+    this->numberOfReplacements = 0;
+}
+
 template<typename T>
 void MergeSortAlgorithm<T>::insertionStep(T* resultArray, T* sourceArray, const int& firstIndex, const int& lastIndex) {
     if (lastIndex - firstIndex == 1) {

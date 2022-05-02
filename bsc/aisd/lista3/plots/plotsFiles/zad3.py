@@ -36,6 +36,8 @@ for l in tab:
     ax.set_ylabel("Number of swaps")
     ax.set_title(f"Average Swaps ({dict[l]})")
 
+    fig = ax.get_figure()
+
     fig.savefig(f"plots/plotDump/zad3{l}Swaps.jpg")
 
     plt.close()
