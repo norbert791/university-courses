@@ -6,6 +6,9 @@ public class EthernetDevice {
     private int sending = 0;
     private int id;
     private int signalLen;
+    private boolean jammed = false;
+    private boolean inConflict = false;
+    private int resolveDelay = 0;
 
     public EthernetDevice(double sendProb, int port, int id, int signalLen) {
         this.sendProb = sendProb;
@@ -52,5 +55,29 @@ public class EthernetDevice {
 
     public void setSignalLen(int signalLen) {
         this.signalLen = signalLen;
+    }
+
+    public boolean isJammed() {
+        return jammed;
+    }
+
+    public void setJammed(boolean jammed) {
+        this.jammed = jammed;
+    }
+
+    public boolean isInConflict() {
+        return inConflict;
+    }
+
+    public void setInConflict(boolean inConflict) {
+        this.inConflict = inConflict;
+    }
+
+    public int getResolveDelay() {
+        return resolveDelay;
+    }
+
+    public void setResolveDelay(int resolveDelay) {
+        this.resolveDelay = resolveDelay;
     }
 }

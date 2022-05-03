@@ -1,11 +1,7 @@
 package norbert.zad2.ts;
 
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.List;
-import java.util.Random;
-import java.util.concurrent.Executors;
-import java.util.concurrent.ScheduledExecutorService;
+import javax.imageio.plugins.tiff.ExifTIFFTagSet;
+import java.util.*;
 import java.util.concurrent.TimeUnit;
 
 public class EthernetBus {
@@ -15,6 +11,8 @@ public class EthernetBus {
     private int speed = 1;
     private final Random random = new Random();
     private boolean conflict = false;
+    private STATE state = STATE.NORMAL;
+    private int pause = 0;
 
     public EthernetBus(List<EthernetDevice> devices, int busLength, int speed) {
         this.devices = devices;
@@ -48,32 +46,150 @@ public class EthernetBus {
     }
 
     private void update() {
-        for (EthernetDevice device : devices) {
-            if (signalArray[device.getPort()] == 0 && random.nextDouble() <= device.getSendProb()){
-                device.setSending(device.getSignalLen());
+        if (state == STATE.NORMAL) {
+            for (EthernetDevice device : devices) {
+                if (signalArray[device.getPort()] == -1) {
+                    device.setJammed(true);
+                }
+                if (signalArray[device.getPort()] == 0 && random.nextDouble() <= device.getSendProb()){
+                    device.setSending(device.getSignalLen());
+                }
+            }
+            for (int i = 0; i < speed; i++) {
+                if (conflict) {
+                    System.out.println("conflict");
+                    resolveConflict();
+                    break;
+                }
+                else {
+                    for (EthernetDevice dev : devices) {
+                        if (dev.getSending() > 0) {
+                            dev.setSending(dev.getSending() - 1);
+                            conflict = propagate(dev);
+                        } else {
+                            clearUp(dev, dev.getPort(), 0);
+                        }
+                    }
+                }
+
             }
         }
-        for (int i = 0; i < speed; i++) {
-            if (conflict) {
-                System.out.println("conflict");
+        else if (state == STATE.JAMMING) {
+            boolean sentJam = false;
+            for (EthernetDevice device : devices) {
+                if (device.isJammed()) {
+                    continue;
+                }
+                else if(signalArray[device.getPort()] == -1 && !device.isInConflict()) {
+                    device.setJammed(true);
+                    device.setSending(0);
+                }
             }
-            else {
+            for (int i = 0; i < speed; i++) {
                 for (EthernetDevice dev : devices) {
                     if (dev.getSending() > 0) {
+                        sendJam(dev.getPort(), 0);
                         dev.setSending(dev.getSending() - 1);
-                        conflict = propagate(dev);
-                    } else {
-                        clearUp(dev, dev.getPort(), 0);
+                        sentJam = true;
                     }
                 }
             }
+            if (!sentJam) {
+                state = STATE.SILENCE;
+                pause = signalArray.length;
+            }
+        }
+        else if (state == STATE.SILENCE) {
+            for (int i = 0; i < speed; i++) {
+                for (EthernetDevice dev : devices) {
+                    if (!dev.isJammed()) {
+                        clearUp(dev, dev.getPort(), 0);
+                    }
+                    pause--;
+                }
+            }
+            if (pause <= 0) {
+                state = STATE.RESOLVING;
+                pause = 0;
+                for (EthernetDevice dev : devices) {
+                    dev.setSending(0);
+                    if(!dev.isInConflict()) {
+                        continue;
+                    }
+                    int temp = random.nextInt(1, signalArray.length) * devices.size();
+                    dev.setResolveDelay(temp);
+                    pause += temp + dev.getSignalLen();
+                }
+            }
+        }
+        else if (state == STATE.RESOLVING) {
 
+            if (pause <= 0) {
+                state = STATE.NORMAL;
+                for (EthernetDevice device : devices) {
+                    device.setResolveDelay(0);
+                    device.setJammed(false);
+                    device.setInConflict(false);
+                    conflict = false;
+                    device.setSending(0);
+                    pause = 0;
+                }
+                System.out.println("Resolved successfully");
+            }
+            for (EthernetDevice device : devices) {
+                if (signalArray[device.getPort()] == 0 && device.getResolveDelay() == 0) {
+                    device.setSending(device.getSignalLen());
+                }
+                device.setResolveDelay(device.getResolveDelay() - 1);
+            }
+            for (int i = 0; i < speed; i++) {
+                if (conflict) {
+                    System.out.println("conflict");
+                    resolveConflict();
+                    break;
+                }
+                else {
+                    for (EthernetDevice dev : devices) {
+                        if (dev.getSending() > 0) {
+                            dev.setSending(dev.getSending() - 1);
+                            conflict = propagate(dev);
+                        } else {
+                            clearUp(dev, dev.getPort(), 0);
+                        }
+                    }
+                }
+            }
+        }
+        pause--;
+    }
+
+    private void sendJam(int index, int direction) {
+        if (index < 0 || index >= signalArray.length) {
+            return;
+        }
+        if (signalArray[index] > -1) {
+            signalArray[index] = -1;
+        }
+        else if (direction == 0) {
+            sendJam(index - 1, -1);
+            sendJam(index + 1, 1);
+        }
+        else if (direction == -1) {
+            sendJam(index - 1, -1);
+        }
+        else if (direction == 1) {
+            sendJam(index + 1, 1);
         }
     }
 
     private boolean propagate(EthernetDevice device) {
         boolean result = false;
 
+        if (signalArray[device.getPort()] == -1) {
+            device.setJammed(true);
+            device.setSending(0);
+            return false;
+        }
         if (signalArray[device.getPort()] == 0) {
             signalArray[device.getPort()] = device.getId();
             return false;
@@ -82,39 +198,49 @@ public class EthernetBus {
             return true;
         }
         else if (signalArray[device.getPort()] == device.getId()){
-            boolean temp = propagateRight(device.getId(), device.getPort() + 1);
-            result = propagateLeft(device.getId(), device.getPort() - 1);
+            boolean temp = propagateRight(device, device.getPort() + 1);
+            result = propagateLeft(device, device.getPort() - 1);
             return result || temp;
         }
         return false;
     }
 
-    private boolean propagateLeft(int deviceId, int index) {
+    private boolean propagateLeft(EthernetDevice device, int index) {
         if (index < 0) {
             return false;
         }
-        else if (signalArray[index] == 0) {
-            signalArray[index] = deviceId;
+        else if (signalArray[index] == -1) {
+            device.setJammed(true);
+            device.setSending(0);
             return false;
         }
-        else if (signalArray[index] == deviceId) {
-            return propagateLeft(deviceId, index - 1);
+        else if (signalArray[index] == 0) {
+            signalArray[index] = device.getId();
+            return false;
+        }
+        else if (signalArray[index] == device.getId()) {
+            return propagateLeft(device, index - 1);
         }
         else {
             return true;
         }
     }
 
-    private boolean propagateRight(int deviceId, int index) {
+    private boolean propagateRight(EthernetDevice device, int index) {
         if(index >= signalArray.length) {
             return false;
         }
-        else if (signalArray[index] == 0) {
-            signalArray[index] = deviceId;
+        else if (signalArray[index] == -1) {
+            device.setJammed(true);
+            device.setSending(0);
             return false;
         }
-        else if (signalArray[index] == deviceId) {
-            return propagateRight(deviceId, index + 1);
+        else if (signalArray[index] == 0) {
+            signalArray[index] = device.getId();
+            return false;
+        }
+        else if (signalArray[index] == device.getId()) {
+            return propagateRight(device, index + 1);
         }
         else {
             return true;
@@ -125,7 +251,7 @@ public class EthernetBus {
         if (index >= signalArray.length || index < 0) {
             return;
         }
-        else if (device.getId() == signalArray[index]) {
+        else if (device.getId() == signalArray[index] || signalArray[index] == -1) {
                 signalArray[index] = 0;
         }
         else {
@@ -143,7 +269,7 @@ public class EthernetBus {
     public void printState() {
         for (int field : signalArray) {
             System.out.print(field);
-            System.out.print(" ");
+            System.out.print("\t");
         }
         System.out.print("\n");
     }
@@ -161,20 +287,39 @@ public class EthernetBus {
         }
     }
 
+    void resolveConflict() {
+        Map<Integer, EthernetDevice> signals = new HashMap<>();
+        for (EthernetDevice key : devices) {
+            signals.put(key.getId(), key);
+        }
+        for (int field : signalArray) {
+            if (field > 0) {
+                EthernetDevice temp = signals.get(field);
+                temp.setInConflict(true);
+                temp.setSending(signalArray.length);
+            }
+
+        }
+        conflict = false;
+        state = STATE.JAMMING;
+    }
+
+    private enum STATE {
+        NORMAL,
+        JAMMING,
+        SILENCE,
+        RESOLVING
+    }
+
     public static void main(String[] args) {
         List<EthernetDevice> devices = new ArrayList<>();
 
-        devices.add(new EthernetDevice(0.3, 1, 1, 7));
-        devices.add(new EthernetDevice(0.3, 8, 2, 7));
+        devices.add(new EthernetDevice(0.2, 1, 1, 7));
+        devices.add(new EthernetDevice(0.2, 8, 2, 7));
+        devices.add(new EthernetDevice(0.2, 14, 3, 7));
 
-        EthernetBus bus = new EthernetBus(devices, 5, 1);
+        EthernetBus bus = new EthernetBus(devices, 5, 5);
 
-        bus.runSimulation(10, 500);
+        bus.runSimulation(100, 400);
     }
-
-    void resolveConflict() {
-        //Simulating jamming
-
-    }
-
 }
