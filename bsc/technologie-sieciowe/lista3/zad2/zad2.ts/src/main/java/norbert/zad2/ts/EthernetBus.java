@@ -314,12 +314,12 @@ public class EthernetBus {
     public static void main(String[] args) {
         List<EthernetDevice> devices = new ArrayList<>();
 
-        devices.add(new EthernetDevice(0.2, 1, 1, 7));
-        devices.add(new EthernetDevice(0.2, 8, 2, 7));
-        devices.add(new EthernetDevice(0.2, 14, 3, 7));
+        devices.add(new EthernetDevice(0.2, 1, 1, 15));
+        devices.add(new EthernetDevice(0.2, 8, 2, 15));
+        devices.add(new EthernetDevice(0.2, 14, 3, 15));
 
-        EthernetBus bus = new EthernetBus(devices, 5, 5);
+        EthernetBus bus = new EthernetBus(devices, 5, 1);
 
-        bus.runSimulation(100, 400);
+        bus.runSimulation(100, 500);
     }
 }
