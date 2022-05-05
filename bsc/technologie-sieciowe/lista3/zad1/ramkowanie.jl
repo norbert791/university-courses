@@ -1,5 +1,22 @@
 using CRC32c
 
+function rozpychanie(ramka::String)
+    result = ""
+    counter = 0
+    for letter in ramka
+        result *= '1'
+        if letter == '1'
+            counter += 1
+        elseif letter == '0'
+            counter = 0
+        end
+        if counter == 5
+            counter = 0
+            result *= '0'
+        end
+    end
+    result = "01111110" * result * "01111110"
+end
 
 function generateFrame(payload::String, srcAdress::String, destAdress::String, EtherType::String)::String
     frame = ""
@@ -68,6 +85,7 @@ function parseStream(input::String, output::String)::Nothing
         index += 1
     end
     temp = generateFrame(payload, src, dest, currentLen)
+    temp = rozpychanie(temp)
     write(output, temp)
     close(output)
     close(input)
