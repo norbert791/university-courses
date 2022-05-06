@@ -9,12 +9,21 @@ public class EthernetDevice {
     private boolean jammed = false;
     private boolean inConflict = false;
     private int resolveDelay = 0;
+    private DeviceState state = DeviceState.IDLE;
 
     public EthernetDevice(double sendProb, int port, int id, int signalLen) {
         this.sendProb = sendProb;
         this.port = port;
         this.id = id;
         this.signalLen = signalLen;
+    }
+
+    public DeviceState getState() {
+        return state;
+    }
+
+    public void setState(DeviceState state) {
+        this.state = state;
     }
 
     public double getSendProb() {
@@ -80,4 +89,13 @@ public class EthernetDevice {
     public void setResolveDelay(int resolveDelay) {
         this.resolveDelay = resolveDelay;
     }
+
+    public enum DeviceState {
+        IDLE,
+        SENDING,
+        JAMMING,
+        JAMMED,
+        RESOLVING
+    }
+
 }
