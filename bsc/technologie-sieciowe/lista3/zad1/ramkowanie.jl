@@ -96,4 +96,3 @@ output = ARGS[2]
 
 parseStream(input, output)
 
-

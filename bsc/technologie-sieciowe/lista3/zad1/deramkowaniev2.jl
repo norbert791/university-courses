@@ -1,3 +1,5 @@
+import CRC32c
+
 function upchaj(ramka::String)
     
     result = ""
@@ -27,6 +29,25 @@ end
 
 function deramka(ramka::String)
 
+    index = 1
+    bytes = ""
+
+    while index < length(ramka) - 31
+        temp = SubString(ramka, index, index + 7)
+        temp = parse(UInt8, temp, base=2)
+        temp = Char(temp)
+        bytes *= temp
+        index += 8
+    end
+
+    controllSum = CRC32c.crc32c(bytes)
+    controllSum = bitstring(controllSum)
+
+    if controllSum != ramka[length(ramka) - 31 : length(ramka)]
+        return ""
+        println("CRC fail")
+    end
+
     ramka = ramka[(8*8 + 1):length(ramka)]
     
     ramka = ramka[97:length(ramka)]
@@ -38,8 +59,6 @@ function deramka(ramka::String)
     frameLength = parse(UInt, frameLength, base=2)
 
     payload = ramka[1:frameLength * 8]
-
-    #todo suma kontrolna
 
     return payload
     
@@ -87,6 +106,9 @@ function dekoduj(input::String, output::String)
         frame *= read(input, Char)
         frame = upchaj(frame)
         frame = deramka(frame)
+        if frame == ""
+            continue
+        end
         write(output, frame)
     end 
     return 0
