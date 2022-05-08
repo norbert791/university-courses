@@ -10,8 +10,8 @@
 
 constexpr int limit = std::numeric_limits<int>::max();
 
-void saveToFile(const std::vector<int>& randComps, const std::vector<int>& determComps, 
-                const std::vector<int>& determSwaps, const std::vector<int>& randSwaps, const char* filename) {
+void saveToFile(const std::vector<int>& randComps, const std::vector<int>& randSwaps, 
+                const std::vector<int>& determSwaps, const std::vector<int>& determComps, const char* filename) {
     
     std::ofstream file(filename);
     if (file.bad()) {
@@ -108,6 +108,6 @@ int main(int argc, char** argv) {
                 + determSwaps[4][i] / 5;
     }
 
-    saveToFile(randomComps[3], determComps[3], determSwaps[3], determComps[3], "dumps/zad2t.csv");
+    saveToFile(randomComps[0], randomSwaps[0], determSwaps[0], determComps[0], "dumps/zad2t.csv");
     
 }
