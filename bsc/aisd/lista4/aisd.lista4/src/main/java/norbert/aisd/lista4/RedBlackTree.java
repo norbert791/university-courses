@@ -32,26 +32,26 @@ public class RedBlackTree<T extends Comparable<T>> {
         BLACK
     }
 
-    private void insert(TreeNode node, T element) {
+    private TreeNode insert(TreeNode node, T element) {
         if (node == nilNode || node.value.compareTo(element) == 0) {
-            return;
+            return nilNode;
         }
         if (node.value.compareTo(element) < 0) { // node.value < element
             if (node.right == nilNode) {
                 node.right = new TreeNode(element, nilNode, nilNode, node);
+                return node.right;
             }
             else {
-                insert(node.right, element);
-                return;
+               return insert(node.right, element);
             }
         }
         else if (node.value.compareTo(element) > 0) { // node.value > element
                 if (node.left == nilNode) {
                     node.left = new TreeNode(element, nilNode, nilNode, node);
+                    return node.left;
                 }
                 else {
-                    insert(node.left, element);
-                    return;
+                    return insert(node.left, element);
                 }
         }
     }
@@ -61,7 +61,10 @@ public class RedBlackTree<T extends Comparable<T>> {
             root = new TreeNode(element, nilNode, nilNode, nilNode);
         }
         else {
-            insert(root, element);
+            TreeNode temp = insert(root, element);
+            if (temp != nilNode && temp.color == NodeColor.BLACK && temp.parent.color == NodeColor.BLACK) {
+                fixTree(temp);
+            }
         }
     }
 
@@ -142,6 +145,32 @@ public class RedBlackTree<T extends Comparable<T>> {
 
             traversePreOrder(sb, paddingForBoth, pointerForLeft, node.left);
             traversePreOrder(sb, paddingForBoth, pointerForRight, node.right);
+        }
+    }
+
+    private void fixTree(TreeNode node) {
+        TreeNode insertedNode = node;
+
+        while (insertedNode.parent.color != NodeColor.RED) {
+            if (insertedNode.parent == insertedNode.parent.parent.left) {
+                if (insertedNode.parent.parent.right.color == NodeColor.RED) {
+                    insertedNode.parent.color = NodeColor.BLACK;
+                    insertedNode.parent.parent.right.color = NodeColor.BLACK;
+                    insertedNode = insertedNode.parent.parent;
+                }
+                else if (insertedNode ==  insertedNode.parent.right) {
+                    insertedNode = insertedNode.parent;
+                    rotateLeft(insertedNode);
+                }
+                else {
+                    insertedNode.parent.color = NodeColor.BLACK;
+                    insertedNode.parent.parent.color = NodeColor.RED;
+                    rotateRight(insertedNode);
+                }
+            }
+            else {
+                if ()
+            }
         }
     }
 
