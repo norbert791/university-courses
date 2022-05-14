@@ -6,6 +6,8 @@ public class RedBlackTree<T extends Comparable<T>> {
     private final TreeNode nilNode;
     private TreeNode root = null;
 
+    private TreeNode lastDeletion = null;
+
     public RedBlackTree() {
         nilNode = new TreeNode(null, null, null, null);
         nilNode.left = nilNode.right = nilNode.parent = nilNode;
@@ -39,6 +41,7 @@ public class RedBlackTree<T extends Comparable<T>> {
         if (node.value.compareTo(element) < 0) { // node.value < element
             if (node.right == nilNode) {
                 node.right = new TreeNode(element, nilNode, nilNode, node);
+                node.right.color = NodeColor.RED;
                 return node.right;
             }
             else {
@@ -48,12 +51,14 @@ public class RedBlackTree<T extends Comparable<T>> {
         else if (node.value.compareTo(element) > 0) { // node.value > element
                 if (node.left == nilNode) {
                     node.left = new TreeNode(element, nilNode, nilNode, node);
+                    node.left.color = NodeColor.RED;
                     return node.left;
                 }
                 else {
                     return insert(node.left, element);
                 }
         }
+        return nilNode;
     }
 
     public void insert(T element) {
@@ -62,7 +67,7 @@ public class RedBlackTree<T extends Comparable<T>> {
         }
         else {
             TreeNode temp = insert(root, element);
-            if (temp != nilNode && temp.color == NodeColor.BLACK && temp.parent.color == NodeColor.BLACK) {
+            if (temp != nilNode && temp.parent.color == NodeColor.RED) {
                 fixTree(temp);
             }
         }
@@ -82,14 +87,23 @@ public class RedBlackTree<T extends Comparable<T>> {
     }
 
     private void reorder(TreeNode node) {
-        node.color = node.color == NodeColor.BLACK ? NodeColor.RED : NodeColor.BLACK;
+        TreeNode grandPa = node.parent.parent;
+        if (node == root || node == nilNode) {
+            return;
+        }
+        if (node.color == NodeColor.RED && grandPa.left.color == NodeColor.RED && grandPa.right.color == NodeColor.RED) {
+            grandPa.left.color = NodeColor.BLACK;
+            grandPa.right.color = NodeColor.BLACK;
+            grandPa.color = NodeColor.RED;
+        }
+        reorder(grandPa);
     }
 
     private void rotateRight(TreeNode node) {
         if (node.left == nilNode) {
             return;
         }
-        else if (node.parent.left == node) {
+        if (node.parent.left == node) {
             node.parent.left = node.left;
         }
         else if (node.parent.right == node){
@@ -98,11 +112,14 @@ public class RedBlackTree<T extends Comparable<T>> {
         else {
             root = node.left;
         }
-        node.left.parent = node.parent;
-        node.parent = node.left;
-        node.left = node.parent.right;
-        node.parent.right = node;
-        node.left.parent = node;
+        TreeNode rotate = node;
+        TreeNode middle = node.left;
+
+        middle.parent = rotate.parent;
+        rotate.left = middle.right;
+        middle.right = rotate;
+        rotate.left.parent = rotate;
+        rotate.parent = middle;
 
         nilNode.parent = nilNode;
     }
@@ -112,20 +129,30 @@ public class RedBlackTree<T extends Comparable<T>> {
             return;
         }
         else if (node.parent.left == node) {
-            node.parent.left = node.left;
+            node.parent.left = node.right;
         }
         else if (node.parent.right == node){
-            node.parent.right = node.left;
+            node.parent.right = node.right;
         }
         else {
-            root = node.left;
+            root = node.right;
         }
-        node.left.right.parent = node.parent;
+
+        TreeNode rotate = node;
+        TreeNode insert = node.right;
+
+        insert.parent = rotate.parent;
+        rotate.parent = insert;
+        rotate.right = insert.left;
+        rotate.right.parent = rotate;
+        insert.left = rotate;
+        /*
+        node.right.parent = node.parent;
+        node.right.left.parent = node;
         node.parent = node.right;
         node.right = node.parent.left;
         node.parent.left = node;
-        node.right.parent = node;
-
+        */
         nilNode.parent = nilNode;
     }
 
@@ -134,6 +161,7 @@ public class RedBlackTree<T extends Comparable<T>> {
             sb.append(padding);
             sb.append(pointer);
             sb.append(node.value);
+            sb.append(node.color == NodeColor.BLACK ? "B" : "R");
             sb.append("\n");
 
             StringBuilder paddingBuilder = new StringBuilder(padding);
@@ -149,28 +177,37 @@ public class RedBlackTree<T extends Comparable<T>> {
     }
 
     private void fixTree(TreeNode node) {
-        TreeNode insertedNode = node;
-
-        while (insertedNode.parent.color != NodeColor.RED) {
-            if (insertedNode.parent == insertedNode.parent.parent.left) {
-                if (insertedNode.parent.parent.right.color == NodeColor.RED) {
-                    insertedNode.parent.color = NodeColor.BLACK;
-                    insertedNode.parent.parent.right.color = NodeColor.BLACK;
-                    insertedNode = insertedNode.parent.parent;
-                }
-                else if (insertedNode ==  insertedNode.parent.right) {
-                    insertedNode = insertedNode.parent;
-                    rotateLeft(insertedNode);
-                }
-                else {
-                    insertedNode.parent.color = NodeColor.BLACK;
-                    insertedNode.parent.parent.color = NodeColor.RED;
-                    rotateRight(insertedNode);
-                }
+        reorder(node);
+        root.color = NodeColor.BLACK;
+        TreeNode grandpa = node.parent.parent;
+        TreeNode parent, uncle;
+        if (grandpa.left == node.parent) {
+            parent = grandpa.left;
+            uncle = grandpa.right;
+        }
+        else {
+            parent = grandpa.right;
+            uncle = grandpa.left;
+        }
+        /*print();
+        System.out.print("\n");*/
+        if (parent.right == node && uncle.color == NodeColor.BLACK && parent.color == NodeColor.RED) {
+            rotateLeft(parent);
+            parent = parent.parent;
+            grandpa = parent.parent;
+           /* print();
+            System.out.print("\n");*/
+        }
+        if (parent.color == NodeColor.RED) {
+            rotateRight(grandpa);
+            grandpa.color = NodeColor.RED;
+            parent.color = NodeColor.BLACK;
+            if (grandpa == root) {
+                root = parent;
             }
-            else {
-                if ()
-            }
+            /*
+            print();
+            System.out.print("\n");*/
         }
     }
 
@@ -180,11 +217,62 @@ public class RedBlackTree<T extends Comparable<T>> {
         System.out.print(sb.toString());
     }
 
-    private void delete(TreeNode node, T element) {
+    private TreeNode delete(TreeNode node, T element) {
+        if (node == nilNode) {
+            return nilNode;
+        }
+        else if (node.value.compareTo(element) > 0) {
+            node.left = delete(node.left, element);
+            node.left.parent = node;
+        }
+        else if (node.value.compareTo(element) < 0) {
+            node.right = delete(node.right, element);
+            node.right.parent = node;
+        }
+        else {
+            if (node.left != nilNode && node.right != nilNode) {
+                TreeNode minNode = node.right;
+                while (minNode.left != nilNode) {
+                    minNode = minNode.left;
+                }
+                node.value = minNode.value;
 
+                if (minNode.parent == node) {
+                    node.right = minNode.right;
+                    node.right.parent = node;
+                    lastDeletion = node.right;
+                }
+                else {
+                    minNode.parent.left = minNode.right;
+                    minNode.right.parent = minNode.parent;
+                    lastDeletion = minNode.right;
+                }
+                return node;
+            }
+            else if (node.left != nilNode) {
+                lastDeletion = node.left;
+                return node.left;
+            }
+            else if (node.right != nilNode) {
+                lastDeletion = node.right;
+                return node.right;
+            }
+            else {
+                lastDeletion = null;
+                return nilNode;
+            }
+        }
+        return node;
     }
 
-
+    public void delete(T value) {
+        this.root = delete(root, value);
+        nilNode.parent = nilNode;
+        if (lastDeletion != null && lastDeletion.parent.color == NodeColor.RED) {
+            fixTree(lastDeletion);
+            lastDeletion = null;
+        }
+    }
     public static void main(String[] args) {
         RedBlackTree<Integer> tree = new RedBlackTree();
 
