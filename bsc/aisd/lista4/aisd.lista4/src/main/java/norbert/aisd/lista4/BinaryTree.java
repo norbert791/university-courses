@@ -242,6 +242,7 @@ public class BinaryTree<T extends Comparable<T>> {
         }
         System.out.println("Done");
 
+        sequence.clear();
         System.out.println("Random array: ");
         for (int i = 0; i < length; i++) {
             Integer temp = rng.nextInt(BOUND);

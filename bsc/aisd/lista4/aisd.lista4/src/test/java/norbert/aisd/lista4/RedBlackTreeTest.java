@@ -45,12 +45,28 @@ public class RedBlackTreeTest {
         //  test.print();
         test.insert(25);
         // test.print();
-        test.insert(6);
-        test.insert(5);
-        test.insert(4);
-        test.print();
+        test.delete(6);
+        test.delete(5);
+        test.delete(4);
         System.out.println();
+        //test.print();
+        test.delete(3);
+        //test.print();
+        test.delete(30);
+        //   test.print();
+       // test.delete(20);
+        test.print();
+        test.delete(25);
+         //test.print();
+        test.delete(6);
+        //test.print();
+        test.delete(5);
+        test.delete(4);
         test.delete(10);
+       // test.print();
+        test.delete(15);
+        //test.print();
+        test.delete(0);
 
         test.print();
     }
