@@ -177,7 +177,6 @@ public class RedBlackTree<T extends Comparable<T>> {
     }
 
     private void fixTree(TreeNode node) {
-        reorder(node);
         root.color = NodeColor.BLACK;
         TreeNode grandpa = node.parent.parent;
         TreeNode parent, uncle;
@@ -189,16 +188,25 @@ public class RedBlackTree<T extends Comparable<T>> {
             parent = grandpa.right;
             uncle = grandpa.left;
         }
+        boolean reordered = uncle.color == NodeColor.RED && parent.color == NodeColor.RED;
+        if (reordered) {
+            reorder(node);
+        }
         /*print();
         System.out.print("\n");*/
-        if (parent.right == node && uncle.color == NodeColor.BLACK && parent.color == NodeColor.RED) {
+        if (parent.right == node && uncle.color == NodeColor.BLACK && grandpa.left == parent) {
             rotateLeft(parent);
             parent = parent.parent;
             grandpa = parent.parent;
            /* print();
             System.out.print("\n");*/
         }
-        if (parent.color == NodeColor.RED) {
+        else if (parent.left == node && uncle.color == NodeColor.BLACK && grandpa.right == parent) {
+            rotateRight(parent);
+            parent = parent.parent;
+            grandpa = parent.parent;
+        }
+        if ((parent.color == NodeColor.RED || reordered)   && parent.left == node) {
             rotateRight(grandpa);
             grandpa.color = NodeColor.RED;
             parent.color = NodeColor.BLACK;
@@ -208,6 +216,14 @@ public class RedBlackTree<T extends Comparable<T>> {
             /*
             print();
             System.out.print("\n");*/
+        }
+        else if ((parent.color == NodeColor.RED || reordered)  && parent.right == node) {
+            rotateLeft(grandpa);
+            grandpa.color = NodeColor.RED;
+            parent.color = NodeColor.BLACK;
+            if (grandpa == root) {
+                root = parent;
+            }
         }
     }
 

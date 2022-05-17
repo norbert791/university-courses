@@ -42,11 +42,17 @@ public class RedBlackTreeTest {
 
         test.insert(0);
         test.insert(3);
-        test.print();
+       // test.print();
         test.insert(10);
       //  test.print();
         test.insert(15);
+        test.print();
         test.insert(30);
-        //test.print();
+        test.print();
+        test.insert(40);
+       //test.print();
+        test.insert(45);
+      //  test.insert(40);
+   //     test.print();
     }
 }
