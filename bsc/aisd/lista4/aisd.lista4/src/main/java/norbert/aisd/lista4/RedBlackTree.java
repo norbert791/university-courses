@@ -70,65 +70,73 @@ public class RedBlackTree<T extends Comparable<T>> {
     }
 
     public void delete(T value) {
-        TreeNode result = deletePrivate(value);
-        if (result != null) {
-            fixTreeDelete(result);
+       deletePrivate(value);
+    }
+    private void deletePrivate(T value) {
+        // find the node containing key
+        TreeNode forDeletion = nilNode;
+        TreeNode node = root;
+        TreeNode temp1, temp2;
+        while (node != nilNode){
+            if (node.value.compareTo(value) == 0) {
+                forDeletion = node;
+            }
+
+            if (node.value.compareTo(value) <= 0) {
+                node = node.right;
+            } else {
+                node = node.left;
+            }
+        }
+
+        if (forDeletion == nilNode) {
+            System.out.println("Couldn't find key in the tree");
+            return;
+        }
+
+        temp2 = forDeletion;
+        NodeColor originalColor = temp2.color;
+        if (forDeletion.left == nilNode) {
+            temp1 = forDeletion.right;
+            replace(forDeletion, forDeletion.right);
+        } else if (forDeletion.right == nilNode) {
+            temp1 = forDeletion.left;
+            replace(forDeletion, forDeletion.left);
+        } else {
+            //temp2 = minimum(forDeletion.right);
+            temp2 = forDeletion.right;
+            while (temp2.left != nilNode) {
+                temp2 = temp2.left;
+            }
+            originalColor = temp2.color;
+            temp1 = temp2.right;
+            if (temp2.parent == forDeletion) {
+                temp1.parent = temp2;
+            } else {
+                replace(temp2, temp2.right);
+                temp2.right = forDeletion.right;
+                temp2.right.parent = temp2;
+            }
+
+            replace(forDeletion, temp2);
+            temp2.left = forDeletion.left;
+            temp2.left.parent = temp2;
+            temp2.color = forDeletion.color;
+        }
+        if (originalColor == NodeColor.BLACK){
+            fixTreeDelete(temp1);
         }
     }
-    private TreeNode deletePrivate(T value) {
-        TreeNode forDeletion = root;
-        TreeNode result;
-        while (forDeletion != nilNode && forDeletion.value.compareTo(value) != 0) {
-            if (forDeletion.value.compareTo(value) < 0) {
-                forDeletion = forDeletion.right;
-            }
-            else {
-                forDeletion = forDeletion.left;
-            }
-        }
-        if (forDeletion == nilNode) {
-            return null;
-        }
-        TreeNode temp = null;
-        if (forDeletion.left == nilNode) {
-            temp = forDeletion.right;
-        }
-        else if(forDeletion.right == nilNode) {
-            temp = forDeletion.left;
-        }
-        if (temp != null) {
-            if (forDeletion.parent.left == forDeletion) {
-                forDeletion.parent.left = temp;
-            }
-            else {
-                forDeletion.parent.right = temp;
-            }
-            temp.parent = forDeletion.parent;
-            if (root == forDeletion) {
-                root = temp;
-            }
-            nilNode.left = nilNode;
-            nilNode.right = nilNode;
-            result = temp;
-        }
-        else {
-            temp = forDeletion.right;
-            while (temp.left != nilNode) {
-                temp = temp.left;
-            }
-            forDeletion.value = temp.value;
 
-            if (temp.parent == forDeletion) {
-                forDeletion.right = temp.right;
-            }
-            else {
-                temp.parent.left = temp.right;
-            }
-            temp.right.parent = temp.parent;
-            nilNode.parent = nilNode;
-            result = temp.right;
+    private void replace(TreeNode target, TreeNode replacement) {
+        if (target.parent == nilNode) {
+            root = replacement;
+        } else if (target == target.parent.left){
+            target.parent.left = replacement;
+        } else {
+            target.parent.right = replacement;
         }
-        return result;
+        replacement.parent = target.parent;
     }
 
     private void fixTreeDelete(TreeNode node) {
