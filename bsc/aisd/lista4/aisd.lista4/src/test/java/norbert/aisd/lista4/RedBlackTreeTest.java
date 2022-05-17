@@ -10,28 +10,47 @@ public class RedBlackTreeTest {
 
         test.insert(10);
         test.insert(15);
+        //test.print();
         test.insert(0);
+        //test.print();
         test.insert(3);
+        //test.print();
         test.insert(30);
+     //   test.print();
         test.insert(20);
+      //  test.print();
         test.insert(25);
+       // test.print();
+        test.insert(6);
         test.insert(5);
         test.insert(4);
 
         test.print();
     }
+
     @Test
     public void deleteTest() {
         RedBlackTree<Integer> test = new RedBlackTree<>();
 
         test.insert(10);
         test.insert(15);
+        //test.print();
         test.insert(0);
+        //test.print();
         test.insert(3);
+        //test.print();
         test.insert(30);
+        //   test.print();
+        test.insert(20);
+        //  test.print();
+        test.insert(25);
+        // test.print();
+        test.insert(6);
+        test.insert(5);
+        test.insert(4);
         test.print();
-        System.out.println("");
-        test.delete(0);
+        System.out.println();
+        test.delete(10);
 
         test.print();
     }
@@ -44,15 +63,16 @@ public class RedBlackTreeTest {
         test.insert(3);
        // test.print();
         test.insert(10);
-      //  test.print();
+     //   test.print();
         test.insert(15);
-        test.print();
+        //test.print();
         test.insert(30);
-        test.print();
+        //test.print();
         test.insert(40);
-       //test.print();
+     //   test.print();
         test.insert(45);
-      //  test.insert(40);
-   //     test.print();
+        //test.print();
+        test.insert(40);
+        test.print();
     }
 }

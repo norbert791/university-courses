@@ -151,7 +151,6 @@ public class BinaryTree<T extends Comparable<T>> {
         }
     }
 
-
     public void traversePreOrder(StringBuilder sb, String padding, String pointer, Node node) {
         if (node != null) {
             sb.append(padding);
@@ -178,7 +177,6 @@ public class BinaryTree<T extends Comparable<T>> {
     }
 
     public static void main(String args[]) {
-        Scanner input = new Scanner(System.in);
         BinaryTree<Integer> tree = new BinaryTree<>();
         List<Integer> sequence= new ArrayList<>();
 
@@ -261,8 +259,6 @@ public class BinaryTree<T extends Comparable<T>> {
             System.out.print("\n");
         }
         System.out.println("Done");
-
-
     }
 
 }

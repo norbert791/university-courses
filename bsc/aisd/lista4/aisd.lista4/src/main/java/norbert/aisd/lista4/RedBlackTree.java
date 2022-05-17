@@ -1,6 +1,11 @@
 package norbert.aisd.lista4;
 
 
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.Random;
+
 public class RedBlackTree<T extends Comparable<T>> {
 
     private final TreeNode nilNode;
@@ -34,126 +39,244 @@ public class RedBlackTree<T extends Comparable<T>> {
         BLACK
     }
 
-    private TreeNode insert(TreeNode node, T element) {
-        if (node == nilNode || node.value.compareTo(element) == 0) {
-            return nilNode;
-        }
-        if (node.value.compareTo(element) < 0) { // node.value < element
-            if (node.right == nilNode) {
-                node.right = new TreeNode(element, nilNode, nilNode, node);
-                node.right.color = NodeColor.RED;
-                return node.right;
-            }
-            else {
-               return insert(node.right, element);
-            }
-        }
-        else if (node.value.compareTo(element) > 0) { // node.value > element
-                if (node.left == nilNode) {
-                    node.left = new TreeNode(element, nilNode, nilNode, node);
-                    node.left.color = NodeColor.RED;
-                    return node.left;
-                }
-                else {
-                    return insert(node.left, element);
-                }
-        }
-        return nilNode;
-    }
+    public void insert(T value) {
+        TreeNode node = new TreeNode(value, nilNode, nilNode, nilNode);
+        node.color = NodeColor.RED;
 
-    public void insert(T element) {
         if (root == nilNode) {
-            root = new TreeNode(element, nilNode, nilNode, nilNode);
-        }
-        else {
-            TreeNode temp = insert(root, element);
-            if (temp != nilNode && temp.parent.color == NodeColor.RED) {
-                fixTree(temp);
-            }
-        }
-    }
-
-    private int height(TreeNode node) {
-        if (node == nilNode) {
-            return 0;
-        }
-        else {
-            return Math.max(height(node.left), height(node.right)) + 1;
-        }
-    }
-
-    public int height() {
-        return height(root);
-    }
-
-    private void reorder(TreeNode node) {
-        TreeNode grandPa = node.parent.parent;
-        if (node == root || node == nilNode) {
+            node.color = NodeColor.BLACK;
+            root = node;
             return;
         }
-        if (node.color == NodeColor.RED && grandPa.left.color == NodeColor.RED && grandPa.right.color == NodeColor.RED) {
-            grandPa.left.color = NodeColor.BLACK;
-            grandPa.right.color = NodeColor.BLACK;
-            grandPa.color = NodeColor.RED;
+        TreeNode currentNode = root;
+        TreeNode candidate = null;
+        while (currentNode != nilNode) {
+            candidate = currentNode;
+            if (currentNode.value.compareTo(value) > 0) {
+                currentNode = currentNode.left;
+            } else {
+                currentNode = currentNode.right;
+            }
         }
-        reorder(grandPa);
+        node.parent = candidate;
+        if (node.value.compareTo(node.parent.value) < 0) {
+            node.parent.left = node;
+        }
+        else {
+            node.parent.right = node;
+        }
+
+        fixTree(node);
+    }
+
+    public void delete(T value) {
+        TreeNode result = deletePrivate(value);
+        if (result != null) {
+            fixTreeDelete(result);
+        }
+    }
+    private TreeNode deletePrivate(T value) {
+        TreeNode forDeletion = root;
+        TreeNode result;
+        while (forDeletion != nilNode && forDeletion.value.compareTo(value) != 0) {
+            if (forDeletion.value.compareTo(value) < 0) {
+                forDeletion = forDeletion.right;
+            }
+            else {
+                forDeletion = forDeletion.left;
+            }
+        }
+        if (forDeletion == nilNode) {
+            return null;
+        }
+        TreeNode temp = null;
+        if (forDeletion.left == nilNode) {
+            temp = forDeletion.right;
+        }
+        else if(forDeletion.right == nilNode) {
+            temp = forDeletion.left;
+        }
+        if (temp != null) {
+            if (forDeletion.parent.left == forDeletion) {
+                forDeletion.parent.left = temp;
+            }
+            else {
+                forDeletion.parent.right = temp;
+            }
+            temp.parent = forDeletion.parent;
+            if (root == forDeletion) {
+                root = temp;
+            }
+            nilNode.left = nilNode;
+            nilNode.right = nilNode;
+            result = temp;
+        }
+        else {
+            temp = forDeletion.right;
+            while (temp.left != nilNode) {
+                temp = temp.left;
+            }
+            forDeletion.value = temp.value;
+
+            if (temp.parent == forDeletion) {
+                forDeletion.right = temp.right;
+            }
+            else {
+                temp.parent.left = temp.right;
+            }
+            temp.right.parent = temp.parent;
+            nilNode.parent = nilNode;
+            result = temp.right;
+        }
+        return result;
+    }
+
+    private void fixTreeDelete(TreeNode node) {
+        TreeNode temp;
+        while (node != root && node.color == NodeColor.BLACK) {
+            if (node == node.parent.left) {
+                temp = node.parent.right;
+                if (temp.color == NodeColor.RED) {
+                    temp.color = NodeColor.BLACK;
+                    node.parent.color = NodeColor.RED;
+                    rotateLeft(node.parent);
+                    temp = node.parent.right;
+                }
+
+                if (temp.left.color == NodeColor.BLACK && temp.right.color == NodeColor.BLACK) {
+                    temp.color = NodeColor.RED;
+                    node = node.parent;
+                } else {
+                    if (temp.right.color == NodeColor.BLACK) {
+                        temp.left.color = NodeColor.BLACK;
+                        temp.color = NodeColor.RED;
+                        rotateRight(temp);
+                        temp = node.parent.right;
+                    }
+
+                    temp.color = node.parent.color;
+                    node.parent.color = NodeColor.BLACK;
+                    temp.right.color = NodeColor.BLACK;
+                    rotateLeft(node.parent);
+                    node = root;
+                }
+            } else {
+                temp = node.parent.left;
+                if (temp.color == NodeColor.RED) {
+                    temp.color = NodeColor.BLACK;
+                    node.parent.color = NodeColor.RED;
+                    rotateRight(node.parent);
+                    temp = node.parent.left;
+                }
+
+                if (temp.right.color == NodeColor.BLACK) {
+                    temp.color = NodeColor.RED;
+                    node = node.parent;
+                } else {
+                    if (temp.left.color == NodeColor.BLACK) {
+                        temp.right.color = NodeColor.BLACK;
+                        temp.color = NodeColor.RED;
+                        rotateLeft(temp);
+                        temp = node.parent.left;
+                    }
+
+                    temp.color = node.parent.color;
+                    node.parent.color = NodeColor.BLACK;
+                    temp.left.color = NodeColor.BLACK;
+                    rotateRight(node.parent);
+                    node = root;
+                }
+            }
+        }
+        node.color = NodeColor.BLACK;
+    }
+    
+    private void fixTree(TreeNode node) {
+        while (node.parent.color == NodeColor.RED && node != root && node != nilNode) {
+            if (node.parent == node.parent.parent.left) {
+                TreeNode uncle = node.parent.parent.right;
+                if (uncle.color == NodeColor.RED) {
+                    //case 1
+                    node.parent.color = NodeColor.BLACK;
+                    uncle.color = NodeColor.BLACK;
+                    node.parent.parent.color = NodeColor.RED;
+                    node = node.parent.parent;
+                }
+                else {
+                    if (node == node.parent.right) {
+                        //case 2
+                        node = node.parent;
+                        rotateLeft(node);
+                    }
+                    //case 3
+                    node.parent.color = NodeColor.BLACK;
+                    node.parent.parent.color = NodeColor.RED;
+                    rotateRight(node.parent.parent);
+                }
+            }
+            else {
+                TreeNode uncle = node.parent.parent.left;
+                if (uncle.color == NodeColor.RED) {
+                    //case 1
+                    node.parent.color = NodeColor.BLACK;
+                    uncle.color = NodeColor.BLACK;
+                    node.parent.parent.color = NodeColor.RED;
+                    node = node.parent.parent;
+                }
+                else {
+                    if (node == node.parent.left) {
+                        //case 2
+                        node = node.parent;
+                        rotateRight(node);
+                    }
+                    //case 3
+                    node.parent.color = NodeColor.BLACK;
+                    node.parent.parent.color = NodeColor.RED;
+                    rotateLeft(node.parent.parent);
+                }
+            }
+            root.color = NodeColor.BLACK;
+        }
     }
 
     private void rotateRight(TreeNode node) {
-        if (node.left == nilNode) {
-            return;
+        TreeNode temp = node.left;
+        node.left = temp.right;
+        if (temp.right != nilNode) {
+            temp.right.parent = node;
         }
-        if (node.parent.left == node) {
-            node.parent.left = node.left;
+        temp.parent = node.parent;
+        if (node.parent == nilNode) {
+            root = temp;
         }
-        else if (node.parent.right == node){
-            node.parent.right = node.left;
+        else if (node == node.parent.left) {
+            node.parent.left = temp;
         }
         else {
-            root = node.left;
+            node.parent.right = temp;
         }
-        TreeNode rotate = node;
-        TreeNode middle = node.left;
-
-        middle.parent = rotate.parent;
-        rotate.left = middle.right;
-        middle.right = rotate;
-        rotate.left.parent = rotate;
-        rotate.parent = middle;
-
-        nilNode.parent = nilNode;
+        temp.right = node;
+        node.parent = temp;
     }
 
     private void rotateLeft(TreeNode node) {
-        if (node.right == nilNode) {
-            return;
+        TreeNode temp = node.right;
+        node.right = temp.left;
+        if (temp.left != nilNode) {
+            temp.left.parent = node;
         }
-        else if (node.parent.left == node) {
-            node.parent.left = node.right;
+        temp.parent = node.parent;
+        if (node.parent == nilNode) {
+            root = temp;
         }
-        else if (node.parent.right == node){
-            node.parent.right = node.right;
+        else if (node == node.parent.left){
+            node.parent.left = temp;
         }
         else {
-            root = node.right;
+            node.parent.right = temp;
         }
-
-        TreeNode rotate = node;
-        TreeNode insert = node.right;
-
-        insert.parent = rotate.parent;
-        rotate.parent = insert;
-        rotate.right = insert.left;
-        rotate.right.parent = rotate;
-        insert.left = rotate;
-        /*
-        node.right.parent = node.parent;
-        node.right.left.parent = node;
-        node.parent = node.right;
-        node.right = node.parent.left;
-        node.parent.left = node;
-        */
-        nilNode.parent = nilNode;
+        temp.left = node;
+        node.parent = temp;
     }
 
     public void traversePreOrder(StringBuilder sb, String padding, String pointer, TreeNode node) {
@@ -176,55 +299,17 @@ public class RedBlackTree<T extends Comparable<T>> {
         }
     }
 
-    private void fixTree(TreeNode node) {
-        root.color = NodeColor.BLACK;
-        TreeNode grandpa = node.parent.parent;
-        TreeNode parent, uncle;
-        if (grandpa.left == node.parent) {
-            parent = grandpa.left;
-            uncle = grandpa.right;
+    private int height(TreeNode node) {
+        if (node == nilNode) {
+            return 0;
         }
         else {
-            parent = grandpa.right;
-            uncle = grandpa.left;
+            return Math.max(height(node.left), height(node.right)) + 1;
         }
-        boolean reordered = uncle.color == NodeColor.RED && parent.color == NodeColor.RED;
-        if (reordered) {
-            reorder(node);
-        }
-        /*print();
-        System.out.print("\n");*/
-        if (parent.right == node && uncle.color == NodeColor.BLACK && grandpa.left == parent) {
-            rotateLeft(parent);
-            parent = parent.parent;
-            grandpa = parent.parent;
-           /* print();
-            System.out.print("\n");*/
-        }
-        else if (parent.left == node && uncle.color == NodeColor.BLACK && grandpa.right == parent) {
-            rotateRight(parent);
-            parent = parent.parent;
-            grandpa = parent.parent;
-        }
-        if ((parent.color == NodeColor.RED || reordered)   && parent.left == node) {
-            rotateRight(grandpa);
-            grandpa.color = NodeColor.RED;
-            parent.color = NodeColor.BLACK;
-            if (grandpa == root) {
-                root = parent;
-            }
-            /*
-            print();
-            System.out.print("\n");*/
-        }
-        else if ((parent.color == NodeColor.RED || reordered)  && parent.right == node) {
-            rotateLeft(grandpa);
-            grandpa.color = NodeColor.RED;
-            parent.color = NodeColor.BLACK;
-            if (grandpa == root) {
-                root = parent;
-            }
-        }
+    }
+
+    public int height() {
+        return height(root);
     }
 
     public void print() {
@@ -233,67 +318,92 @@ public class RedBlackTree<T extends Comparable<T>> {
         System.out.print(sb.toString());
     }
 
-    private TreeNode delete(TreeNode node, T element) {
-        if (node == nilNode) {
-            return nilNode;
-        }
-        else if (node.value.compareTo(element) > 0) {
-            node.left = delete(node.left, element);
-            node.left.parent = node;
-        }
-        else if (node.value.compareTo(element) < 0) {
-            node.right = delete(node.right, element);
-            node.right.parent = node;
-        }
-        else {
-            if (node.left != nilNode && node.right != nilNode) {
-                TreeNode minNode = node.right;
-                while (minNode.left != nilNode) {
-                    minNode = minNode.left;
-                }
-                node.value = minNode.value;
-
-                if (minNode.parent == node) {
-                    node.right = minNode.right;
-                    node.right.parent = node;
-                    lastDeletion = node.right;
-                }
-                else {
-                    minNode.parent.left = minNode.right;
-                    minNode.right.parent = minNode.parent;
-                    lastDeletion = minNode.right;
-                }
-                return node;
-            }
-            else if (node.left != nilNode) {
-                lastDeletion = node.left;
-                return node.left;
-            }
-            else if (node.right != nilNode) {
-                lastDeletion = node.right;
-                return node.right;
-            }
-            else {
-                lastDeletion = null;
-                return nilNode;
-            }
-        }
-        return node;
-    }
-
-    public void delete(T value) {
-        this.root = delete(root, value);
-        nilNode.parent = nilNode;
-        if (lastDeletion != null && lastDeletion.parent.color == NodeColor.RED) {
-            fixTree(lastDeletion);
-            lastDeletion = null;
-        }
-    }
     public static void main(String[] args) {
-        RedBlackTree<Integer> tree = new RedBlackTree();
+        RedBlackTree<Integer> tree = new RedBlackTree<>();
+        List<Integer> sequence= new ArrayList<>();
 
-        tree.insert(10);
-        tree.insert(5);
-        tree.insert(20);
+        Random rng = new Random();
+
+        final int length = 50;
+        final int BOUND = 2 * length;
+
+
+        System.out.println("___________Sorted insertion, random deletion_________");
+        for (int i = 0; i < length; i++) {
+            sequence.add(rng.nextInt(BOUND));
+        }
+        Collections.sort(sequence);
+        System.out.print("random sorted array of: ");
+        for (int i = 0; i < length; i++) {
+            System.out.print(sequence.get(i));
+            System.out.print(" ");
+        }
+        System.out.print("\n");
+        for (Integer numb : sequence) {
+            System.out.print("Inserting: ");
+            System.out.println(numb);
+            tree.insert(numb);
+            tree.print();
+            System.out.print("\n");
+        }
+        System.out.println("Done");
+
+        sequence.clear();
+        System.out.println("Random array: ");
+        for (int i = 0; i < length; i++) {
+            Integer temp = rng.nextInt(BOUND);
+            sequence.add(temp);
+            System.out.print(temp);
+            System.out.print(" ");
+        }
+
+        System.out.print("\n");
+        for (Integer numb : sequence) {
+            System.out.print("Deleting: ");
+            System.out.println(numb);
+            tree.delete(numb);
+            tree.print();
+            System.out.print("\n");
+        }
+        System.out.println("Done");
+
+        System.out.println("___________Random insertion, random deletion_________");
+
+        sequence.clear();
+        System.out.println("Random array: ");
+        for (int i = 0; i < length; i++) {
+            Integer temp = rng.nextInt(BOUND);
+            sequence.add(temp);
+            System.out.print(temp);
+            System.out.print(" ");
+        }
+
+        System.out.print("\n");
+        for (Integer numb : sequence) {
+            System.out.print("Inserting: ");
+            System.out.println(numb);
+            tree.insert(numb);
+            tree.print();
+            System.out.print("\n");
+        }
+        System.out.println("Done");
+
+        System.out.println("Random array: ");
+        for (int i = 0; i < length; i++) {
+            Integer temp = rng.nextInt(BOUND);
+            sequence.add(temp);
+            System.out.print(temp);
+            System.out.print(" ");
+        }
+
+        System.out.print("\n");
+        for (Integer numb : sequence) {
+            System.out.print("Deleting: ");
+            System.out.println(numb);
+            tree.delete(numb);
+            tree.print();
+            System.out.print("\n");
+        }
+        System.out.println("Done");
     }
 }
