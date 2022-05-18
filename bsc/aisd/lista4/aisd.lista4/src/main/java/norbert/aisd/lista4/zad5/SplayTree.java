@@ -1,16 +1,17 @@
 package norbert.aisd.lista4.zad5;
 
-import norbert.aisd.lista4.zad3.RedBlackTree;
+import sun.reflect.generics.tree.Tree;
 
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
-import java.util.Random;
+import java.util.*;
 
 public class SplayTree<T extends Comparable<T>> {
 
     private TreeNode root;
     private TreeNode nilNode;
+
+    private long pointerRead = 0;
+    private long pointerWrite = 0;
+
     private class TreeNode {
         T value = null;
 
@@ -22,6 +23,36 @@ public class SplayTree<T extends Comparable<T>> {
             this.value = value;
             this.left = left;
             this.right = right;
+            this.parent = parent;
+        }
+
+        public TreeNode getLeft() {
+            pointerRead++;
+            return left;
+        }
+
+        public void setLeft(TreeNode left) {
+            pointerWrite++;
+            this.left = left;
+        }
+
+        public TreeNode getRight() {
+            pointerRead++;
+            return right;
+        }
+
+        public void setRight(TreeNode right) {
+            pointerWrite++;
+            this.right = right;
+        }
+
+        public TreeNode getParent() {
+            pointerRead++;
+            return parent;
+        }
+
+        public void setParent(TreeNode parent) {
+            pointerWrite++;
             this.parent = parent;
         }
     }
@@ -44,17 +75,17 @@ public class SplayTree<T extends Comparable<T>> {
         while (currentNode != nilNode) {
             candidate = currentNode;
             if (currentNode.value.compareTo(value) > 0) {
-                currentNode = currentNode.left;
+                currentNode = currentNode.getLeft();
             } else {
-                currentNode = currentNode.right;
+                currentNode = currentNode.getRight();
             }
         }
-        node.parent = candidate;
-        if (node.value.compareTo(node.parent.value) < 0) {
-            node.parent.left = node;
+        node.setParent(candidate);
+        if (node.value.compareTo(node.getParent().value) < 0) {
+            node.getParent().setLeft(node);
         }
         else {
-            node.parent.right = node;
+            node.getParent().setRight(node);
         }
 
         fixTree(node);
@@ -103,14 +134,14 @@ public class SplayTree<T extends Comparable<T>> {
     }
 
     private void replace(TreeNode target, TreeNode replacement) {
-        if (target.parent == nilNode) {
+        if (target.getParent() == nilNode) {
             root = replacement;
         } else if (target == target.parent.left){
-            target.parent.left = replacement;
+            target.getParent().setLeft(replacement);
         } else {
-            target.parent.right = replacement;
+            target.getParent().setRight(replacement);
         }
-        replacement.parent = target.parent;
+        replacement.setParent(target.getParent());
     }
 
     private void deletePrivate(T value) {
@@ -124,9 +155,9 @@ public class SplayTree<T extends Comparable<T>> {
             }
 
             if (node.value.compareTo(value) <= 0) {
-                node = node.right;
+                node = node.getRight();
             } else {
-                node = node.left;
+                node = node.getLeft();
             }
         }
 
@@ -136,69 +167,69 @@ public class SplayTree<T extends Comparable<T>> {
 
         temp2 = forDeletion;
         temp1 = forDeletion.parent;
-        if (forDeletion.left == nilNode) {
+        if (forDeletion.getLeft() == nilNode) {
             replace(forDeletion, forDeletion.right);
-        } else if (forDeletion.right == nilNode) {
-            replace(forDeletion, forDeletion.left);
+        } else if (forDeletion.getRight() == nilNode) {
+            replace(forDeletion, forDeletion.getLeft());
         } else {
-            temp2 = forDeletion.right;
-            while (temp2.left != nilNode) {
-                temp2 = temp2.left;
+            temp2 = forDeletion.getRight();
+            while (temp2.getLeft() != nilNode) {
+                temp2 = temp2.getLeft();
             }
-            temp1 = temp2.parent;
-            if (temp2.parent == forDeletion) {
-                temp1 = forDeletion.left;
+            temp1 = temp2.getParent();
+            if (temp2.getParent() == forDeletion) {
+                temp1 = forDeletion.getLeft();
             } else {
-                replace(temp2, temp2.right);
-                temp2.right = forDeletion.right;
-                temp2.right.parent = temp2;
+                replace(temp2, temp2.getRight());
+                temp2.setRight(forDeletion.getRight());
+                temp2.getRight().setParent(temp2);
             }
 
             replace(forDeletion, temp2);
-            temp2.left = forDeletion.left;
-            temp2.left.parent = temp2;
+            temp2.setLeft(forDeletion.getLeft());
+            temp2.getLeft().setParent(temp2);
         }
         fixTree(temp1);
     }
 
     private void rotateRight(TreeNode node) {
-        TreeNode temp = node.left;
-        node.left = temp.right;
-        if (temp.right != nilNode) {
-            temp.right.parent = node;
+        TreeNode temp = node.getLeft();
+        node.setLeft(temp.getRight());
+        if (temp.getRight() != nilNode) {
+            temp.getRight().setParent(node);
         }
-        temp.parent = node.parent;
-        if (node.parent == nilNode) {
+        temp.setParent(node.getParent());
+        if (node.getParent() == nilNode) {
             root = temp;
         }
-        else if (node == node.parent.left) {
-            node.parent.left = temp;
+        else if (node == node.getParent().getLeft()) {
+            node.getParent().setLeft(temp);
         }
         else {
-            node.parent.right = temp;
+            node.getParent().setRight(temp);
         }
-        temp.right = node;
-        node.parent = temp;
+        temp.setRight(node);
+        node.setParent(temp);
     }
 
     private void rotateLeft(TreeNode node) {
-        TreeNode temp = node.right;
-        node.right = temp.left;
-        if (temp.left != nilNode) {
-            temp.left.parent = node;
+        TreeNode temp = node.getRight();
+        node.setRight(temp.getLeft());
+        if (temp.getLeft() != nilNode) {
+            temp.getLeft().setParent(node);
         }
-        temp.parent = node.parent;
-        if (node.parent == nilNode) {
+        temp.setParent(node.getParent());
+        if (node.getParent() == nilNode) {
             root = temp;
         }
-        else if (node == node.parent.left){
-            node.parent.left = temp;
+        else if (node == node.getParent().getLeft()){
+            node.getParent().setLeft(temp);
         }
         else {
-            node.parent.right = temp;
+            node.getParent().setRight(temp);
         }
-        temp.left = node;
-        node.parent = temp;
+        temp.setLeft(node);
+        node.setParent(temp);
     }
 
     private void fixTree(TreeNode node) {
@@ -206,14 +237,14 @@ public class SplayTree<T extends Comparable<T>> {
             return;
         }
         while (root != node) {
-            TreeNode grandpa = node.parent.parent;
-            TreeNode father = node.parent;
-            if (father.left == node) {
-                if (grandpa.left == father) {
+            TreeNode grandpa = node.getParent().getParent();
+            TreeNode father = node.getParent();
+            if (father.getLeft() == node) {
+                if (grandpa.getLeft() == father) {
                     rotateRight(grandpa);
                     rotateRight(father);
                 }
-                else if (grandpa.right == father) {
+                else if (grandpa.getRight() == father) {
                     rotateRight(father);
                     rotateLeft(grandpa);
                 }
@@ -221,12 +252,12 @@ public class SplayTree<T extends Comparable<T>> {
                     rotateRight(father);
                 }
             }
-            else if (father.right == node) {
-                if (grandpa.left == father) {
+            else if (father.getRight() == node) {
+                if (grandpa.getLeft() == father) {
                     rotateLeft(father);
                     rotateRight(grandpa);
                 }
-                else if (grandpa.right == father) {
+                else if (grandpa.getRight() == father) {
                     rotateLeft(grandpa);
                     rotateLeft(father);
                 }
@@ -252,6 +283,28 @@ public class SplayTree<T extends Comparable<T>> {
             }
         }
         return false;
+    }
+
+    public long iterativeHeight() {
+        if (root == null) {
+            return 0;
+        }
+        long height = 1;
+        Queue<TreeNode> queue = new LinkedList<>();
+        queue.add(root);
+        while(!queue.isEmpty()) {
+            long size = queue.size();
+            for (int i = 0; i < size; i++) {
+                TreeNode temp = queue.poll();
+                if (temp.left != null) {
+                    queue.add(temp.left);
+                } else if (temp.right != null) {
+                    queue.add(temp.right);
+                }
+            }
+            height++;
+        }
+        return height;
     }
 
     public static void main (String[] args) {

@@ -14,7 +14,7 @@ public class BinaryTreeTest {
         test.insert(80);
         test.print();
         System.out.print("\n");
-        test.delete(100);
+        test.delete(50);
         test.print();
     }
 }

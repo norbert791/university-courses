@@ -1,5 +1,7 @@
 package norbert.aisd.lista4.zad1;
 
+import norbert.aisd.lista4.zad5.SplayTree;
+
 import java.util.*;
 
 public class BinaryTree<T extends Comparable<T>> {
@@ -8,11 +10,52 @@ public class BinaryTree<T extends Comparable<T>> {
     public static final int BOUND = 2 * length;
     private Node root = null;
 
+    private long pointerRead = 0;
+    private long pointerWrite = 0;
+
+    public long getPointerRead() {
+        return pointerRead;
+    }
+
+    public long getPointerWrite() {
+        return pointerWrite;
+    }
+
     private class Node implements Comparable<Node>{
         T value;
         private Node parent = null;
         private Node left = null;
         private Node right = null;
+
+        public Node getParent() {
+            pointerRead++;
+            return parent;
+        }
+
+        public void setParent(Node parent) {
+            pointerWrite++;
+            this.parent = parent;
+        }
+
+        public Node getLeft() {
+            pointerRead++;
+            return left;
+        }
+
+        public void setLeft(Node left) {
+            pointerWrite++;
+            this.left = left;
+        }
+
+        public Node getRight() {
+            pointerRead++;
+            return right;
+        }
+
+        public void setRight(Node right) {
+            pointerWrite++;
+            this.right = right;
+        }
 
         @Override
         public int compareTo(Node node) {
@@ -21,34 +64,34 @@ public class BinaryTree<T extends Comparable<T>> {
 
         public Node(T value, Node parent) {
             this.value = value;
-            this.parent = parent;
+            this.setParent(parent);
         }
 
         public void insert(T value) {
             if (this.value.compareTo(value) < 0) {
-                if (this.right == null) {
-                    this.right = new Node(value, this);
+                if (this.getRight() == null) {
+                    this.setRight(new Node(value, this));
                 }
                 else {
-                    this.right.insert(value);
+                    this.getRight().insert(value);
                 }
             }
             else if (this.value.compareTo(value) > 0) {
-                if (this.left == null) {
-                    this.left = new Node(value, this);
+                if (this.getLeft() == null) {
+                    this.setLeft(new Node(value, this));
                 }
                 else {
-                    this.left.insert(value);
+                    this.getLeft().insert(value);
                 }
             }
         }
 
         public int height() {
             int l = 0, r = 0;
-            if (this.left != null) {
+            if (this.getLeft() != null) {
                 l = left.height();
             }
-            if (this.right != null) {
+            if (this.getRight() != null) {
                 r = right.height();
             }
             return 1 + (Math.max(l, r));
@@ -59,48 +102,48 @@ public class BinaryTree<T extends Comparable<T>> {
             boolean left = false;
             Node newNode = null;
             if (this.value.compareTo(element) < 0) {
-                forDeletion = this.right;
+                forDeletion = this.getRight();
             }
             else if (this.value.compareTo(element) > 0) {
-                forDeletion = this.left;
+                forDeletion = this.getLeft();
                 left = true;
             }
             if (forDeletion == null) {
                 return;
             }
             else if (forDeletion.value.compareTo(element) == 0) {
-                if (forDeletion.left == null) {
-                    newNode = forDeletion.right;
+                if (forDeletion.getLeft() == null) {
+                    newNode = forDeletion.getRight();
                     if (newNode != null) {
                         newNode.parent = this;
                     }
                 }
-                else if (forDeletion.right == null) {
-                    newNode = forDeletion.left;
+                else if (forDeletion.getRight() == null) {
+                    newNode = forDeletion.getLeft();
                     newNode.parent = this;
                 }
                 else {
-                    Node temp = forDeletion.right;
-                    while (temp.left != null) {
-                        temp = temp.left;
+                    Node temp = forDeletion.getRight();
+                    while (temp.getLeft() != null) {
+                        temp = temp.getLeft();
                     }
                     forDeletion.value = temp.value;
-                    if (temp.right != null) {
-                        temp.right.parent = temp.parent;
+                    if (temp.getRight() != null) {
+                        temp.getRight().setParent(temp.parent);
                     }
                     if (temp.parent.left == temp) {
-                        temp.parent.left = temp.right;
+                        temp.getParent().setLeft(temp.right);
                     }
                     else {
-                        temp.parent.right = temp.right;
+                        temp.getParent().setRight(temp.right);
                     }
                     return;
                 }
                 if (left) {
-                    this.left = newNode;
+                    this.setLeft(newNode);
                 }
                 else {
-                    this.right = newNode;
+                    this.setRight(newNode);
                 }
             }
             else {
@@ -110,11 +153,28 @@ public class BinaryTree<T extends Comparable<T>> {
     }
 
     public void insert(T element) {
+        Node node = new Node(element, null);
+
         if (root == null) {
-            root = new Node(element, null);
+            root = node;
+            return;
+        }
+        Node currentNode = root;
+        Node candidate = null;
+        while (currentNode != null) {
+            candidate = currentNode;
+            if (currentNode.value.compareTo(element) > 0) {
+                currentNode = currentNode.getLeft();
+            } else {
+                currentNode = currentNode.getRight();
+            }
+        }
+        node.parent = candidate;
+        if (node.value.compareTo(node.parent.value) < 0) {
+            node.getParent().setLeft(node);
         }
         else {
-            root.insert(element);
+            node.getParent().setRight(node);
         }
     }
 
@@ -123,26 +183,26 @@ public class BinaryTree<T extends Comparable<T>> {
             return;
         }
         else if (root.value.compareTo(element) == 0) {
-            if (root.left == null) {
-                root = root.right;
+            if (root.getLeft() == null) {
+                root = root.getRight();
             }
-            else if(root.right == null) {
+            else if(root.getRight() == null) {
                 root = root.left;
             }
             else {
-                Node temp = root.right;
-                while (temp.left != null) {
+                Node temp = root.getRight();
+                while (temp.getLeft() != null) {
                     temp = temp.left;
                 }
                 root.value = temp.value;
-                if (temp.right != null) {
-                    temp.right.parent = temp.parent;
+                if (temp.getRight() != null) {
+                    temp.getRight().setParent(temp.parent);
                 }
-                if (temp.parent.left == temp) {
-                    temp.parent.left = temp.right;
+                if (temp.getParent().getLeft() == temp) {
+                    temp.getParent().setLeft(temp.right);
                 }
                 else {
-                    temp.parent.right = temp.right;
+                    temp.getParent().setRight(temp.right);
                 }
             }
         }
@@ -176,6 +236,34 @@ public class BinaryTree<T extends Comparable<T>> {
         System.out.print(sb.toString());
     }
 
+    public int height() {
+        if (root == null) {
+            return 0;
+        }
+        return root.height();
+    }
+
+    public long iterativeHeight() {
+        if (root == null) {
+            return 0;
+        }
+        long height = 1;
+        Queue<Node> queue = new LinkedList<>();
+        queue.add(root);
+        while(!queue.isEmpty()) {
+            long size = queue.size();
+            for (int i = 0; i < size; i++) {
+                Node temp = queue.poll();
+                if (temp.left != null) {
+                    queue.add(temp.left);
+                } else if (temp.right != null) {
+                    queue.add(temp.right);
+                }
+            }
+            height++;
+        }
+        return height;
+    }
     public static void main(String args[]) {
         BinaryTree<Integer> tree = new BinaryTree<>();
         List<Integer> sequence= new ArrayList<>();
