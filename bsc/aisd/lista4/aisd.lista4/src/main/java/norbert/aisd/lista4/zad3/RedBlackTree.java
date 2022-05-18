@@ -5,11 +5,35 @@ import java.util.*;
 
 public class RedBlackTree<T extends Comparable<T>> {
 
+    private class KeyProxy implements Comparable<KeyProxy> {
+
+        private final T value;
+        public KeyProxy(T value) {
+            this.value = value;
+        }
+        @Override
+        public int compareTo(KeyProxy keyProxy) {
+            comparisons++;
+            return value.compareTo(keyProxy.value);
+        }
+        public int compareTo(T value) {
+            comparisons++;
+            return this.value.compareTo(value);
+        }
+
+        @Override
+        public String toString() {
+            return value.toString();
+        }
+    }
+
     private final TreeNode nilNode;
     private TreeNode root = null;
 
     private long pointerRead = 0;
     private long pointerWrite = 0;
+
+    private long comparisons = 0;
 
     public long getPointerRead() {
         return pointerRead;
@@ -19,6 +43,10 @@ public class RedBlackTree<T extends Comparable<T>> {
         return pointerWrite;
     }
 
+    public long getComparisons() {
+        return comparisons;
+    }
+
     public RedBlackTree() {
         nilNode = new TreeNode(null, null, null, null);
         nilNode.left = nilNode.right = nilNode.parent = nilNode;
@@ -26,14 +54,14 @@ public class RedBlackTree<T extends Comparable<T>> {
     }
 
     private class TreeNode {
-        T value = null;
+        KeyProxy value = null;
         TreeNode left = null;
         TreeNode right = null;
         TreeNode parent = null;
         NodeColor color = NodeColor.BLACK;
 
         public TreeNode(T value, TreeNode left, TreeNode right, TreeNode parent) {
-            this.value = value;
+            this.value = new KeyProxy(value);
             this.left = left;
             this.right = right;
             this.parent = parent;

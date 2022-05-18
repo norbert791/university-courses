@@ -1,16 +1,51 @@
 package norbert.aisd.lista4.zad5;
 
-import sun.reflect.generics.tree.Tree;
 
 import java.util.*;
 
 public class SplayTree<T extends Comparable<T>> {
 
+
+    private class KeyProxy implements Comparable<KeyProxy> {
+
+        private final T value;
+        public KeyProxy(T value) {
+            this.value = value;
+        }
+        @Override
+        public int compareTo(KeyProxy keyProxy) {
+            comparisons++;
+            return value.compareTo(keyProxy.value);
+        }
+        public int compareTo(T value) {
+            comparisons++;
+            return this.value.compareTo(value);
+        }
+
+        @Override
+        public String toString() {
+            return value.toString();
+        }
+    }
     private TreeNode root;
     private TreeNode nilNode;
 
     private long pointerRead = 0;
     private long pointerWrite = 0;
+
+    private long comparisons = 0;
+
+    public long getPointerRead() {
+        return pointerRead;
+    }
+
+    public long getPointerWrite() {
+        return pointerWrite;
+    }
+
+    public long getComparisons() {
+        return comparisons;
+    }
 
     private class TreeNode {
         T value = null;

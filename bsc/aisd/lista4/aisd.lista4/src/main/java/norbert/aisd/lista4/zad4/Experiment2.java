@@ -71,8 +71,8 @@ public class Experiment2 {
 
                     for (MyInteger temp : array) {
                         tree.insert(temp);
-                        res.averageComparisons += MyInteger.getComps();
-                        res.maxComparisons = Math.max(MyInteger.getComps(), res.maxComparisons);
+                        res.averageComparisons += tree.getComparisons();
+                        res.maxComparisons = Math.max(tree.getComparisons(), res.maxComparisons);
                         res.averageGets += tree.getPointerRead();
                         res.maxGets = Math.max(tree.getPointerRead(), res.maxGets);
                         res.averageSets += tree.getPointerWrite();
@@ -86,8 +86,8 @@ public class Experiment2 {
 
                     for (MyInteger temp :array) {
                         tree.insert(temp);
-                        res.averageComparisons += MyInteger.getComps();
-                        res.maxComparisons = Math.max(MyInteger.getComps(), res.maxComparisons);
+                        res.averageComparisons += tree.getComparisons();
+                        res.maxComparisons = Math.max(tree.getComparisons(), res.maxComparisons);
                         res.averageGets += tree.getPointerRead();
                         res.maxGets = Math.max(tree.getPointerRead(), res.maxGets);
                         res.averageSets += tree.getPointerWrite();
@@ -134,8 +134,8 @@ public class Experiment2 {
 
                     for (MyInteger temp :array) {
                         tree.insert(temp);
-                        res.averageComparisons += MyInteger.getComps();
-                        res.maxComparisons = Math.max(MyInteger.getComps(), res.maxComparisons);
+                        res.averageComparisons += tree.getComparisons();
+                        res.maxComparisons = Math.max(tree.getComparisons(), res.maxComparisons);
                         res.averageGets += tree.getPointerRead();
                         res.maxGets = Math.max(tree.getPointerRead(), res.maxGets);
                         res.averageSets += tree.getPointerWrite();
@@ -149,8 +149,8 @@ public class Experiment2 {
 
                     for (MyInteger temp :array) {
                         tree.insert(temp);
-                        res.averageComparisons += MyInteger.getComps();
-                        res.maxComparisons = Math.max(MyInteger.getComps(), res.maxComparisons);
+                        res.averageComparisons += tree.getComparisons();
+                        res.maxComparisons = Math.max(tree.getComparisons(), res.maxComparisons);
                         res.averageGets += tree.getPointerRead();
                         res.maxGets = Math.max(tree.getPointerRead(), res.maxGets);
                         res.averageSets += tree.getPointerWrite();
