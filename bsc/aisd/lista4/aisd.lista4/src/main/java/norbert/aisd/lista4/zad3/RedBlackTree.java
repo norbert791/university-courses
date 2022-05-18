@@ -1,4 +1,4 @@
-package norbert.aisd.lista4;
+package norbert.aisd.lista4.zad3;
 
 
 import java.util.ArrayList;
@@ -100,7 +100,6 @@ public class RedBlackTree<T extends Comparable<T>> {
             temp1 = forDeletion.left;
             replace(forDeletion, forDeletion.left);
         } else {
-            //temp2 = minimum(forDeletion.right);
             temp2 = forDeletion.right;
             while (temp2.left != nilNode) {
                 temp2 = temp2.left;

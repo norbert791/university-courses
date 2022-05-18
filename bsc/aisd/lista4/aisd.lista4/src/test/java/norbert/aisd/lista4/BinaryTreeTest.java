@@ -1,5 +1,6 @@
 package norbert.aisd.lista4;
 
+import norbert.aisd.lista4.zad1.BinaryTree;
 import org.junit.Test;
 
 public class BinaryTreeTest {

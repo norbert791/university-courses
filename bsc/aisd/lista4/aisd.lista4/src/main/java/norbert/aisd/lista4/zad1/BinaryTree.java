@@ -1,4 +1,4 @@
-package norbert.aisd.lista4;
+package norbert.aisd.lista4.zad1;
 
 import java.util.*;
 
