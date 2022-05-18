@@ -1,5 +1,6 @@
 package norbert.aisd.lista4;
 
+import norbert.aisd.lista4.zad3.RedBlackTree;
 import org.junit.Test;
 
 public class RedBlackTreeTest {
@@ -67,7 +68,8 @@ public class RedBlackTreeTest {
         test.delete(15);
         //test.print();
         test.delete(0);
-
+        test.delete(20);
+        System.out.println("finish");
         test.print();
     }
 
