@@ -84,7 +84,7 @@ public class Experiment2 {
 
                     randomNumbers(array, number);
 
-                    for (Integer temp :array) {
+                    for (Integer temp : array) {
                        // System.out.println(temp);
                         tree.delete(temp);
                         res.averageComparisons += tree.getComparisons();
@@ -152,7 +152,7 @@ public class Experiment2 {
 
                     randomNumbers(array, number);
 
-                    for (Integer temp :array) {
+                    for (Integer temp : array) {
                         tree.delete(temp);
                         res.averageComparisons += tree.getComparisons();
                         res.maxComparisons = Math.max(tree.getComparisons(), res.maxComparisons);
