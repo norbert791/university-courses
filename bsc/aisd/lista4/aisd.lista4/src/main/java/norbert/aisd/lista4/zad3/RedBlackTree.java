@@ -403,7 +403,7 @@ public class RedBlackTree<T extends Comparable<T>> {
                 TreeNode temp = queue.poll();
                 if (temp.left != nilNode) {
                     queue.add(temp.left);
-                } else if (temp.right != null) {
+                } else if (temp.right != nilNode) {
                     queue.add(temp.right);
                 }
             }
