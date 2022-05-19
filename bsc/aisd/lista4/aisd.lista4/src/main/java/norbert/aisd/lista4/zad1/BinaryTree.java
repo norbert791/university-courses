@@ -1,10 +1,33 @@
 package norbert.aisd.lista4.zad1;
 
+import norbert.aisd.lista4.zad3.RedBlackTree;
 import norbert.aisd.lista4.zad5.SplayTree;
 
 import java.util.*;
 
 public class BinaryTree<T extends Comparable<T>> {
+
+    private class KeyProxy implements Comparable<KeyProxy> {
+
+        private final T value;
+        public KeyProxy(T value) {
+            this.value = value;
+        }
+        @Override
+        public int compareTo(KeyProxy keyProxy) {
+            comparisons++;
+            return value.compareTo(keyProxy.value);
+        }
+        public int compareTo(T value) {
+            comparisons++;
+            return this.value.compareTo(value);
+        }
+
+        @Override
+        public String toString() {
+            return value.toString();
+        }
+    }
 
     public static final int length = 50;
     public static final int BOUND = 2 * length;
@@ -12,6 +35,7 @@ public class BinaryTree<T extends Comparable<T>> {
 
     private long pointerRead = 0;
     private long pointerWrite = 0;
+    private long comparisons = 0;
 
     public long getPointerRead() {
         return pointerRead;
@@ -21,8 +45,12 @@ public class BinaryTree<T extends Comparable<T>> {
         return pointerWrite;
     }
 
+    public long getComparisons() {
+        return comparisons;
+    }
+
     private class Node implements Comparable<Node>{
-        T value;
+        KeyProxy value;
         private Node parent = null;
         private Node left = null;
         private Node right = null;
@@ -63,7 +91,7 @@ public class BinaryTree<T extends Comparable<T>> {
         }
 
         public Node(T value, Node parent) {
-            this.value = value;
+            this.value = new KeyProxy(value);
             this.setParent(parent);
         }
 

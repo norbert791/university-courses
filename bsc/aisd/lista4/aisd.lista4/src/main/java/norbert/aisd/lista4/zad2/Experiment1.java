@@ -2,155 +2,184 @@ package norbert.aisd.lista4.zad2;
 
 import norbert.aisd.lista4.MyInteger;
 import norbert.aisd.lista4.zad1.BinaryTree;
+import norbert.aisd.lista4.zad5.SplayTree;
 
 import java.io.FileWriter;
 import java.io.IOException;
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.Collections;
-import java.util.Random;
+import java.util.*;
+import java.util.concurrent.ThreadLocalRandom;
+import java.util.stream.Stream;
+import java.util.stream.StreamSupport;
 
 public class Experiment1 {
+    private static class Instance {
+        public long length = 0;
+        public long averageComparisons = 0;
+        public long maxComparisons = 0;
+        public long averageGets = 0;
+        public long maxGets = 0;
+        public long averageSets = 0;
+        public long maxSets = 0;
+        public long averageHeight = 0;
+        public long maxHeight = 0;
+        public Instance(long length) {
+            this.length = length;
+        }
 
-    private static Random rng = new Random();
-    private static void randomNumbers(Collection<MyInteger> collection, int size) {
+        @Override
+        public String toString() {
+            return length + "," + averageComparisons + "," + maxComparisons + ","
+                    + averageGets + "," + maxGets + "," + averageSets
+                    + "," + maxSets + "," + averageHeight + "," + maxHeight + "\n";
+        }
+    }
+
+    private static void randomNumbers(Collection<Integer> collection, int size) {
         collection.clear();
         for (int i = 0; i < size; i++) {
-            collection.add(new MyInteger(rng.nextInt(size * 2 - 1)));
+            collection.add(ThreadLocalRandom.current().nextInt(size * 2 - 1));
         }
     }
     private static final int start = 10000;
     private static final int finish = 10 * start;
 
     public static void main(String[] args) {
-        try (FileWriter writer = new FileWriter("zad2sorted.csv")){
+
+        try (FileWriter writer = new FileWriter("zad2sorted.csv")) {
 
             writer.write("Length,AverageComparisons,MaxComparisons,AverageGets,MaxGets,AverageSets,MaxSets,AverageHeight,MaxHeight\n");
 
-            ArrayList<MyInteger> array = new ArrayList<>();
+            List<Instance> results = Collections.synchronizedList(new ArrayList<>());
 
-            for(int i = start; i <= finish; i += start) {
+            Stream<Integer> stream = Stream.of(start);
+            for (int i = start * 2; i <= finish; i += start) {
+                stream = Stream.concat(stream, Stream.of(i));
+            }
 
-                long averageComparisons = 0;
-                long maxComparisons = 0;
-                long averageGets = 0;
-                long maxGets = 0;
-                long averageSets = 0;
-                long maxSets = 0;
-                long averageHeight = 0;
-                long maxHeight = 0;
+            stream = StreamSupport.stream(stream.spliterator(), true);
+            stream.forEach(number -> {
+                Instance res = new Instance(number);
+                List<Integer> array = new ArrayList<>();
 
                 for (int j = 0; j < 20; j++) {
-                    BinaryTree<MyInteger> tree = new BinaryTree<>();
-                    randomNumbers(array, i);
+                    System.out.println("Processing number: " + number + " trial: " + j);
+                    SplayTree<Integer> tree = new SplayTree<>();
+                    randomNumbers(array, number);
                     Collections.sort(array);
 
-                    for (MyInteger temp :array) {
+                    for (Integer temp : array) {
+                        // System.out.println(temp);
                         tree.insert(temp);
-                        averageComparisons += MyInteger.getComps();
-                        maxComparisons = Math.max(MyInteger.getComps(), maxComparisons);
-                        averageGets += tree.getPointerRead();
-                        maxGets = Math.max(tree.getPointerRead(), maxGets);
-                        averageSets += tree.getPointerWrite();
-                        maxSets = Math.max(tree.getPointerWrite(), maxSets);
+                        res.averageComparisons += tree.getComparisons();
+                        res.maxComparisons = Math.max(tree.getComparisons(), res.maxComparisons);
+                        res.averageGets += tree.getPointerRead();
+                        res.maxGets = Math.max(tree.getPointerRead(), res.maxGets);
+                        res.averageSets += tree.getPointerWrite();
+                        res.maxSets = Math.max(tree.getPointerWrite(), res.maxSets);
                         long height = tree.iterativeHeight();
-                        averageHeight += height;
-                        maxHeight = Math.max(height, maxHeight);
+                        res.averageHeight += height;
+                        res.maxHeight = Math.max(height, res.maxHeight);
                     }
 
-                    randomNumbers(array, i);
+                    randomNumbers(array, number);
 
-                    for (MyInteger temp :array) {
-                        tree.insert(temp);
-                        averageComparisons += MyInteger.getComps();
-                        maxComparisons = Math.max(MyInteger.getComps(), maxComparisons);
-                        averageGets += tree.getPointerRead();
-                        maxGets = Math.max(tree.getPointerRead(), maxGets);
-                        averageSets += tree.getPointerWrite();
-                        maxSets = Math.max(tree.getPointerWrite(), maxSets);
+                    for (Integer temp :array) {
+                        // System.out.println(temp);
+                        tree.delete(temp);
+                        res.averageComparisons += tree.getComparisons();
+                        res.maxComparisons = Math.max(tree.getComparisons(), res.maxComparisons);
+                        res.averageGets += tree.getPointerRead();
+                        res.maxGets = Math.max(tree.getPointerRead(), res.maxGets);
+                        res.averageSets += tree.getPointerWrite();
+                        res.maxSets = Math.max(tree.getPointerWrite(), res.maxSets);
                         long height = tree.iterativeHeight();
-                        averageHeight += height;
-                        maxHeight = Math.max(height, maxHeight);
+                        res.averageHeight += height;
+                        res.maxHeight = Math.max(height, res.maxHeight);
                     }
 
-                    tree = new BinaryTree<>();
+                    tree = new SplayTree<>();
                 }
-                averageComparisons /= 40 * i;
-                averageGets /= 40 * i;
-                averageHeight /= 40 * i;
-                averageSets /= 40 * i;
-                writer.write(i + "," + averageComparisons + "," + maxComparisons
-                        + "," + averageGets + "," + maxGets + "," +
-                        averageSets + "," + maxSets + "," +
-                        averageHeight + "," + maxHeight + "\n");
+                res.averageComparisons /= 40L * number;
+                res.averageGets /= 40L * number;
+                res.averageHeight /= 40L * number;
+                res.averageSets /= 40L * number;
+                results.add(res);
+            });
+            results.sort((Comparator.comparingLong(instance -> instance.length)));
+            for (Instance inst : results) {
+                writer.write(inst.toString());
             }
         } catch (IOException e) {
-            throw new RuntimeException(e);
+            System.err.println("Error");
+            System.exit(1);
         }
 
-        try (FileWriter writer = new FileWriter("zad2Unsorted.csv")){
+        try (FileWriter writer = new FileWriter("zad2Unsorted.csv")) {
 
             writer.write("Length,AverageComparisons,MaxComparisons,AverageGets,MaxGets,AverageSets,MaxSets,AverageHeight,MaxHeight\n");
 
-            ArrayList<MyInteger> array = new ArrayList<>();
+            List<Instance> results = Collections.synchronizedList(new ArrayList<>());
 
-            for(int i = start; i <= finish; i += start) {
+            Stream<Integer> stream = Stream.of(start);
+            for (int i = start * 2; i <= finish; i += start) {
+                stream = Stream.concat(stream, Stream.of(i));
+            }
 
-                long averageComparisons = 0;
-                long maxComparisons = 0;
-                long averageGets = 0;
-                long maxGets = 0;
-                long averageSets = 0;
-                long maxSets = 0;
-                long averageHeight = 0;
-                long maxHeight = 0;
+            stream = StreamSupport.stream(stream.spliterator(), true);
+            stream.forEach(number -> {
+                Instance res = new Instance(number);
+                List<Integer> array = new ArrayList<>();
+
 
                 for (int j = 0; j < 20; j++) {
-                    BinaryTree<MyInteger> tree = new BinaryTree<>();
-                    randomNumbers(array, i);
+                    System.out.println("Processing number: " + number + " trial: " + j);
+                    SplayTree<Integer> tree = new SplayTree<>();
+                    randomNumbers(array, number);
 
-                    for (MyInteger temp :array) {
+                    for (Integer temp : array) {
                         tree.insert(temp);
-                        averageComparisons += MyInteger.getComps();
-                        maxComparisons = Math.max(MyInteger.getComps(), maxComparisons);
-                        averageGets += tree.getPointerRead();
-                        maxGets = Math.max(tree.getPointerRead(), maxGets);
-                        averageSets += tree.getPointerWrite();
-                        maxSets = Math.max(tree.getPointerWrite(), maxSets);
-                        int height = tree.height();
-                        averageHeight += height;
-                        maxHeight = Math.max(height, maxHeight);
+                        res.averageComparisons += tree.getComparisons();
+                        res.maxComparisons = Math.max(tree.getComparisons(), res.maxComparisons);
+                        res.averageGets += tree.getPointerRead();
+                        res.maxGets = Math.max(tree.getPointerRead(), res.maxGets);
+                        res.averageSets += tree.getPointerWrite();
+                        res.maxSets = Math.max(tree.getPointerWrite(), res.maxSets);
+                        long height = tree.iterativeHeight();
+                        res.averageHeight += height;
+                        res.maxHeight = Math.max(height, res.maxHeight);
                     }
 
-                    randomNumbers(array, i);
+                    randomNumbers(array, number);
 
-                    for (MyInteger temp :array) {
-                        tree.insert(temp);
-                        averageComparisons += MyInteger.getComps();
-                        maxComparisons = Math.max(MyInteger.getComps(), maxComparisons);
-                        averageGets += tree.getPointerRead();
-                        maxGets = Math.max(tree.getPointerRead(), maxGets);
-                        averageSets += tree.getPointerWrite();
-                        maxSets = Math.max(tree.getPointerWrite(), maxSets);
-                        int height = tree.height();
-                        averageHeight += height;
-                        maxHeight = Math.max(height, maxHeight);
+                    for (Integer temp :array) {
+                        tree.delete(temp);
+                        res.averageComparisons += tree.getComparisons();
+                        res.maxComparisons = Math.max(tree.getComparisons(), res.maxComparisons);
+                        res.averageGets += tree.getPointerRead();
+                        res.maxGets = Math.max(tree.getPointerRead(), res.maxGets);
+                        res.averageSets += tree.getPointerWrite();
+                        res.maxSets = Math.max(tree.getPointerWrite(), res.maxSets);
+                        long height = tree.iterativeHeight();
+                        res.averageHeight += height;
+                        res.maxHeight = Math.max(height, res.maxHeight);
                     }
 
-                    tree = new BinaryTree<>();
+                    tree = new SplayTree<>();
                 }
-                averageComparisons /= 40 * i;
-                averageGets /= 40 * i;
-                averageHeight /= 40 * i;
-                averageSets /= 40 * i;
-                writer.write(i + "," + averageComparisons + "," + maxComparisons
-                        + "," + averageGets + "," + maxGets + "," +
-                        averageSets + "," + maxSets + "," +
-                        averageHeight + "," + maxHeight + "\n");
+                res.averageComparisons /= 40L * number;
+                res.averageGets /= 40L * number;
+                res.averageHeight /= 40L * number;
+                res.averageSets /= 40L * number;
+                results.add(res);
+            });
+            results.sort((Comparator.comparingLong(instance -> instance.length)));
+            for (Instance inst : results) {
+                writer.write(inst.toString());
             }
         } catch (IOException e) {
-            throw new RuntimeException(e);
+            System.err.println("Error");
+            System.exit(1);
         }
-    }
 
+    }
 }
