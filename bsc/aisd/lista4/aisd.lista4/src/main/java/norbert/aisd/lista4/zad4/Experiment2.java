@@ -43,11 +43,11 @@ public class Experiment2 {
         }
     }
     private static final int start = 10000;
-    private static final int finish = 10 * start;
+    private static final int finish = 2 * start;
 
     public static void main(String[] args) {
 
-        try (FileWriter writer = new FileWriter("zad2sorted.csv")) {
+        try (FileWriter writer = new FileWriter("zad4sorted.csv")) {
 
             writer.write("Length,AverageComparisons,MaxComparisons,AverageGets,MaxGets,AverageSets,MaxSets,AverageHeight,MaxHeight\n");
 
@@ -110,7 +110,7 @@ public class Experiment2 {
             System.exit(1);
         }
 
-        try (FileWriter writer = new FileWriter("zad2Unsorted.csv")) {
+        try (FileWriter writer = new FileWriter("zad4Unsorted.csv")) {
 
             writer.write("Length,AverageComparisons,MaxComparisons,AverageGets,MaxGets,AverageSets,MaxSets,AverageHeight,MaxHeight\n");
 

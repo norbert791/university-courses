@@ -34,10 +34,10 @@ public class Experiment3 {
         }
     }
 
-    private static void randomNumbers(Collection<MyInteger> collection, int size) {
+    private static void randomNumbers(Collection<Integer> collection, int size) {
         collection.clear();
         for (int i = 0; i < size; i++) {
-            collection.add(new MyInteger(ThreadLocalRandom.current().nextInt(size * 2 - 1)));
+            collection.add(ThreadLocalRandom.current().nextInt(size * 2 - 1));
         }
     }
     private static final int start = 10000;
@@ -45,7 +45,7 @@ public class Experiment3 {
 
     public static void main(String[] args) {
 
-        try (FileWriter writer = new FileWriter("zad2sorted.csv")) {
+        try (FileWriter writer = new FileWriter("zad6sorted.csv")) {
 
             writer.write("Length,AverageComparisons,MaxComparisons,AverageGets,MaxGets,AverageSets,MaxSets,AverageHeight,MaxHeight\n");
 
@@ -59,15 +59,16 @@ public class Experiment3 {
             stream = StreamSupport.stream(stream.spliterator(), true);
             stream.forEach(number -> {
                 Instance res = new Instance(number);
-                List<MyInteger> array = new ArrayList<>();
+                List<Integer> array = new ArrayList<>();
 
                 for (int j = 0; j < 20; j++) {
                     System.out.println("Processing number: " + number + " trial: " + j);
-                    SplayTree<MyInteger> tree = new SplayTree<>();
+                    SplayTree<Integer> tree = new SplayTree<>();
                     randomNumbers(array, number);
                     Collections.sort(array);
 
-                    for (MyInteger temp : array) {
+                    for (Integer temp : array) {
+                       // System.out.println(temp);
                         tree.insert(temp);
                         res.averageComparisons += tree.getComparisons();
                         res.maxComparisons = Math.max(tree.getComparisons(), res.maxComparisons);
@@ -82,8 +83,9 @@ public class Experiment3 {
 
                     randomNumbers(array, number);
 
-                    for (MyInteger temp :array) {
-                        tree.insert(temp);
+                    for (Integer temp :array) {
+                       // System.out.println(temp);
+                        tree.delete(temp);
                         res.averageComparisons += tree.getComparisons();
                         res.maxComparisons = Math.max(tree.getComparisons(), res.maxComparisons);
                         res.averageGets += tree.getPointerRead();
@@ -97,6 +99,10 @@ public class Experiment3 {
 
                     tree = new SplayTree<>();
                 }
+                res.averageComparisons /= 40L * number;
+                res.averageGets /= 40L * number;
+                res.averageHeight /= 40L * number;
+                res.averageSets /= 40L * number;
                 results.add(res);
             });
             results.sort((Comparator.comparingLong(instance -> instance.length)));
@@ -108,7 +114,7 @@ public class Experiment3 {
             System.exit(1);
         }
 
-        try (FileWriter writer = new FileWriter("zad2Unsorted.csv")) {
+        try (FileWriter writer = new FileWriter("zad6Unsorted.csv")) {
 
             writer.write("Length,AverageComparisons,MaxComparisons,AverageGets,MaxGets,AverageSets,MaxSets,AverageHeight,MaxHeight\n");
 
@@ -122,15 +128,15 @@ public class Experiment3 {
             stream = StreamSupport.stream(stream.spliterator(), true);
             stream.forEach(number -> {
                 Instance res = new Instance(number);
-                List<MyInteger> array = new ArrayList<>();
+                List<Integer> array = new ArrayList<>();
 
 
                 for (int j = 0; j < 20; j++) {
                     System.out.println("Processing number: " + number + " trial: " + j);
-                    SplayTree<MyInteger> tree = new SplayTree<>();
+                    SplayTree<Integer> tree = new SplayTree<>();
                     randomNumbers(array, number);
 
-                    for (MyInteger temp :array) {
+                    for (Integer temp : array) {
                         tree.insert(temp);
                         res.averageComparisons += tree.getComparisons();
                         res.maxComparisons = Math.max(tree.getComparisons(), res.maxComparisons);
@@ -145,8 +151,8 @@ public class Experiment3 {
 
                     randomNumbers(array, number);
 
-                    for (MyInteger temp :array) {
-                        tree.insert(temp);
+                    for (Integer temp :array) {
+                        tree.delete(temp);
                         res.averageComparisons += tree.getComparisons();
                         res.maxComparisons = Math.max(tree.getComparisons(), res.maxComparisons);
                         res.averageGets += tree.getPointerRead();
@@ -160,6 +166,10 @@ public class Experiment3 {
 
                     tree = new SplayTree<>();
                 }
+                res.averageComparisons /= 40L * number;
+                res.averageGets /= 40L * number;
+                res.averageHeight /= 40L * number;
+                res.averageSets /= 40L * number;
                 results.add(res);
             });
             results.sort((Comparator.comparingLong(instance -> instance.length)));

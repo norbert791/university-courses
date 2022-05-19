@@ -48,14 +48,14 @@ public class SplayTree<T extends Comparable<T>> {
     }
 
     private class TreeNode {
-        T value = null;
+        KeyProxy value = null;
 
         TreeNode left = null;
         TreeNode right = null;
         TreeNode parent = null;
 
         public TreeNode(T value, TreeNode left, TreeNode right, TreeNode parent) {
-            this.value = value;
+            this.value = new KeyProxy(value);
             this.left = left;
             this.right = right;
             this.parent = parent;
@@ -324,7 +324,7 @@ public class SplayTree<T extends Comparable<T>> {
         if (root == null) {
             return 0;
         }
-        long height = 1;
+        long height = 0;
         Queue<TreeNode> queue = new LinkedList<>();
         queue.add(root);
         while(!queue.isEmpty()) {
