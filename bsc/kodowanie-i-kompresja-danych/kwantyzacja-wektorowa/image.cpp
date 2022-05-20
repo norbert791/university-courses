@@ -1,10 +1,17 @@
 #include "image.h"
 
+inline uint32_t pixValue(const pixel& pix) {
+    uint32_t red = pix.red;
+    uint32_t green = pix.green;
+    uint32_t blue = pix.blue;
 
-
-bool operator<(const pixel& left, const pixel& right) {
-    uint32_t temp1 = ((uint32_t)left.red <<16) + ((uint32_t)left.green <<8) + ((uint32_t)left.blue);
-    uint32_t temp2 = ((uint32_t)right.red <<16) + ((uint32_t)right.green <<8) + ((uint32_t)right.blue);
-    return temp1 < temp2;
+    return (red << 16) + (green << 8) + blue;
 }
 
+bool operator<(const pixel& left, const pixel& right) {
+    return pixValue(left) > pixValue(right);
+}
+
+bool operator==(const pixel& left, const pixel& right) {
+    return (left.red) == (right.red) && (left.green) == (right.green) && (left.blue) == (right.blue);
+}

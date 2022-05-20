@@ -10,6 +10,7 @@ typedef struct {
 } pixel; 
 
 bool operator<(const pixel& left, const pixel& right);
+bool operator==(const pixel& left, const pixel& right);
 
 /*
 class myComp {
