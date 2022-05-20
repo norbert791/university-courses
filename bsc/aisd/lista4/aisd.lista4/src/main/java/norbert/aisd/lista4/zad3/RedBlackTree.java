@@ -47,6 +47,12 @@ public class RedBlackTree<T extends Comparable<T>> {
         return comparisons;
     }
 
+    public void clearStats() {
+        pointerRead = 0;
+        pointerWrite = 0;
+        comparisons = 0;
+    }
+
     public RedBlackTree() {
         nilNode = new TreeNode(null, null, null, null);
         nilNode.left = nilNode.right = nilNode.parent = nilNode;
@@ -144,6 +150,7 @@ public class RedBlackTree<T extends Comparable<T>> {
         while (node != nilNode){
             if (node.value.compareTo(value) == 0) {
                 forDeletion = node;
+                break;
             }
 
             if (node.value.compareTo(value) <= 0) {

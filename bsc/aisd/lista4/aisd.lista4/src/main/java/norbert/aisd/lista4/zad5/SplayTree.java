@@ -47,6 +47,12 @@ public class SplayTree<T extends Comparable<T>> {
         return comparisons;
     }
 
+    public void clearStats() {
+        pointerRead = 0;
+        pointerWrite = 0;
+        comparisons = 0;
+    }
+
     private class TreeNode {
         KeyProxy value = null;
 

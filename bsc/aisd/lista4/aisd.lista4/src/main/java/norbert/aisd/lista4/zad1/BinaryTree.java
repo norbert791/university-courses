@@ -49,6 +49,12 @@ public class BinaryTree<T extends Comparable<T>> {
         return comparisons;
     }
 
+    public void clearStats() {
+        pointerRead = 0;
+        pointerWrite = 0;
+        comparisons = 0;
+    }
+
     private class Node implements Comparable<Node>{
         KeyProxy value;
         private Node parent = null;

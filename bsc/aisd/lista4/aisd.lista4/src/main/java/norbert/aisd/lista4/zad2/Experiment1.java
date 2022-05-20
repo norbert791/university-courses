@@ -2,7 +2,6 @@ package norbert.aisd.lista4.zad2;
 
 import norbert.aisd.lista4.MyInteger;
 import norbert.aisd.lista4.zad1.BinaryTree;
-import norbert.aisd.lista4.zad5.SplayTree;
 
 import java.io.FileWriter;
 import java.io.IOException;
@@ -63,7 +62,7 @@ public class Experiment1 {
 
                 for (int j = 0; j < 20; j++) {
                     System.out.println("Processing number: " + number + " trial: " + j);
-                    SplayTree<Integer> tree = new SplayTree<>();
+                    BinaryTree<Integer> tree = new BinaryTree<>();
                     randomNumbers(array, number);
                     Collections.sort(array);
 
@@ -79,6 +78,7 @@ public class Experiment1 {
                         long height = tree.iterativeHeight();
                         res.averageHeight += height;
                         res.maxHeight = Math.max(height, res.maxHeight);
+                        tree.clearStats();
                     }
 
                     randomNumbers(array, number);
@@ -95,14 +95,15 @@ public class Experiment1 {
                         long height = tree.iterativeHeight();
                         res.averageHeight += height;
                         res.maxHeight = Math.max(height, res.maxHeight);
+                        tree.clearStats();
                     }
 
-                    tree = new SplayTree<>();
+                    tree = new BinaryTree<>();
                 }
-                res.averageComparisons /= 40L * number;
-                res.averageGets /= 40L * number;
-                res.averageHeight /= 40L * number;
-                res.averageSets /= 40L * number;
+                res.averageComparisons /= 40L;
+                res.averageGets /= 40L;
+                res.averageHeight /= 40L;
+                res.averageSets /= 40L;
                 results.add(res);
             });
             results.sort((Comparator.comparingLong(instance -> instance.length)));
@@ -133,7 +134,7 @@ public class Experiment1 {
 
                 for (int j = 0; j < 20; j++) {
                     System.out.println("Processing number: " + number + " trial: " + j);
-                    SplayTree<Integer> tree = new SplayTree<>();
+                    BinaryTree<Integer> tree = new BinaryTree<>();
                     randomNumbers(array, number);
 
                     for (Integer temp : array) {
@@ -147,6 +148,7 @@ public class Experiment1 {
                         long height = tree.iterativeHeight();
                         res.averageHeight += height;
                         res.maxHeight = Math.max(height, res.maxHeight);
+                        tree.clearStats();
                     }
 
                     randomNumbers(array, number);
@@ -162,9 +164,10 @@ public class Experiment1 {
                         long height = tree.iterativeHeight();
                         res.averageHeight += height;
                         res.maxHeight = Math.max(height, res.maxHeight);
+                        tree.clearStats();
                     }
 
-                    tree = new SplayTree<>();
+                    tree = new BinaryTree<>();
                 }
                 res.averageComparisons /= 40L * number;
                 res.averageGets /= 40L * number;

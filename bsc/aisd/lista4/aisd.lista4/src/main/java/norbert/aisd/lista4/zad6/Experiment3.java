@@ -79,6 +79,7 @@ public class Experiment3 {
                         long height = tree.iterativeHeight();
                         res.averageHeight += height;
                         res.maxHeight = Math.max(height, res.maxHeight);
+                        tree.clearStats();
                     }
 
                     randomNumbers(array, number);
@@ -95,6 +96,7 @@ public class Experiment3 {
                         long height = tree.iterativeHeight();
                         res.averageHeight += height;
                         res.maxHeight = Math.max(height, res.maxHeight);
+                        tree.clearStats();
                     }
 
                     tree = new SplayTree<>();
@@ -147,6 +149,7 @@ public class Experiment3 {
                         long height = tree.iterativeHeight();
                         res.averageHeight += height;
                         res.maxHeight = Math.max(height, res.maxHeight);
+                        tree.clearStats();
                     }
 
                     randomNumbers(array, number);
@@ -162,6 +165,7 @@ public class Experiment3 {
                         long height = tree.iterativeHeight();
                         res.averageHeight += height;
                         res.maxHeight = Math.max(height, res.maxHeight);
+                        tree.clearStats();
                     }
 
                     tree = new SplayTree<>();
