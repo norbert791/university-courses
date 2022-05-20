@@ -1,6 +1,7 @@
 cmake_minimum_required(VERSION 3.10)
 
 set(CMAKE_C_COMPILER "clang")
+set(CMAKE_CXX_STANDARD 20)
 
 # set the project name
 project(main)
@@ -9,12 +10,10 @@ project(main)
 add_subdirectory(libtga-master)
 
 # add the executable
-add_executable(${PROJECT_NAME} main.c)
+add_executable(${PROJECT_NAME} main.cpp Quantizer.cpp TgaAdapter.cpp image.cpp)
 
 target_link_libraries(${PROJECT_NAME} PUBLIC libtga PRIVATE m)
 
-# add the binary tree to the search path for include files
-# so that we will find TutorialConfig.h
 target_include_directories(${PROJECT_NAME} PUBLIC
                           "${PROJECT_BINARY_DIR}"
                           "${PROJECT_SOURCE_DIR}/libtga-master"

@@ -1,9 +1,15 @@
 #include <cstdlib>
 #include <limits>
 #include <cmath>
+#include <iterator>
 #include "Quantizer.hpp"
 
-std::vector<pixel> Quantizer::quantize(uint16_t numberOfColors, double epsilon) {
+Quantizer::Quantizer(std::vector<pixel> pixels){
+    std::random_device rd;
+    this->pixels = pixels;
+};
+
+[[nodiscard]] std::vector<pixel> Quantizer::quantize(uint16_t numberOfColors, double epsilon) {
     if (numberOfColors < 0 || numberOfColors >= 24) {
         return pixels;
     }
@@ -57,6 +63,8 @@ void Quantizer::lgb() {
             }
             else {
                 pixel bestQuantifier = mapping[pix];
+                uint32_t temp = regionCount[bestQuantifier];
+                temp++;
             }
             //Remove empty regions
         }
@@ -72,11 +80,55 @@ double Quantizer::computeDistortion() {
     double numPixels = pixels.size();
     for (auto pix : pixels) {
         pixel quant = mapping[pix];
-        distortion += std::pow(distance(pix, quant), 2) / numPixels;
+        result += std::pow(distance(pix, quant), 2) / numPixels;
     }
+    return result;
 }
 
 
 uint16_t Quantizer::distance(pixel firstPixel, pixel secondPixel) {
+    return abs(firstPixel.red - 1.0 * secondPixel.red) + abs(firstPixel.green - 1.0 * secondPixel.green)
+            + abs(firstPixel.blue - 1.0 * firstPixel.blue);
+}
 
+void Quantizer::perturbQuantifiers() {
+    
+    std::uniform_int_distribution<> uniform(0,255);
+
+    std::vector<pixel> newQuantifiers(quantifiers.size());
+
+    for (auto pix : quantifiers) {
+        pixel temp = {uniform(rng), uniform(rng), uniform(rng)};
+        temp.red = ((temp.red + pix.red) % 256) + ((temp.green + pix.green) % 256) + ((temp.blue + pix.blue) % 256);
+        newQuantifiers.push_back(std::move(temp));
+    }
+    
+    quantifiers.insert(quantifiers.end(), std::make_move_iterator(quantifiers.begin()), std::make_move_iterator(quantifiers.end()));
+    newQuantifiers.clear();
+}
+
+void Quantizer::initializeQuantifiers() {
+    quantifiers.clear();
+    mapping.clear();
+
+    double meanRed = 0;
+    double meanGreen = 0;
+    double meanBlue = 0;
+
+    for (auto pix : pixels) {
+        meanRed += pix.red;
+        meanGreen += pix.green;
+        meanBlue += pix.blue;
+    }
+
+    meanRed /= pixels.size();
+    meanGreen /= pixels.size();
+    meanBlue /= pixels.size();
+
+    pixel result = {(uint8_t) std::floor(meanRed) + (uint8_t) std::floor(meanGreen) + (uint8_t) std::floor(meanBlue)};
+    quantifiers.push_back(result);
+    
+    for (auto pix : pixels) {
+        mapping.insert(std::make_pair(pix, result));
+    }
 }

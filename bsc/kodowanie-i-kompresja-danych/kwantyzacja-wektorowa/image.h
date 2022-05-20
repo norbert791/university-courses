@@ -9,4 +9,17 @@ typedef struct {
     uint8_t blue;
 } pixel; 
 
+bool operator<(const pixel& left, const pixel& right);
+
+/*
+class myComp {
+    public:
+        bool operator()(pixel left, pixel right) const {
+            uint32_t temp1 = ((uint32_t)left.red <<16) + ((uint32_t)left.green <<8) + ((uint32_t)left.blue);
+            uint32_t temp2 = ((uint32_t)right.red <<16) + ((uint32_t)right.green <<8) + ((uint32_t)right.blue);
+            return temp1 > temp2;
+        }
+
+};*/
+
 #endif
