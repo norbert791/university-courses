@@ -115,6 +115,9 @@ public class SplayTree<T extends Comparable<T>> {
         TreeNode candidate = null;
         while (currentNode != nilNode) {
             candidate = currentNode;
+            if (currentNode.value.compareTo(value) == 0) {
+                return;
+            }
             if (currentNode.value.compareTo(value) > 0) {
                 currentNode = currentNode.getLeft();
             } else {

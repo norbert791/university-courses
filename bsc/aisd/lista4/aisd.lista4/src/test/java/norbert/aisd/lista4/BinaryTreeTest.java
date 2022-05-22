@@ -10,6 +10,7 @@ import java.util.concurrent.ThreadLocalRandom;
 
 public class BinaryTreeTest {
 
+
     private static void randomNumbers(Collection<Integer> collection, int size) {
         collection.clear();
         for (int i = 0; i < size; i++) {
@@ -24,9 +25,10 @@ public class BinaryTreeTest {
         test.insert(50);
         test.insert(110);
         test.insert(80);
+        test.insert(80);
         test.print();
         System.out.print("\n");
-        test.delete(50);
+        test.delete(100);
         test.print();
     }
 
@@ -36,7 +38,7 @@ public class BinaryTreeTest {
         List<Integer> randomNumbers = new ArrayList<>();
         BinaryTree<Integer> test = new BinaryTree<>();
 
-        final int length = 10;
+        final int length = 100000;
 
         randomNumbers(randomNumbers, length);
 
@@ -45,6 +47,7 @@ public class BinaryTreeTest {
         }
 
         randomNumbers(randomNumbers, length);
+        randomNumbers.sort(null);
 
         for (Integer number : randomNumbers) {
             test.delete(number);

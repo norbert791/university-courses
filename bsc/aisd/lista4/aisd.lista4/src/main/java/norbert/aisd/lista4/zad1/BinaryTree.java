@@ -197,7 +197,10 @@ public class BinaryTree<T extends Comparable<T>> {
         Node candidate = null;
         while (currentNode != null) {
             candidate = currentNode;
-            if (currentNode.value.compareTo(element) > 0) {
+            if (currentNode.value.compareTo(element) == 0) {
+                return;
+            }
+            else if (currentNode.value.compareTo(element) > 0) {
                 currentNode = currentNode.getLeft();
             } else {
                 currentNode = currentNode.getRight();
@@ -216,32 +219,50 @@ public class BinaryTree<T extends Comparable<T>> {
         if (root == null) {
             return;
         }
-        else if (root.value.compareTo(element) == 0) {
-            if (root.getLeft() == null) {
-                root = root.getRight();
-            }
-            else if(root.getRight() == null) {
-                root = root.left;
+        Node temp = root;
+        Node previous = null;
+        while (temp != null && temp.value.compareTo(element) != 0) {
+            if (temp.value.compareTo(element) < 0) {
+                previous = temp;
+                temp = temp.getRight();
             }
             else {
-                Node temp = root.getRight();
-                while (temp.getLeft() != null) {
-                    temp = temp.left;
-                }
-                root.value = temp.value;
-                if (temp.getRight() != null) {
-                    temp.getRight().setParent(temp.parent);
-                }
-                if (temp.getParent().getLeft() == temp) {
-                    temp.getParent().setLeft(temp.right);
-                }
-                else {
-                    temp.getParent().setRight(temp.right);
-                }
+                previous = temp;
+                temp = temp.getLeft();
             }
         }
+        if (temp == null) {
+            return;
+        }
+        if (temp.getLeft() == null) {
+            sonSwap(previous, temp, temp.right);
+        }
+        else if (temp.getRight() == null) {
+            sonSwap(previous, temp, temp.left);
+        }
         else {
-            root.deleteNonRoot(element);
+            Node forDeleteion = temp.getRight();
+            while (forDeleteion.getLeft() != null) {
+                forDeleteion = forDeleteion.getLeft();
+            }
+            temp.value = forDeleteion.value;
+            sonSwap(forDeleteion.parent, forDeleteion, forDeleteion.getRight());
+        }
+    }
+
+    void sonSwap(Node parent, Node currentSon, Node newSon) {
+        if (parent == null) {
+            root = newSon;
+        }
+        else if (parent.getLeft() == currentSon) {
+            parent.setLeft(newSon);
+        }
+        else {
+            parent.setRight(newSon);
+
+        }
+        if (newSon != null) {
+            newSon.setParent(parent);
         }
     }
 
@@ -298,7 +319,7 @@ public class BinaryTree<T extends Comparable<T>> {
         }
         return height;
     }
-    public static void main(String args[]) {
+    public static void main(String[] args) {
         BinaryTree<Integer> tree = new BinaryTree<>();
         List<Integer> sequence= new ArrayList<>();
 
