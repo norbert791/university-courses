@@ -6,7 +6,7 @@ import java.util.List;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
-public class ListHeap<T extends Comparable<T>> implements Heap<T>{
+public class ListHeap<T extends Comparable<T>> implements Heap<T> {
 
     private long comparisons = 0;
     private long swaps = 0;
@@ -34,7 +34,7 @@ public class ListHeap<T extends Comparable<T>> implements Heap<T>{
         List<T> temp = this.list.stream().map(transform).collect(Collectors.toList());
         List<T> result = new ArrayList<>();
 
-        for (int i = temp.size(); i > 1; i--) {
+        for (int i = temp.size() - 1; i > 1; i--) {
             Collections.swap(temp, i, 1);
             swaps += 2;
             result.add(temp.remove(temp.size() - 1));
@@ -49,7 +49,7 @@ public class ListHeap<T extends Comparable<T>> implements Heap<T>{
         return comparisons;
     }
 
-    private class ValueProxy implements Comparable<T>{
+    private class ValueProxy implements Comparable<T> {
 
         private final T value;
 
@@ -80,8 +80,7 @@ public class ListHeap<T extends Comparable<T>> implements Heap<T>{
     public T extractMax() {
         if (list.isEmpty()) {
             return null;
-        }
-        else if (list.size() == 1) {
+        } else if (list.size() == 1) {
             return list.remove(0).value;
         }
         ValueProxy max = list.get(0);
@@ -113,7 +112,7 @@ public class ListHeap<T extends Comparable<T>> implements Heap<T>{
         } else {
             largest = index;
         }
-        if (r < list.size() && list.get(r).compareTo(list.get(largest).value) > 0 ) {
+        if (r < list.size() && list.get(r).compareTo(list.get(largest).value) > 0) {
             largest = r;
         }
         if (largest != index) {
@@ -133,5 +132,57 @@ public class ListHeap<T extends Comparable<T>> implements Heap<T>{
 
     private int right(int index) {
         return 2 * index + 2;
+    }
+
+    private void traversePreOrder(StringBuilder sb, String padding, String pointer, int index) {
+        if (index < list.size()) {
+            sb.append(padding);
+            sb.append(pointer);
+            sb.append(list.get(index).value);
+            sb.append("\n");
+
+            StringBuilder paddingBuilder = new StringBuilder(padding);
+            paddingBuilder.append("│  ");
+
+            String paddingForBoth = paddingBuilder.toString();
+            String pointerForRight = "└──";
+            String pointerForLeft = "├──"; //(node.right != null) ? "├──" : "└── "
+
+            traversePreOrder(sb, paddingForBoth, pointerForLeft, left(index));
+            traversePreOrder(sb, paddingForBoth, pointerForRight, right(index));
+        }
+    }
+
+    public void print() {
+        StringBuilder sb = new StringBuilder();
+        traversePreOrder(sb, "", "", 0);
+        System.out.print(sb.toString());
+    }
+
+    public static void demo(int size) {
+        List<Integer> list = new ArrayList<>();
+        for (int i = 0; i < size; i++) {
+            list.add(i);
+        }
+        Collections.shuffle(list);
+        ListHeap<Integer> heap = new ListHeap<>();
+
+        System.out.print("Random list of size " + size + " ");
+        System.out.println(list);
+        System.out.println("----------------------------------------------------");
+
+        for (Integer temp : list) {
+            heap.insert(temp);
+            System.out.println("Inserting: " + temp + "\n");
+            heap.print();
+        }
+        System.out.println("Inserting finished");
+        System.out.println("----------------------------------------------------");
+
+        for (int i = 0; i < size; i++) {
+            System.out.println("Extracting max: " + heap.extractMax() + "\n");
+            heap.print();
+        }
+
     }
 }
