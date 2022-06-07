@@ -30,14 +30,13 @@ public class ListHeap<T extends Comparable<T>> implements Heap<T> {
 
     @Override
     public List<T> sortedList() {
-        Function<ValueProxy, T> transform = x -> x.value;
-        List<T> temp = this.list.stream().map(transform).collect(Collectors.toList());
         List<T> result = new ArrayList<>();
 
-        for (int i = temp.size() - 1; i > 1; i--) {
-            Collections.swap(temp, i, 1);
+        for (int i = list.size() - 1; i > 1; i--) {
+            Collections.swap(list, i, 0);
             swaps += 2;
-            result.add(temp.remove(temp.size() - 1));
+            result.add((list.remove(list.size() - 1)).value);
+            heapify(0);
         }
 
         Collections.reverse(result);
