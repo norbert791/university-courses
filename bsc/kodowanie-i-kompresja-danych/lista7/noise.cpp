@@ -4,8 +4,8 @@
 
 uint8_t addNoise(uint8_t byte, double p) {
     static std::random_device rd;
-    static std::mt19937 rng(rd);
-    static std:: uniform_real_distribution<double> uniform();
+    static std::mt19937 rng(rd());
+    static std:: uniform_real_distribution<double> uniform(0.0, 1.0);
 
     uint8_t bit = 1;
     uint8_t result = byte;
@@ -23,7 +23,7 @@ uint8_t addNoise(uint8_t byte, double p) {
 int main(int argc, char* argv[]) {
 
     if (argc < 4) {
-        std::cerr<<("No input file, output file or noise %ratio specified")<<std::endl;
+        std::cerr<<("No input file, output file or noise ratio specified")<<std::endl;
         return EXIT_FAILURE;
     }
 
@@ -46,7 +46,7 @@ int main(int argc, char* argv[]) {
     while (!inputFile.eof()) {
         uint8_t temp;
         inputFile.read((char*)(&temp), sizeof(temp));
-        temp = addNoise(temp, noiseRatio / 100.0);
+        temp = addNoise(temp, noiseRatio);
         outputFile.write((char*)&temp, sizeof(temp));
     }
 

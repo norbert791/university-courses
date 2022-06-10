@@ -12,7 +12,7 @@ int main(int argc, char* argv[]) {
         return EXIT_FAILURE;
     }
 
-    std::ofstream outputFile(argv[2], std::ios::out);
+    std::ofstream outputFile(argv[2], std::ios::binary | std::ios::out);
 
     if (!outputFile.good()) {
         std::cerr<<("Could not open output file")<<std::endl;
@@ -29,6 +29,7 @@ int main(int argc, char* argv[]) {
     while (!inputFile.eof()) {
         uint8_t temp;
         inputFile.read((char*)(&temp), sizeof(temp));
+        if(!inputFile.good()) {break;}
         auto res = getCode(std::bitset<8>(temp));
         uint16_t res_ulong = (uint16_t) res.to_ulong();
         outputFile.write((char*)&res_ulong, sizeof(res_ulong));

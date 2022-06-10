@@ -14,7 +14,7 @@ int main(int argc, char* argv[]) {
         return EXIT_FAILURE;
     }
 
-    std::ofstream outputFile(argv[2], std::ios::out);
+    std::ofstream outputFile(argv[2], std::ios::binary | std::ios::out);
 
     if (!outputFile.good()) {
         std::cerr<<("Could not open output file")<<std::endl;
@@ -34,6 +34,7 @@ int main(int argc, char* argv[]) {
         uint8_t temp1, temp2;
         inputFile.read((char*)(&temp1), sizeof(temp1));
         inputFile.read((char*)(&temp2), sizeof(temp2));
+        if(!inputFile.good()) {break;}
         uint8_t decoded = getCode(temp1, errors) + 16 * getCode(temp2, errors);
         outputFile.write((char*)&decoded, sizeof(decoded));
     }
