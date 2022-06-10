@@ -3,7 +3,7 @@
 #include <fstream>
 #include <array>
 
-uint16_t getCode(uint8_t byte);
+std::bitset<16> getCode(std::bitset<8> byte);
 
 int main(int argc, char* argv[]) {
 
@@ -12,14 +12,14 @@ int main(int argc, char* argv[]) {
         return EXIT_FAILURE;
     }
 
-    std::ofstream outputFile(argv[2], std::ios::binary | std::ios::out);
+    std::ofstream outputFile(argv[2], std::ios::out);
 
     if (!outputFile.good()) {
         std::cerr<<("Could not open output file")<<std::endl;
         return EXIT_FAILURE;
     }
 
-    std::ifstream inputFile(argv[1], std::ios::binary | std::ios::in);
+    std::ifstream inputFile(argv[1], std::ios::in);
 
     if (!inputFile.good()) {
         std::cerr<<("Could not open input file")<<std::endl;
@@ -27,10 +27,11 @@ int main(int argc, char* argv[]) {
     }
 
     while (!inputFile.eof()) {
-        uint16_t temp;
+        uint8_t temp;
         inputFile.read((char*)(&temp), sizeof(temp));
-        temp = getCode(temp);
-        outputFile.write((char*)&temp, sizeof(temp));
+        auto res = getCode(std::bitset<8>(temp));
+        uint16_t res_ulong = (uint16_t) res.to_ulong();
+        outputFile.write((char*)&res_ulong, sizeof(res_ulong));
     }
 
     inputFile.close();
@@ -39,24 +40,22 @@ int main(int argc, char* argv[]) {
     return 0;
 }
 
-uint16_t getCode(uint8_t byte) {
+std::bitset<16> getCode(std::bitset<8> byte) {
     
     constexpr static std::array<const std::array<int, 8>, 4> x = {{{1, 1, 1, 0, 0, 0, 0, 1},
                                                             {1, 0, 0, 1, 1, 0, 0, 1},
                                                             {0, 1, 0, 1, 0, 1, 0, 1},
                                                                 {1, 1, 0, 1, 0, 0, 1, 0}}};
-    
-    
-
-    uint16_t result;
+    std::bitset<16> result;
 
     for (int i = 0; i < 16; i++) {
         uint8_t move = (i >= 8) ? 4 : 0;
         uint8_t sum = 0;
         for (int j = 0; j < 4; j++)
-            sum += x[j][i % 8] * (byte & (1 << (move + j))); //move + j
-        (sum % 2 == 0) ? result & (~(1 << i)) : result | (1 << i);
+            sum += x[j][i % 8] * byte[move + j];
+        (sum % 2 == 0) ? result.reset(i) : result.set(i);
     }
 
     return result;
+    
 }

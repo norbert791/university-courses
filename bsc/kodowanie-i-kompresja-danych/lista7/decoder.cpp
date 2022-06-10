@@ -3,7 +3,7 @@
 #include <array>
 #include <bitset>
 
-uint16_t getCode(uint8_t byte);
+uint8_t getCode(uint8_t byte, int& error);
 
 
 int main(int argc, char* argv[]) {
@@ -14,7 +14,7 @@ int main(int argc, char* argv[]) {
         return EXIT_FAILURE;
     }
 
-    std::ofstream outputFile(argv[2], std::ios::binary | std::ios::out);
+    std::ofstream outputFile(argv[2], std::ios::out);
 
     if (!outputFile.good()) {
         std::cerr<<("Could not open output file")<<std::endl;
