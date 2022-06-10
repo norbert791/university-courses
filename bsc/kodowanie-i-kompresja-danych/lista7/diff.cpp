@@ -1,8 +1,8 @@
 #include <iostream>
 #include <fstream>
 
-constexpr uint8_t upperHalfMask = 0xF0;
-constexpr uint8_t lowwerHalfMask = 0x0F;
+uint8_t upperHalfMask = 0xF0;
+uint8_t lowerHalfMask = 0x0F;
 
 int main (int argc, char* argv[]) {
     if (argc < 3) {
@@ -33,12 +33,12 @@ int main (int argc, char* argv[]) {
         if ((temp1 & upperHalfMask) != (temp2 & upperHalfMask)) {
             counter++;
         }
-        if ((temp1 & lowwerHalfMask) != (temp2 & lowwerHalfMask)) {
+        if ((temp1 & lowerHalfMask) != (temp2 & lowerHalfMask)) {
             counter++;
         }
     }
 
-    std::cout<<counter<<"4 bit blocks are different"<<std::endl;
+    std::cout<<counter<<" 4-bit blocks are different"<<std::endl;
 
     inputFile1.close();
     inputFile2.close();

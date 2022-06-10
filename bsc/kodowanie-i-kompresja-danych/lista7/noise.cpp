@@ -7,16 +7,21 @@ uint8_t addNoise(uint8_t byte, double p) {
     static std::mt19937 rng(rd());
     static std:: uniform_real_distribution<double> uniform(0.0, 1.0);
 
+    bool flag = false;
     uint8_t bit = 1;
     uint8_t result = byte;
 
     for (size_t i = 0; i < 8; i++) {
-        if (uniform(rng) <= p) {
+        auto t = uniform(rng);
+        if (t <= p) {
             result = result ^ bit;
+            flag = true;
         }
         bit = bit << 1;
     }
-
+    if (flag) {
+        std::cout<<(int) byte<<" "<<(int) result<<std::endl;
+    }
     return result;
 }
 
@@ -41,7 +46,7 @@ int main(int argc, char* argv[]) {
         return EXIT_FAILURE;
     }
 
-    int noiseRatio = std::stoi(argv[3]);
+    double noiseRatio = std::stod(argv[3]);
 
     while (!inputFile.eof()) {
         uint8_t temp;

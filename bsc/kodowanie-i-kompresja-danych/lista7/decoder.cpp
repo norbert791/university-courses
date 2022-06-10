@@ -47,7 +47,7 @@ int main(int argc, char* argv[]) {
 }
 
 uint8_t getCode(uint8_t byte, int& twoErrorsCounter) {
-    constexpr static std::array<const std::array<int, 8>, 4> x = {{{1, 0, 1, 0, 1, 0, 1, 0},
+    static const std::array<const std::array<int, 8>, 4> x = {{{1, 0, 1, 0, 1, 0, 1, 0},
                                                     {0, 1, 1, 0, 0, 1, 1, 0},
                                                     {0, 0, 0, 1, 1, 1, 1, 0},
                                                     {1, 1, 1, 1, 1, 1, 1, 1}}};

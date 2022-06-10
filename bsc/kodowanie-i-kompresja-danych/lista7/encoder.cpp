@@ -43,7 +43,7 @@ int main(int argc, char* argv[]) {
 
 std::bitset<16> getCode(std::bitset<8> byte) {
     
-    constexpr static std::array<const std::array<int, 8>, 4> x = {{{1, 1, 1, 0, 0, 0, 0, 1},
+    static const std::array<const std::array<int, 8>, 4> x = {{{1, 1, 1, 0, 0, 0, 0, 1},
                                                             {1, 0, 0, 1, 1, 0, 0, 1},
                                                             {0, 1, 0, 1, 0, 1, 0, 1},
                                                                 {1, 1, 0, 1, 0, 0, 1, 0}}};
