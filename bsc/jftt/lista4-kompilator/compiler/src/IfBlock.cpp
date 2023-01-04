@@ -74,11 +74,11 @@ namespace compilerLogic {
         break;
       case EComperator::DIFFERENT:
         //If L < R or L > R then true
-        //If 0 < R - L then jmp false
+        //If 0 < R - L then jmp true
         result.push_back({EInstruction::LOAD, EParameterType::VAR_ID, cond.right->getId()});
         result.push_back({EInstruction::SUB,  EParameterType::VAR_ID, cond.left->getId()});
         result.push_back({EInstruction::JPOS, EParameterType::LABEL_ID, trueJumpLabel.value});
-        //If L - R > 0 then jump false
+        //If L - R > 0 then jump true
         result.push_back({EInstruction::LOAD, EParameterType::VAR_ID, cond.left->getId()});
         result.push_back({EInstruction::SUB,  EParameterType::VAR_ID, cond.right->getId()});
         result.push_back({EInstruction::JPOS, EParameterType::LABEL_ID, trueJumpLabel.value});
