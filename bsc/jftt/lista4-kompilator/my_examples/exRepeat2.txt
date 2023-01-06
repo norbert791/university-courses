@@ -1,0 +1,12 @@
+PROGRAM IS
+VAR n
+BEGIN
+  READ n;
+  REPEAT
+    IF n < 5 THEN
+      WRITE n;
+    ENDIF
+    WRITE n;
+    n := n - 1;
+  UNTIL n = 0;
+END

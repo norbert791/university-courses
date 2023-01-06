@@ -2,8 +2,12 @@ PROGRAM IS
 VAR n
 BEGIN
   READ n;
-  REPEAT
+  WHILE n > 0
+  DO
+    IF n < 5 THEN
+      WRITE n;
+    ENDIF
     WRITE n;
     n := n - 1;
-  UNTIL n = 0;
+  ENDWHILE
 END
