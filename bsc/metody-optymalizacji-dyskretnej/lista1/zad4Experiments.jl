@@ -4,7 +4,7 @@ using .MyGraphAlgorithms
 using .MyGraphAlgorithms.MyGraphPrimitives
 
 function main()
-  files = readdir("./aod_testy1/2/", join=true)
+  files = readdir("./aod_testy1/4/", join=true)
 
   #Compute times
   for f in files
