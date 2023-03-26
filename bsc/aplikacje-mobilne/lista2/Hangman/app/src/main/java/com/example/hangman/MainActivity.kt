@@ -1,10 +1,12 @@
 package com.example.hangman
-import androidx.appcompat.app.AppCompatActivity
 import android.os.Bundle
+import android.text.InputFilter
+import android.text.InputFilter.LengthFilter
+import android.util.Log
 import android.view.View
-import android.widget.Button
-import android.widget.EditText
-import android.widget.ImageView
+import android.widget.*
+import androidx.appcompat.app.AppCompatActivity
+
 
 class MainActivity : AppCompatActivity() {
   override fun onCreate(savedInstanceState: Bundle?) {
@@ -14,19 +16,22 @@ class MainActivity : AppCompatActivity() {
     keyword = findViewById(R.id.Keyword)
     textInput = findViewById(R.id.editText)
     image = findViewById(R.id.hangmanImage)
+    possibleWords = resources.getStringArray(R.array.possibleWords)
+    textInput!!.filters = arrayOf<InputFilter>(LengthFilter(1))
   }
 
   //Vars
   private var state : ClickBehaviour = StartGame()
   private var mainButton : Button? = null
   private var textInput : EditText? = null
-  private var keyword : Button? = null
+  private var keyword : TextView? = null
   private var image : ImageView? = null
   private var guessedWord = ""
   private var chances = 0
+  private var possibleWords : Array<String>? = null
+
   //Constants
   private val maxChances = 9
-  private val possibleWords = resources.getStringArray(R.array.possibleWords)
 
   fun mainButtonClick(view: View) {state.onClick()}
 
@@ -38,7 +43,8 @@ class MainActivity : AppCompatActivity() {
     override fun onClick() {
       mainButton!!.text = getString(R.string.mainButtonGame)
       state = MidGame()
-      guessedWord= possibleWords.random()
+      guessedWord = possibleWords!!.random()
+      Log.d("GuessedWord", "Guessed word: $guessedWord")
       var temp = ""
       for (i in 1..guessedWord.length) {
         temp += "*"
@@ -52,7 +58,10 @@ class MainActivity : AppCompatActivity() {
 
   inner class MidGame : ClickBehaviour {
     override fun onClick() {
-      val temp = textInput!!.text.toString()[0]
+      val userInput = textInput!!.text.toString().lowercase()
+      if (userInput.isEmpty()) {return}
+      val temp = userInput[0]
+      Log.d("keyword", "Got letter $temp")
       val currText = keyword!!.text
       var newText = ""
       if (temp in guessedWord) {
@@ -65,6 +74,12 @@ class MainActivity : AppCompatActivity() {
         image!!.setImageResource(getDrawableId(chances))
       }
       if (chances == maxChances) {
+        state = FinishGame()
+        mainButton!!.text = getString(R.string.mainButtonRestart)
+        Toast.makeText(this@MainActivity, "You loose!", Toast.LENGTH_SHORT).show()
+      }
+      if ('*' !in keyword!!.text.toString()) {
+        Toast.makeText(this@MainActivity, "You win!", Toast.LENGTH_SHORT).show()
         state = FinishGame()
         mainButton!!.text = getString(R.string.mainButtonRestart)
       }
