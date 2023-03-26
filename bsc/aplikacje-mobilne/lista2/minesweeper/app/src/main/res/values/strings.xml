@@ -1,3 +1,8 @@
 <resources>
     <string name="app_name">MineSweeper</string>
+    <string name="startText">Press a field to start</string>
+    <string name="modeText">Check</string>
+    <string name="restartText">Restart</string>
+    <string name="modeMarkText">Mode: Mark</string>
+    <string name="modeCheckText">Mode: Check</string>
 </resources>
