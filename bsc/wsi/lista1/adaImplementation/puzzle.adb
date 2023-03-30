@@ -4,7 +4,7 @@ with Ada.Text_IO; use Ada.Text_IO;
 package body Puzzle is
 
 -- FNV-1 hash implementation
-function Permutation_Hash(perm : Permutation) return Hash_Type is
+function Permutation_Hash(Perm : Permutation) return Hash_Type is
   FNV_Offset : constant Hash_Type := 2166136261;
   FNV_Prime : constant Hash_Type := 16777619;
   Result : Hash_Type := FNV_Offset;
@@ -13,13 +13,13 @@ function Permutation_Hash(perm : Permutation) return Hash_Type is
 begin
 
   while Index < Permutation_Index'Last loop
-    Byte := Hash_Type(perm(Index - 1)) * 16 + Hash_Type(perm(Index));
+    Byte := Hash_Type(Perm(Index - 1)) * 16 + Hash_Type(Perm(Index));
     Result := Result * FNV_Prime;
     Result := Result xor Byte;
     Index := Index + 2;
   end loop;
 
-  Byte := Hash_Type(perm(Index - 1)) * 16 + Hash_Type(perm(Index));
+  Byte := Hash_Type(Perm(Index - 1)) * 16 + Hash_Type(Perm(Index));
   Result := Result * FNV_Prime;
   Result := Result xor Byte;
 
@@ -36,7 +36,13 @@ begin
   return Left < Right;
 end Compare_Items;
 
-function Solve_Puzzle(Initial_Perm : Permutation) return Puzzle_Result is
+procedure Get_Neighbours(Perm : Permutation; Result : Neighbours) is
+   
+begin
+
+end Get_Neighbours;
+
+function Solve_Puzzle(Initial_Perm : Permutation; Heuristic_Used : Puzzle_Heuristic) return Puzzle_Result is
   result : Puzzle_Result;
 begin
   return result;
