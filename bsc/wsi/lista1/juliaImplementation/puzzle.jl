@@ -6,8 +6,8 @@ import  DataStructures
 
 # const UInt64 = UInt64
 
-struct Permutation 
-  perm :: UInt64
+mutable struct Permutation 
+  value :: UInt64
 end #Permutation
 
 function generateNeighbourArray() :: Vector{Vector{UInt8}}
@@ -40,21 +40,24 @@ getterMaskArray :: Vector{UInt64} = [(UInt64(0xF) << (index * 4)) for index in 0
 neighbourArray  :: Vector{Vector{UInt8}} = generateNeighbourArray()
 # println(neighbourArray)
 
-function setPermAt(perm :: UInt64, index :: UInt8, value :: UInt64) :: UInt64
+function setPermAt!(perm :: Permutation, index :: UInt8, value :: UInt64)
+  permVal = perm.value
   value -= 1
   value <<= (index - 1) * 4
-  perm &= setterMaskArray[index]
-  perm |= value
+  permVal &= setterMaskArray[index]
+  permVal |= value
+  perm.value = permVal
+
   return perm
 end #setPermAt
 
-function getPermAt(perm :: UInt64, index :: UInt8) :: UInt64
-  value :: UInt64 = perm & getterMaskArray[index]
+function getPermAt(perm :: Permutation, index :: UInt8) :: UInt64
+  value :: UInt64 = perm.value & getterMaskArray[index]
   value >>= (index - 1) * 4
   return UInt8(value) + UInt8(1)
 end #getPermAt
 
-function permutationString(perm :: UInt64) :: String
+function permutationString(perm :: Permutation) :: String
   result :: String = "("
   for i::UInt8 in 1:15
     result *= string(getPermAt(perm, i))
@@ -63,10 +66,11 @@ function permutationString(perm :: UInt64) :: String
 
   result *= string(getPermAt(perm, UInt8(16)))
   result *= ")"
+
   return result
 end #permutationString
 
-function showPermutation(perm :: UInt64)
+function showPermutation(perm :: Permutation)
   grid :: Matrix{UInt8} = zeros(4,4)
   for i::UInt8 in 1:16
     ind = getPermAt(perm, i)
@@ -80,11 +84,11 @@ function showPermutation(perm :: UInt64)
   println("------------")
 end
 
-function getNeighbours(perm :: UInt64) :: Vector{UInt64}
+function getNeighbours(perm :: Permutation) :: Vector{Permutation}
   #get Neighbouring fields of the empty one.
   neighbours = neighbourArray[getPermAt(perm, UInt8(16))]
   println(map(x -> Int(x), neighbours))
-  result :: Vector{UInt64} = []
+  result :: Vector{Permutation} = []
   #Current position of empty field
   currentEmpty = getPermAt(perm, UInt8(16))
 
@@ -93,8 +97,8 @@ function getNeighbours(perm :: UInt64) :: Vector{UInt64}
     permCopy = perm
     #Swap values in array
     temp = getPermAt(permCopy, index)
-    permCopy = setPermAt(permCopy, index, currentEmpty)
-    permCopy = setPermAt(permCopy, UInt8(16), temp)
+    permCopy = setPermAt!(permCopy, index, currentEmpty)
+    permCopy = setPermAt!(permCopy, UInt8(16), temp)
     push!(result, permCopy)
   end #for    
 
@@ -107,19 +111,19 @@ mutable struct PermutationData
   predecessor :: Union{UInt64, Nothing}
 end #struct
 
-function AStarAlgorithm(perm :: UInt64, heuristic :: Function) :: Vector{UInt64}
-  goal :: UInt64 = 0
+function AStarAlgorithm(perm :: Permutation, heuristic :: Function) :: Vector{Permutation}
+  goal :: Permutation = Permutation(0x0)
   for i::UInt8 in 1:16
-    goal = setPermAt(goal, i, UInt64(i))
+    setPermAt!(goal, i, UInt64(i))
   end #for
   
   fCost(data :: PermutationData) :: UInt16 = data.gCost + data.hCost
 
-  queue :: DataStructures.PriorityQueue{UInt64, UInt16} =
-           DataStructures.PriorityQueue{UInt64, UInt16}()
+  queue :: DataStructures.PriorityQueue{Permutation, UInt16} =
+           DataStructures.PriorityQueue{Permutation, UInt16}()
   
-  visitedNodes = Set{UInt64}()
-  data :: Dict{UInt64, PermutationData} = Dict()
+  visitedNodes = Set{Permutation}()
+  data :: Dict{Permutation, PermutationData} = Dict()
 
   data[perm] = PermutationData(0, heuristic(perm), nothing)
   DataStructures.enqueue!(queue, perm, 0)
@@ -166,10 +170,10 @@ function AStarAlgorithm(perm :: UInt64, heuristic :: Function) :: Vector{UInt64}
   return []
 end
 
-function randomPuzzle(maxMoves :: UInt16) :: UInt64
-  goal :: UInt64 = 0
+function randomPuzzle(maxMoves :: UInt16) :: Permutation
+  goal :: Permutation = Permutation(0x0)
   for i::UInt8 in 1:16
-    goal = setPermAt(goal, i, UInt64(i))
+    goal = setPermAt!(goal, i, UInt64(i))
   end #for
 
   for _ in 1:maxMoves
@@ -213,7 +217,7 @@ end #populateDistances
 populateDistances()
 #EOF call populateDistances
 
-function manhatanDistance(perm :: UInt64) :: UInt16
+function manhatanDistance(perm :: Permutation) :: UInt16
   result :: UInt16 = 0
   for i::UInt8 in 1:16
     temp = getPermAt(perm, i)
