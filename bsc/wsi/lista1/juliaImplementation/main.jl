@@ -2,12 +2,6 @@ include("puzzle.jl")
 
 using .Puzzle
 
-struct Perm
-  data :: UInt64
-end #Perm
-
-
-
 function main()
   temp :: Permutation = randomPuzzle(UInt16(20))
   println("Random puzzle: $(permutationString(temp))")

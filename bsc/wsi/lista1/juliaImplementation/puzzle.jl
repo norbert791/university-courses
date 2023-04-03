@@ -1,11 +1,15 @@
 module Puzzle
 
-export permutationString, randomPuzzle, manhatanDistance, AStarAlgorithm, generateNeighbourArray, Permutation
+export permutationString, randomPuzzle, manhatanDistance, AStarAlgorithm, Permutation
 import  DataStructures
 
 
 # const UInt64 = UInt64
 
+#=
+new Representation:
+  map positions in grid to blocks
+=#
 mutable struct Permutation 
   value :: UInt64
 end #Permutation
@@ -41,6 +45,7 @@ neighbourArray  :: Vector{Vector{UInt8}} = generateNeighbourArray()
 # println(neighbourArray)
 
 function setPermAt!(perm :: Permutation, index :: UInt8, value :: UInt64)
+  
   permVal = perm.value
   value -= 1
   value <<= (index - 1) * 4
@@ -48,7 +53,6 @@ function setPermAt!(perm :: Permutation, index :: UInt8, value :: UInt64)
   permVal |= value
   perm.value = permVal
 
-  return perm
 end #setPermAt
 
 function getPermAt(perm :: Permutation, index :: UInt8) :: UInt64
@@ -56,6 +60,16 @@ function getPermAt(perm :: Permutation, index :: UInt8) :: UInt64
   value >>= (index - 1) * 4
   return UInt8(value) + UInt8(1)
 end #getPermAt
+
+function findEmpty(perm :: Permutation) :: UInt8
+  for i::UInt8 in 1:16
+    if getPermAt(perm, i) == UInt8(16)
+      return i
+    end #if
+  end #for
+  throw(error("dupa"))
+  return 0x0
+end
 
 function permutationString(perm :: Permutation) :: String
   result :: String = "("
@@ -74,7 +88,7 @@ function showPermutation(perm :: Permutation)
   grid :: Matrix{UInt8} = zeros(4,4)
   for i::UInt8 in 1:16
     ind = getPermAt(perm, i)
-    grid[div(ind - 1,  4) + 1, mod1(ind, 4)] = i
+    grid[div(i - 1,  4) + 1, mod1(i, 4)] = ind
   end #for
   temp = map(x -> Int(x), grid)
   println("------------")
@@ -86,19 +100,19 @@ end
 
 function getNeighbours(perm :: Permutation) :: Vector{Permutation}
   #get Neighbouring fields of the empty one.
-  neighbours = neighbourArray[getPermAt(perm, UInt8(16))]
-  println(map(x -> Int(x), neighbours))
+  emptyField = findEmpty(perm)
+  neighbours = neighbourArray[emptyField]
+  # println(map(x -> Int(x), neighbours))
   result :: Vector{Permutation} = []
   #Current position of empty field
-  currentEmpty = getPermAt(perm, UInt8(16))
 
   for index in neighbours
     #WARNING: We are utilizing the fact that Permutation is UInt64
-    permCopy = perm
+    permCopy = deepcopy(perm)
     #Swap values in array
     temp = getPermAt(permCopy, index)
-    permCopy = setPermAt!(permCopy, index, currentEmpty)
-    permCopy = setPermAt!(permCopy, UInt8(16), temp)
+    setPermAt!(permCopy, index, UInt64(16))
+    setPermAt!(permCopy, emptyField, temp)
     push!(result, permCopy)
   end #for    
 
@@ -108,7 +122,7 @@ end
 mutable struct PermutationData
   gCost :: UInt16
   hCost :: UInt16
-  predecessor :: Union{UInt64, Nothing}
+  predecessor :: Union{Permutation, Nothing}
 end #struct
 
 function AStarAlgorithm(perm :: Permutation, heuristic :: Function) :: Vector{Permutation}
@@ -173,18 +187,20 @@ end
 function randomPuzzle(maxMoves :: UInt16) :: Permutation
   goal :: Permutation = Permutation(0x0)
   for i::UInt8 in 1:16
-    goal = setPermAt!(goal, i, UInt64(i))
+    setPermAt!(goal, i, UInt64(i))
   end #for
+
+  # showPermutation(goal)
 
   for _ in 1:maxMoves
     moves = getNeighbours(goal)
-    println("Neighbours:")
-    for m in moves
-      showPermutation(m)
-    end #for
-    println("EOF neighbours")
+    # println("Neighbours:")
+    # for m in moves
+    #   showPermutation(m)
+    # end #for
+    # println("EOF neighbours")
     goal = rand(moves)
-    showPermutation(goal)
+    # showPermutation(goal)
   end #for
 
   return goal
