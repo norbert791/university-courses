@@ -150,34 +150,31 @@ function AStarAlgorithm(perm :: Permutation, heuristic :: Function) :: Vector{Pe
       perm = data[perm].predecessor
     end #while
 
+    reverse!(result)
     return result
   end #generateResult
 
   while !isempty(queue)
     currentNode = DataStructures.dequeue!(queue)
-    neighbours = getNeighbours(perm)
+    neighbours = getNeighbours(currentNode)
+    if currentNode == goal
+      return generateResult()
+    end #if
     gCost = data[currentNode].gCost + 1
     
     for node in neighbours
-      if node == goal
-        data[node] = PermutationData(gCost, 0, currentNode)
-        return generateResult()
-      end #if
-      if haskey(queue, node) && data[node].gCost < gCost
-        continue        
-      elseif haskey(data, node) && data[node].gCost < gCost
-        continue
-      elseif !haskey(data, node)
-        #Avoid computing heuristic value more than once
+      if !haskey(data, node)
         data[node] = PermutationData(gCost, heuristic(node), currentNode)
-      else
-        data[node].gCost = gCost
+        if !haskey(queue, node)
+          DataStructures.enqueue!(queue, node, fCost(data[node]))
+        end #if
+      elseif gCost < data[node].gCost
         data[node].predecessor = currentNode
+        data[node].gCost = gCost
+        if !haskey(queue, node)
+          DataStructures.enqueue!(queue, node, fCost(data[node]))
+        end #if
       end #if
-      if haskey(queue, node)
-        delete!(queue, node)
-      end #if
-      DataStructures.enqueue!(queue, node, fCost(data[node]))
     end #for
   end #while
 
