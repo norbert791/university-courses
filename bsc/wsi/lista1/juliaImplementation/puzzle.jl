@@ -1,6 +1,6 @@
 module Puzzle
 
-export permutationString, randomPuzzle, manhatanDistance, AStarAlgorithm, Permutation
+export permutationString, randomPuzzle, manhatanDistance, AStarAlgorithm, Permutation, showPermutation
 import  DataStructures
 
 
@@ -10,7 +10,7 @@ import  DataStructures
 new Representation:
   map positions in grid to blocks
 =#
-mutable struct Permutation 
+struct Permutation 
   value :: UInt64
 end #Permutation
 
@@ -44,14 +44,15 @@ getterMaskArray :: Vector{UInt64} = [(UInt64(0xF) << (index * 4)) for index in 0
 neighbourArray  :: Vector{Vector{UInt8}} = generateNeighbourArray()
 # println(neighbourArray)
 
-function setPermAt!(perm :: Permutation, index :: UInt8, value :: UInt64)
+function setPermAt(perm :: Permutation, index :: UInt8, value :: UInt64) :: Permutation
   
   permVal = perm.value
   value -= 1
   value <<= (index - 1) * 4
   permVal &= setterMaskArray[index]
   permVal |= value
-  perm.value = permVal
+  
+  return Permutation(permVal)
 
 end #setPermAt
 
@@ -108,11 +109,11 @@ function getNeighbours(perm :: Permutation) :: Vector{Permutation}
 
   for index in neighbours
     #WARNING: We are utilizing the fact that Permutation is UInt64
-    permCopy = deepcopy(perm)
+    permCopy = perm
     #Swap values in array
     temp = getPermAt(permCopy, index)
-    setPermAt!(permCopy, index, UInt64(16))
-    setPermAt!(permCopy, emptyField, temp)
+    permCopy = setPermAt(permCopy, index, UInt64(16))
+    permCopy = setPermAt(permCopy, emptyField, temp)
     push!(result, permCopy)
   end #for    
 
@@ -128,7 +129,7 @@ end #struct
 function AStarAlgorithm(perm :: Permutation, heuristic :: Function) :: Vector{Permutation}
   goal :: Permutation = Permutation(0x0)
   for i::UInt8 in 1:16
-    setPermAt!(goal, i, UInt64(i))
+    goal = setPermAt(goal, i, UInt64(i))
   end #for
   
   fCost(data :: PermutationData) :: UInt16 = data.gCost + data.hCost
@@ -136,7 +137,6 @@ function AStarAlgorithm(perm :: Permutation, heuristic :: Function) :: Vector{Pe
   queue :: DataStructures.PriorityQueue{Permutation, UInt16} =
            DataStructures.PriorityQueue{Permutation, UInt16}()
   
-  visitedNodes = Set{Permutation}()
   data :: Dict{Permutation, PermutationData} = Dict()
 
   data[perm] = PermutationData(0, heuristic(perm), nothing)
@@ -155,20 +155,20 @@ function AStarAlgorithm(perm :: Permutation, heuristic :: Function) :: Vector{Pe
 
   while !isempty(queue)
     currentNode = DataStructures.dequeue!(queue)
-    push!(visitedNodes, currentNode)
     neighbours = getNeighbours(perm)
     gCost = data[currentNode].gCost + 1
     
     for node in neighbours
       if node == goal
-        data[goal].predecessor = currentNode
+        data[node] = PermutationData(gCost, 0, currentNode)
         return generateResult()
       end #if
       if haskey(queue, node) && data[node].gCost < gCost
         continue        
-      elseif node in visitedNodes && data[node].gCost < gCost
+      elseif haskey(data, node) && data[node].gCost < gCost
         continue
       elseif !haskey(data, node)
+        #Avoid computing heuristic value more than once
         data[node] = PermutationData(gCost, heuristic(node), currentNode)
       else
         data[node].gCost = gCost
@@ -187,7 +187,7 @@ end
 function randomPuzzle(maxMoves :: UInt16) :: Permutation
   goal :: Permutation = Permutation(0x0)
   for i::UInt8 in 1:16
-    setPermAt!(goal, i, UInt64(i))
+    goal = setPermAt(goal, i, UInt64(i))
   end #for
 
   # showPermutation(goal)
