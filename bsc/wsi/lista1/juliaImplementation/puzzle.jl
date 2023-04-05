@@ -1,7 +1,7 @@
 module Puzzle
 
-export permutationString, randomPuzzle, manhatanDistance, AStarAlgorithm, Permutation, showPermutation
-import  DataStructures
+export permutationString, randomPuzzle, manhatanDistance, inversionDistance, AStarAlgorithm, Permutation, showPermutation, checkIfSolvable, Observability
+import  DataStructures, Random
 
 
 # const UInt64 = UInt64
@@ -13,6 +13,11 @@ new Representation:
 struct Permutation 
   value :: UInt64
 end #Permutation
+
+mutable struct Observability
+  visitedNodes :: UInt64
+  pathLength :: UInt64
+end
 
 function generateNeighbourArray() :: Vector{Vector{UInt8}}
   result :: Vector{Vector{UInt8}} = []
@@ -126,7 +131,12 @@ mutable struct PermutationData
   predecessor :: Union{Permutation, Nothing}
 end #struct
 
-function AStarAlgorithm(perm :: Permutation, heuristic :: Function) :: Vector{Permutation}
+function AStarAlgorithm(perm :: Permutation, heuristic :: Function) :: Tuple{Union{Vector{UInt8}, Nothing}, Observability}
+  observability = Observability(0, 0)
+  if !checkIfSolvable(perm)
+    return nothing, observability
+  end #if
+
   goal :: Permutation = Permutation(0x0)
   for i::UInt8 in 1:16
     goal = setPermAt(goal, i, UInt64(i))
@@ -144,21 +154,23 @@ function AStarAlgorithm(perm :: Permutation, heuristic :: Function) :: Vector{Pe
 
   function generateResult()
     perm = goal
-    result = []
+    result :: Vector{Permutation} = []
     while !isnothing(perm)
       push!(result, perm)
       perm = data[perm].predecessor
     end #while
 
-    reverse!(result)
-    return result
+    observability.pathLength = length(result) - 1
+
+    return parseResult(result)
   end #generateResult
 
   while !isempty(queue)
     currentNode = DataStructures.dequeue!(queue)
+    observability.visitedNodes += 1
     neighbours = getNeighbours(currentNode)
     if currentNode == goal
-      return generateResult()
+      return generateResult(), observability
     end #if
     gCost = data[currentNode].gCost + 1
     
@@ -178,7 +190,7 @@ function AStarAlgorithm(perm :: Permutation, heuristic :: Function) :: Vector{Pe
     end #for
   end #while
 
-  return []
+  return [], observability
 end
 
 function randomPuzzle(maxMoves :: UInt16) :: Permutation
@@ -191,13 +203,7 @@ function randomPuzzle(maxMoves :: UInt16) :: Permutation
 
   for _ in 1:maxMoves
     moves = getNeighbours(goal)
-    # println("Neighbours:")
-    # for m in moves
-    #   showPermutation(m)
-    # end #for
-    # println("EOF neighbours")
     goal = rand(moves)
-    # showPermutation(goal)
   end #for
 
   return goal
@@ -230,13 +236,92 @@ end #populateDistances
 populateDistances()
 #EOF call populateDistances
 
+@show distances
+
 function manhatanDistance(perm :: Permutation) :: UInt16
   result :: UInt16 = 0
   for i::UInt8 in 1:16
     temp = getPermAt(perm, i)
-    result += distances[i, temp]
+    if temp != 16
+      result += distances[i, temp]
+    end #if
   end #for
   return result
 end #manhatanDistance
+
+function inversionCount(perm :: Permutation) :: UInt16
+  result :: UInt16 = 0
+  for i::UInt8 in 1:16
+    for j::UInt8 in (i + 1):16
+      left = getPermAt(perm, i)
+      right = getPermAt(perm, j)
+      if left == 16 || right == 16
+        continue
+      end #if
+      result += left > right
+    end #for
+  end #for
+
+  return result
+end #inversionCount
+
+function inversionDistance(perm :: Permutation) :: UInt16
+  result :: UInt16 = inversionCount(perm)
+  return div(result, 3) + result % 3
+end #inversionDistance
+
+function checkIfSolvable(perm :: Permutation) :: Bool
+  index::UInt8 = 1
+  
+  while getPermAt(perm, index) != 16
+    index += 1
+  end #while
+
+  if (index in 13:16 || index in 4:8) && inversionCount(perm) % 2 == 0
+    return true
+  end #if
+  if (index in 9:12 || index in 1:4) && inversionCount(perm) % 2 == 1
+    return true
+  end #if
+
+  return false
+end #inversionDistance
+
+function randomPuzzle() :: Permutation
+  temp = Random.randperm(15)
+  result :: Permutation = Permutation(0)
+
+  for i::UInt8 in 1:15
+    result = setPermAt(result, i, UInt64(temp[i]))
+  end #for
+
+  setPermAt(result, 16, 16)
+
+  return result
+end #gerRandomPuzzle
+
+function parseResult(res :: Vector{Permutation}) :: Vector{UInt8}
+ 
+  result::Vector{UInt8} = []
+
+  for index in (length(res)):-1:2
+    prev = res[index]
+    current = res[index - 1]
+    for i::UInt8 in 1:16
+      prevEl = getPermAt(prev, i)
+      currEl = getPermAt(current, i)
+      if prevEl == 16
+        push!(result, currEl)
+        break
+      end #if
+      if currEl == 16
+        push!(result, prevEl)
+        break
+      end #if
+    end #for
+  end #while
+
+  return result
+end
 
 end #module
