@@ -214,6 +214,8 @@ function randomSolvablePuzzle() :: Permutation
   while (!checkIfSolvable(result))
     result = randomPuzzle()
   end #while
+
+  return result
 end #randomSolvablePuzzle
 
 function mapCoordinates(num :: UInt8) :: Tuple{UInt8, UInt8}
@@ -302,7 +304,7 @@ function randomPuzzle() :: Permutation
     result = setPermAt(result, i, UInt64(temp[i]))
   end #for
 
-  setPermAt(result, 16, 16)
+  result = setPermAt(result, UInt8(16), UInt64(16))
 
   return result
 end #gerRandomPuzzle
