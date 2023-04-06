@@ -195,15 +195,21 @@ end
 
 function randomSolvablePuzzle(maxMoves :: UInt16) :: Permutation
   goal :: Permutation = Permutation(0x0)
+  visited :: Set{Permutation} = Set{Permutation}()
+  push!(visited, goal)
+
   for i::UInt8 in 1:16
     goal = setPermAt(goal, i, UInt64(i))
   end #for
 
-  # showPermutation(goal)
-
   for _ in 1:maxMoves
     moves = getNeighbours(goal)
-    goal = rand(moves)
+    newMoves = filter(x -> !(x in visited), moves)
+    if length(newMoves) > 0
+      goal = rand(newMoves)
+    else
+      goal = rand(moves)
+    end #if
   end #for
 
   return goal
