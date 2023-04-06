@@ -1,6 +1,6 @@
 module Puzzle
 
-export permutationString, randomPuzzle, manhatanDistance, inversionDistance, AStarAlgorithm, Permutation, showPermutation, checkIfSolvable, Observability
+export permutationString, randomSolvablePuzzle, randomPuzzle, manhatanDistance, inversionDistance, AStarAlgorithm, Permutation, showPermutation, checkIfSolvable, Observability
 import  DataStructures, Random
 
 
@@ -193,7 +193,7 @@ function AStarAlgorithm(perm :: Permutation, heuristic :: Function) :: Tuple{Uni
   return [], observability
 end
 
-function randomPuzzle(maxMoves :: UInt16) :: Permutation
+function randomSolvablePuzzle(maxMoves :: UInt16) :: Permutation
   goal :: Permutation = Permutation(0x0)
   for i::UInt8 in 1:16
     goal = setPermAt(goal, i, UInt64(i))
@@ -209,6 +209,13 @@ function randomPuzzle(maxMoves :: UInt16) :: Permutation
   return goal
 end #randomPuzzle
 
+function randomSolvablePuzzle() :: Permutation
+  result = randomPuzzle()
+  while (!checkIfSolvable(result))
+    result = randomPuzzle()
+  end #while
+end #randomSolvablePuzzle
+
 function mapCoordinates(num :: UInt8) :: Tuple{UInt8, UInt8}
   x = div(num - 1, 4) + 1
   y = (num - 1) % 4 + 1
@@ -221,7 +228,9 @@ function populateDistances()
   function distance(num1 :: UInt8, num2 :: UInt8) :: UInt16
     x1, y1 = mapCoordinates(num1)
     x2, y2 = mapCoordinates(num2)
-    return abs(x1 - x2) + abs(y1 - y2)
+    s1 = max(x1, x2) - min(x1, x2)
+    s2 = max(y1, y2) - min(y1, y2)
+    return s1 + s2
   end #distance
 
   for i::UInt8 in 1:16
@@ -235,8 +244,6 @@ end #populateDistances
 #Call populateDistances
 populateDistances()
 #EOF call populateDistances
-
-@show distances
 
 function manhatanDistance(perm :: Permutation) :: UInt16
   result :: UInt16 = 0
