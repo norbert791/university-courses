@@ -6,6 +6,7 @@ import android.os.Bundle
 import android.view.View
 import android.widget.TextView
 import android.widget.TimePicker
+import android.widget.Toast
 
 class AddEvent : AppCompatActivity() {
   override fun onCreate(savedInstanceState: Bundle?) {
@@ -19,14 +20,27 @@ class AddEvent : AppCompatActivity() {
   }
 
   fun eventConfirm(view: View) {
-    intent = Intent()
-    intent.putExtra("com.example.calendar.eventName", nameField.text.toString())
     val startHour = startPicker.hour
     val startMinute = startPicker.minute
     val finishHour = finishPicker.hour
     val finishMinute = finishPicker.minute
-    intent.putExtra("com.example.calendar.startTime", "$startHour:$startMinute")
-    intent.putExtra("com.example.calendar.finishTime", "$finishHour:$finishMinute")
+    val goodTime = (startHour < finishHour) || (startHour == finishHour && startMinute < finishMinute)
+    if (!goodTime) {
+      Toast.makeText(this,
+                    "Finish hour must be greater or equal to start hour",
+                    Toast.LENGTH_SHORT).show()
+      return
+    }
+    if (nameField.text.toString() == "") {
+      Toast.makeText(this, "The name must not be empty", Toast.LENGTH_SHORT).show()
+      return
+    }
+    intent = Intent()
+    intent.putExtra("com.example.calendar.eventName", nameField.text.toString())
+    intent.putExtra("com.example.calendar.startHour", startHour)
+    intent.putExtra("com.example.calendar.startMinute", startMinute)
+    intent.putExtra("com.example.calendar.finishHour", finishHour)
+    intent.putExtra("com.example.calendar.finishMinute", finishMinute)
     setResult(RESULT_OK, intent)
     finish()
   }

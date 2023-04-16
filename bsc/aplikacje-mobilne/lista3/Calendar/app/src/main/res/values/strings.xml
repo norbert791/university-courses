@@ -1,11 +1,15 @@
 <resources>
     <string name="app_name">Calendar</string>
-    <!-- TODO: Remove or change this placeholder text -->
     <string name="hello_blank_fragment">Hello blank fragment</string>
-    <string name="event_name">Event name</string>
+    <string name="event_name">Event name:</string>
     <string name="insert_your_description_here">Insert your description here</string>
-    <string name="description">Start hour</string>
+    <string name="description">Start hour:</string>
     <string name="insert_event_name_here">Insert event name here</string>
     <string name="add_event_symbol">+ symbol</string>
     <string name="add_new_event">Add new event</string>
+    <string name="finish_hour">Finish hour:</string>
+    <string name="confirm">Confirm</string>
+    <string name="delete_item">Delete item</string>
+    <string name="no_conflicting_events_on_this_day">No conflicting events on this day.</string>
+    <string name="you_have_conflicting_events_on_this_day">You have conflicting events on this day!</string>
 </resources>

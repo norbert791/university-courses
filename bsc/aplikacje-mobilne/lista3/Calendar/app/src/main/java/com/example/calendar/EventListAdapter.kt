@@ -8,7 +8,7 @@ import android.view.ViewGroup
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 
-class EventListAdapter(private val data: List<String>, private val parent: MainActivity) : RecyclerView.Adapter<EventListAdapter.ViewHolder>() {
+class EventListAdapter(private val data: List<MainActivity.ItemListData>, private val parent: MainActivity) : RecyclerView.Adapter<EventListAdapter.ViewHolder>() {
   inner class ViewHolder(view: View) : RecyclerView.ViewHolder(view) {
     val textView: TextView
     init {
@@ -24,7 +24,8 @@ class EventListAdapter(private val data: List<String>, private val parent: MainA
   }
 
   override fun onBindViewHolder(holder: ViewHolder, position: Int) {
-    holder.textView.text = data[position]
+    val item = data[position]
+    holder.textView.text = "${item.name}| ${item.startHour}:${item.startMinute}-${item.finishHour}:${item.finishMinute}"
   }
 
   override fun getItemCount(): Int {
