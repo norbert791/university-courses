@@ -24,7 +24,7 @@ class AddEvent : AppCompatActivity() {
     val startMinute = startPicker.minute
     val finishHour = finishPicker.hour
     val finishMinute = finishPicker.minute
-    val goodTime = (startHour < finishHour) || (startHour == finishHour && startMinute < finishMinute)
+    val goodTime = (startHour < finishHour) || (startHour == finishHour && startMinute <= finishMinute)
     if (!goodTime) {
       Toast.makeText(this,
                     "Finish hour must be greater or equal to start hour",
