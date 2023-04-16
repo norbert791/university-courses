@@ -1,16 +1,20 @@
 package com.example.calendar
 
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
+import android.view.View.OnClickListener
 import android.view.ViewGroup
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 
-class EventListAdapter(private val data: List<String>) : RecyclerView.Adapter<EventListAdapter.ViewHolder>() {
-  class ViewHolder(view: View) : RecyclerView.ViewHolder(view) {
+class EventListAdapter(private val data: List<String>, private val parent: MainActivity) : RecyclerView.Adapter<EventListAdapter.ViewHolder>() {
+  inner class ViewHolder(view: View) : RecyclerView.ViewHolder(view) {
     val textView: TextView
     init {
       textView =  view.findViewById(R.id.eventListItem)
+      val temp = this.adapterPosition
+      view.setOnClickListener { parent.deleteItem(this.adapterPosition) }
     }
   }
 

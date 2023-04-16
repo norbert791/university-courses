@@ -10,11 +10,11 @@
         android:id="@+id/EventName"
         android:layout_width="396dp"
         android:layout_height="40dp"
-        android:layout_marginTop="4dp"
+        android:layout_marginTop="16dp"
         android:layout_weight="1"
         android:text="@string/event_name"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_bias="0.266"
+        app:layout_constraintHorizontal_bias="0.466"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
@@ -26,22 +26,22 @@
         android:text="@string/description"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_bias="0.285"
+        app:layout_constraintHorizontal_bias="0.571"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/NameField"
-        app:layout_constraintVertical_bias="0.019" />
+        app:layout_constraintVertical_bias="0.026" />
 
     <EditText
         android:id="@+id/NameField"
-        android:layout_width="408dp"
-        android:layout_height="59dp"
+        android:layout_width="389dp"
+        android:layout_height="46dp"
         android:layout_marginTop="8dp"
         android:ems="10"
         android:importantForAutofill="no"
         android:inputType="textPersonName"
         android:text="@string/insert_event_name_here"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_bias="1.0"
+        app:layout_constraintHorizontal_bias="0.363"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/EventName"
         tools:ignore="LabelFor" />
@@ -59,18 +59,18 @@
         app:layout_constraintHorizontal_bias="1.0"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/StartHour"
-        app:layout_constraintVertical_bias="0.173" />
+        app:layout_constraintVertical_bias="0.113" />
 
     <TimePicker
         android:id="@+id/FinishHourTimer"
         android:layout_width="289dp"
         android:layout_height="143dp"
         android:layout_marginStart="61dp"
-        android:layout_marginTop="24dp"
+        android:layout_marginTop="16dp"
         android:layout_marginEnd="61dp"
         android:timePickerMode="spinner"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_bias="1.0"
+        app:layout_constraintHorizontal_bias="0.0"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/FinishHour" />
 
