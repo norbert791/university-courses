@@ -1,6 +1,7 @@
 module Puzzle
 
-export permutationString, randomSolvablePuzzle, randomPuzzle, manhatanDistance, inversionDistance, AStarAlgorithm, Permutation, showPermutation, checkIfSolvable, Observability
+export permutationString, randomSolvablePuzzle, randomPuzzle, manhatanDistance, inversionDistance,
+       AStarAlgorithm, Permutation, showPermutation, checkIfSolvable, Observability, inversionCount, mapToHorizontal
 import  DataStructures, Random
 
 
@@ -280,9 +281,28 @@ function inversionCount(perm :: Permutation) :: UInt16
   return result
 end #inversionCount
 
+horizontalMap::Vector{UInt64} = [1, 5, 9, 13, 2, 6, 10, 14, 3, 7, 11, 15, 4, 8, 12, 16] 
+
+function mapToHorizontal(perm :: Permutation) :: Permutation
+  result::Permutation = Permutation(UInt64(0))
+  for i::UInt8 in 1:16
+    x,y = mapCoordinates(i)
+    x,y = y,x
+    newInd = (x - 1) * 4 + y
+    temp = getPermAt(perm, i)
+    result = setPermAt(result, UInt8(newInd), horizontalMap[temp])
+  end #for
+
+  return result
+end
+
 function inversionDistance(perm :: Permutation) :: UInt16
-  result :: UInt16 = inversionCount(perm)
-  return div(result, 3) + result % 3
+  vertical :: UInt16 = inversionCount(perm)
+  vertical = div(vertical, 3) + vertical % 3
+  horizontal :: UInt16 = inversionCount(mapToHorizontal(perm))
+  horizontal = div(horizontal, 3) + horizontal % 3
+  
+  return vertical + horizontal
 end #inversionDistance
 
 function checkIfSolvable(perm :: Permutation) :: Bool
