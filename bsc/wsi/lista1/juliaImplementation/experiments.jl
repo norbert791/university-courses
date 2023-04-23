@@ -3,7 +3,7 @@ using .Puzzle
 
 function main()
   numberOfTries = 100
-  shuffleSize = 100
+  shuffleSize = 150
   
   open("expRes.csv", "w") do file
     write(file, "instanceSize,manhatanDistance,inversionDistance\n")

@@ -45,9 +45,9 @@ function generateNeighbourArray() :: Vector{Vector{UInt8}}
   return result
 end #generateNeighbourArray
 
-setterMaskArray :: Vector{UInt64} = [~(UInt64(0xF) << (index * 4)) for index in 0:15]
-getterMaskArray :: Vector{UInt64} = [(UInt64(0xF) << (index * 4)) for index in 0:15]
-neighbourArray  :: Vector{Vector{UInt8}} = generateNeighbourArray()
+setterMaskArray  = [~(UInt64(0xF) << (index * 4)) for index in 0:15]
+getterMaskArray = [(UInt64(0xF) << (index * 4)) for index in 0:15]
+neighbourArray   = generateNeighbourArray()
 # println(neighbourArray)
 
 function setPermAt(perm :: Permutation, index :: UInt8, value :: UInt64) :: Permutation
@@ -231,7 +231,7 @@ function mapCoordinates(num :: UInt8) :: Tuple{UInt8, UInt8}
   return (x, y)
 end #mapCoordinates
 
-distances :: Matrix{UInt16} = zeros(16, 16)
+distances = zeros(16, 16)
 
 function populateDistances()
   function distance(num1 :: UInt8, num2 :: UInt8) :: UInt16
@@ -281,7 +281,7 @@ function inversionCount(perm :: Permutation) :: UInt16
   return result
 end #inversionCount
 
-horizontalMap::Vector{UInt64} = [1, 5, 9, 13, 2, 6, 10, 14, 3, 7, 11, 15, 4, 8, 12, 16] 
+horizontalMap = [1, 5, 9, 13, 2, 6, 10, 14, 3, 7, 11, 15, 4, 8, 12, 16] 
 
 function mapToHorizontal(perm :: Permutation) :: Permutation
   result::Permutation = Permutation(UInt64(0))
@@ -290,7 +290,7 @@ function mapToHorizontal(perm :: Permutation) :: Permutation
     x,y = y,x
     newInd = (x - 1) * 4 + y
     temp = getPermAt(perm, i)
-    result = setPermAt(result, UInt8(newInd), horizontalMap[temp])
+    result = setPermAt(result, UInt8(newInd), UInt64(horizontalMap[temp]))
   end #for
 
   return result
