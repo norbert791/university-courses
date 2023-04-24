@@ -2,10 +2,12 @@ include("puzzle.jl")
 using .Puzzle
 
 function main()
-  numberOfTries = 100
-  shuffleSize = 150
-  
-  open("expRes.csv", "w") do file
+  numberOfTries = 10
+  shuffleSize = 250
+  filename = "expRes$(shuffleSize).csv"
+
+
+  open(filename, "w") do file
     write(file, "instanceSize,manhatanDistance,inversionDistance\n")
   end #open
 
@@ -19,7 +21,7 @@ function main()
       @warn "Different path lengths"
     end #if
 
-    open("expRes.csv", "a") do file
+    open(filename, "a") do file
       write(file, "$(obs1.pathLength), $(obs1.visitedNodes), $(obs2.visitedNodes)\n")
     end #open
   end #for
