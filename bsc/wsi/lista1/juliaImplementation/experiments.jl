@@ -2,7 +2,7 @@ include("puzzle.jl")
 using .Puzzle
 
 function main()
-  numberOfTries = 10
+  numberOfTries = 2
   shuffleSize = 250
   filename = "expRes$(shuffleSize).csv"
 
