@@ -2,17 +2,22 @@ package com.example.tictactoe
 
 import android.os.Bundle
 import android.util.Log
+import android.widget.ImageButton
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AddCircle
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenu
@@ -29,7 +34,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.platform.textInputServiceFactory
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
@@ -39,12 +51,6 @@ import androidx.navigation.navArgument
 import com.example.tictactoe.ui.theme.TicTacToeTheme
 
 class MainActivity : ComponentActivity() {
-  private val gameField : Array<Array<FieldState>> = arrayOf(
-    arrayOf(FieldState.EMPTY, FieldState.CROSS, FieldState.EMPTY),
-    arrayOf(FieldState.EMPTY, FieldState.CIRCLE, FieldState.CROSS),
-    arrayOf(FieldState.CIRCLE, FieldState.CROSS, FieldState.EMPTY)
-  )
-
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
     setContent {
@@ -69,11 +75,12 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 fun GameField(state : FieldState) {
-  when (state) {
-    FieldState.EMPTY -> Text(" ")
-    FieldState.CIRCLE -> Text("O")
-    FieldState.CROSS -> Text("X")
+  val msg = when (state) {
+    FieldState.EMPTY -> " "
+    FieldState.CIRCLE -> "O"
+    FieldState.CROSS -> "X"
   }
+  Text(msg, fontSize = 12.sp)
 }
 
 @Composable
@@ -84,11 +91,14 @@ fun GameTable(gameSize: Int, firstPlayer: FieldState, returnFun: () -> Unit) {
 //TODO: move to composable functions
   Column() {
     for (row in 0 until gameSize) {
-      Row(horizontalArrangement = Arrangement.SpaceEvenly, modifier = Modifier.fillMaxWidth().weight(1f)) {
+      Row(horizontalArrangement = Arrangement.SpaceEvenly, modifier = Modifier
+        .fillMaxWidth()
+        .weight(1f)) {
         for (col in 0 until gameSize) {
           Button(onClick = {
             if (gameBoard[row][col] == FieldState.EMPTY) {gameState.makeMove(row, col);}
-          }, modifier = Modifier.weight(1f)
+          }, modifier = Modifier.weight(1f),
+            contentPadding = PaddingValues(0.dp)
           ) {
             GameField(state = gameBoard[row][col])
           }
@@ -131,7 +141,7 @@ fun WinnerInfo(winner: FieldState) {
 fun MenuScreen(initGameScreenFun : (Int) -> Unit) {
   Box(modifier = Modifier
     .fillMaxSize()
-    .wrapContentSize(Alignment.TopStart)) {
+    .wrapContentSize(Alignment.Center)) {
     var expanded by remember { mutableStateOf(false) }
     Row() {
       Text("Select board size")
