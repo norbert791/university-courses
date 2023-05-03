@@ -7,9 +7,13 @@
     tools:context=".MainActivity">
 
     <androidx.fragment.app.FragmentContainerView
+        android:id="@+id/GalleryFragment"
+        android:name="com.example.imageGallery.GalleryFragment"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:name="com.example.imagegallery.GalleryFragment"
-        tools:layout="@layout/fragment_gallery"
-        android:id="@+id/GalleryFragment"/>
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        tools:layout="@layout/fragment_gallery" />
 </androidx.constraintlayout.widget.ConstraintLayout>

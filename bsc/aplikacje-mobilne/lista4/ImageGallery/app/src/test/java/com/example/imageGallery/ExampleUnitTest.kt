@@ -1,4 +1,4 @@
-package com.example.imagegallery
+package com.example.imageGallery
 
 import org.junit.Test
 

@@ -4,11 +4,11 @@ plugins {
 }
 
 android {
-    namespace 'com.example.imagegallery'
+    namespace 'com.example.imageGallery'
     compileSdk 33
 
     defaultConfig {
-        applicationId "com.example.imagegallery"
+        applicationId "com.example.imageGallery"
         minSdk 26
         targetSdk 33
         versionCode 1
