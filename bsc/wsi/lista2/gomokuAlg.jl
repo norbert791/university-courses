@@ -20,24 +20,28 @@ function newState(gameState::GameState, move::Tuple{Unsigned, Unsigned})::GameSt
 end #newState
 
 function buildMinMaxAlgorithm(maxDepth: UInt, heuristic::Function)::Function
-  function minMaxHelper(gameState::GameState, depth::UInt = 0)
+  function minMaxHelper(gameState::GameState, depth::UInt, alpha, beta)
     if (depth == maxDepth)
       return heuristic(gameState), (0,0)
     end #if
     
     resultIndex = (1,1)
     result = newState(gameState, resultIndex), 
-    resultVal, _ = minMax(temp, depth + 1)
+    resultVal, _ = minMaxHelper(temp, depth + 1, alpha, beta)
 
     if gameState.nextPlayer == CROSS
       for i in 1:gameState.boardSize
         for j in 1:gameState.boardSize
           temp = newState(gameState, (i,j))
-          tempVal, _ = minMaxHelper(temp, depth + 1)
+          tempVal, _ = minMaxHelper(temp, depth + 1, alpha, beta)
           if tempVal > resultVal
             result = temp
             resultVal = tempVal
             resultIndex = (i,j)
+          end #if
+          alpha = max(alpha, resultVal)
+          if alpha >= beta
+            return resultValm, resultIndex
           end #if
         end #for
       end #for
@@ -47,11 +51,15 @@ function buildMinMaxAlgorithm(maxDepth: UInt, heuristic::Function)::Function
       for i in 1:gameState.boardSize
         for j in 1:gameState.boardSize
           temp = newState(gameState, (i,j))
-          tempVal, _ = minMaxHelper(temp, depth + 1)
+          tempVal, _ = minMaxHelper(temp, depth + 1, alpha, beta)
           if tempVal < resultVal
             result = temp
             resultVal = tempVal
             resultIndex = (i,j)
+          end #if
+          beta = min(beta, bestVal)
+          if alpha >= beta
+            return resultValm, resultIndex
           end #if
         end #for
       end #for
@@ -62,7 +70,7 @@ function buildMinMaxAlgorithm(maxDepth: UInt, heuristic::Function)::Function
   end #minMax
 
   function minMax(gameState::GameState)
-    _, result = minMaxHelper(gameState)
+    _, result = minMaxHelper(gameState, 0, -Inf, Inf)
     return result
   end
 
