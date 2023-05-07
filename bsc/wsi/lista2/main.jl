@@ -1,9 +1,12 @@
 include("ticTacAlg.jl")
 using .TicTacAlg
+using ProfileView
+using Traceur
+using StatProfilerHTML
 
 function main()
-  t = TicTacAlg.mockGame(TicTacAlg.posibleWins, TicTacAlg.posibleWins)
-  @show t
+  @time TicTacAlg.mockGame(TicTacAlg.possibleWinsSum, TicTacAlg.possibleWinsSum)
+  # t = readline()
 end #main
 
 main()

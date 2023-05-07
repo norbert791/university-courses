@@ -3,7 +3,7 @@ using .TicTacAlg
 import Sockets
 
 function runClientFor(address, port, player::TicTacAlg.FieldValue, maxDepth::Unsigned)
-  algorithm = buildMinMaxAlgorithm(maxDepth, posibleWins)
+  algorithm = buildMinMaxAlgorithm(maxDepth, possibleWinsSum)
   messageSize = 16
   buffer::Vector{UInt8} = zeros(UInt8, messageSize)
 

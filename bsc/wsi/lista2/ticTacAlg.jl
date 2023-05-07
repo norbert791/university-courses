@@ -1,6 +1,6 @@
 module TicTacAlg
 
-export buildMinMaxAlgorithm, posibleWins, GameState, mockGame, newState
+export buildMinMaxAlgorithm, possibleWinsForFive, GameState, mockGame, newState, possibleWinsSum
 
 @enum FieldValue begin
   EMPTY = 0
@@ -106,53 +106,98 @@ end #buildMinMaxAlgorithm
   return playerFieldFound
 end
 
-@inline function posibleWins(gameState::GameState)::Number
-  board = gameState.board
-  boardSize = gameState.boardSize
-  currentPlayer = gameState.nextPlayer
-  playerThatMoved = currentPlayer == CROSS ? CIRCLE : CROSS
-  result = 0
+@inline function possibleWinsForFive(game::GameState)::Number
+  currentPlayer::FieldValue = game.nextPlayer
+  previousPlayer::FieldValue = currentPlayer == CROSS ? CIRCLE : CROSS
+  prevFound::Bool = false
+  currFound::Bool = false
+  board::Matrix{FieldValue} = game.board
 
-  for i in 1:boardSize
-    for j in 1:(boardSize - 3)
-      arr = @view(board[i, :])
-      result += checkPotentialWin(arr[j:(j + 3)], playerThatMoved)
-    end #for
+  result::Number = 0
+
+  for i in 1:5
+    #Check rows
+    prevFound = previousPlayer in board[i, 2:4]
+    currFound = currentPlayer in board[i, 2:4]
+    result += ((board[i, 1] == previousPlayer) + (board[i, 5] == previousPlayer)) * (prevFound && !currFound)
+    prevFound = previousPlayer in board[2:4, i]
+    currFound = previousPlayer in board[2:4, i]
+    result += ((board[1, i] == previousPlayer) + (board[5, i] == previousPlayer)) * (prevFound && !currFound)
   end #for
 
-  for i in 1:(boardSize - 3)
-    for j in 1:(boardSize)
-      arr = @view(board[:, j])
-      result += checkPotentialWin(arr[i:(i + 3)], playerThatMoved)
-    end #for
+  prevFound = false
+  currFound = false
+
+  for i in 2:4
+    prevFound = (board[i, i] == previousPlayer) || prevFound
+    currFound = (board[i, i] == currentPlayer)  || currFound
   end #for
 
-  for i in 1:(boardSize - 3)
-    for j in 1:(boardSize - 3)
-      arr = fill(EMPTY, 4)
-      for k in 0:3
-        arr[k + 1] = board[i + k, j + k] 
-      end #for
-      result += checkPotentialWin(arr, playerThatMoved)
-    end #for
+  result += ((board[1, 1] == previousPlayer) + (board[5, 5] == previousPlayer)) * (prevFound && !currFound)
+
+  prevFound = false
+  currFound = false
+
+  for i in 2:4
+    prevFound = (board[6 - i, i] == previousPlayer) || prevFound
+    currFound = (board[6 - i, i] == currentPlayer)  || currFound
   end #for
 
-  for i in 4:(boardSize)
-    for j in 1:(boardSize - 3)
-      arr = fill(EMPTY, 4)
-      for k in 0:3
-        arr[k + 1] = board[i - k, j + k] 
-      end #for
-      result += checkPotentialWin(arr, playerThatMoved)
-    end #for
+  result += ((board[5, 1] == previousPlayer) + (board[1, 5] == previousPlayer)) * (prevFound && !currFound)
+
+  prevFound = false
+  currFound = false
+
+  for i in 0:3
+    prevFound = (board[2 + i, 1 + i] == previousPlayer) || prevFound
+    currFound = (board[2 + i, 1 + i] == currentPlayer)  || currFound
   end #for
 
-  if currentPlayer != CIRCLE
+  result += (prevFound && !currFound)
+
+  prevFound = false
+  currFound = false
+
+  for i in 0:3
+    prevFound = (board[1 + i, 2 + i] == previousPlayer) || prevFound
+    currFound = (board[1 + i, 2 + i] == currentPlayer)  || currFound
+  end #for
+
+  result += (prevFound && !currFound)
+
+  prevFound = false
+  currFound = false
+
+  for i in 0:3
+    prevFound = (board[4 - i, 1 + i] == previousPlayer) || prevFound
+    currFound = (board[4 - i, 1 + i] == currentPlayer)  || currFound
+  end #for
+
+  result += (prevFound && !currFound)
+
+  prevFound = false
+  currFound = false
+
+  for i in 0:3
+    prevFound = (board[5 - i, 2 + i] == previousPlayer) || prevFound
+    currFound = (board[5 - i, 2 + i] == currentPlayer)  || currFound
+  end #for
+
+  result += (prevFound && !currFound)
+
+  if previousPlayer == CIRCLE
     result = -result
   end #if
 
   return result
-end #posibleWins
+end #possibleWinsForFive
+
+
+@inline function possibleWinsSum(gameState::GameState)::Number
+  player::FieldValue = gameState.nextPlayer
+  altState = GameState(player == CROSS ? CIRCLE : CROSS, gameState.board, gameState.boardSize)
+  return possibleWinsForFive(gameState) + possibleWinsForFive(altState)
+end
 
 function checkWinCon(gameState::GameState)::Bool
   board = gameState.board
@@ -266,7 +311,7 @@ end
 
 function mockGame(cross:: Function, circle:: Function)::FieldValue #returns winner or EMPTY if draw
   gameState = GameState(CROSS, 5)
-  depth = 5
+  depth = 6
   crossMinMax = buildMinMaxAlgorithm(UInt(depth), cross)
   circleMinMax = buildMinMaxAlgorithm(UInt(depth), circle)
   movesDone = Set()
@@ -305,7 +350,7 @@ function mockGame(cross:: Function, circle:: Function)::FieldValue #returns winn
   end #while
 
   @warn("[mockGame] Invalid value returned")
-  return false
+  return EMPTY
 end #mockGame
 
 end #module
