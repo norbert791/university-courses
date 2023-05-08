@@ -27,10 +27,20 @@ end #newState
 
 function buildMinMaxAlgorithm(maxDepth:: UInt, heuristic::Function)::Function
   function minMaxHelper(gameState::GameState, depth::UInt, alpha::Number, beta::Number)
+    if checkWinCon(gameState)
+      resultVal = gameState.nextPlayer == CROSS ? -Inf : Inf
+      return resultVal, (0,0)
+    end
+    
+    if checkLoseCon(gameState)
+      resultVal = gameState.nextPlayer == CROSS ? Inf : -Inf
+      return resultVal, (0,0)
+    end #if
+
     if (depth == maxDepth)
       return heuristic(gameState), (0,0)
     end #if
-    
+
     index::Tuple{Unsigned, Unsigned} = (0,0)
     bestState::GameState = gameState
     bestVal = gameState.nextPlayer == CROSS ? -Inf : Inf
@@ -43,7 +53,7 @@ function buildMinMaxAlgorithm(maxDepth:: UInt, heuristic::Function)::Function
           end #if
           temp = newState(gameState, (i,j))
           tempVal, _ = minMaxHelper(temp, depth + 1, alpha, beta)
-          if tempVal > bestVal
+          if tempVal >= bestVal
             bestState = temp
             bestVal = tempVal
             index = (i,j)
@@ -64,7 +74,7 @@ function buildMinMaxAlgorithm(maxDepth:: UInt, heuristic::Function)::Function
           end #if
           temp = newState(gameState, (i,j))
           tempVal, _ = minMaxHelper(temp, depth + 1, alpha, beta)
-          if tempVal < bestVal
+          if tempVal <= bestVal
             bestState = temp
             bestVal = tempVal
             index = (i,j)
