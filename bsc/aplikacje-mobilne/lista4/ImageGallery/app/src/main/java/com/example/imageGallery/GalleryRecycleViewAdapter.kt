@@ -1,5 +1,6 @@
 package com.example.imageGallery
 
+import android.annotation.SuppressLint
 import android.content.Context
 import android.util.Log
 import android.view.LayoutInflater
@@ -12,7 +13,7 @@ import java.io.Serializable
 
 data class ImageData(val source: String, val rating: Float) : Serializable
 
-class GalleryRecycleViewAdapter(private val _data: List<ImageData>, private val _onItemClickedCallback: (Int) -> Unit) : RecyclerView.Adapter<GalleryRecycleViewAdapter.ViewHolder>() {
+class GalleryRecycleViewAdapter(private var _data: List<ImageData>, private val _onItemClickedCallback: (Int) -> Unit) : RecyclerView.Adapter<GalleryRecycleViewAdapter.ViewHolder>() {
   private lateinit var _parentContext: Context
   inner class ViewHolder(view: View) : RecyclerView.ViewHolder(view) {
     val imageView: ImageView
@@ -46,4 +47,8 @@ class GalleryRecycleViewAdapter(private val _data: List<ImageData>, private val 
     return _data.size
   }
 
+  fun updateData(data: List<ImageData>) {
+    _data = data
+    Log.d("updateData", "Called with $data")
+  }
 }

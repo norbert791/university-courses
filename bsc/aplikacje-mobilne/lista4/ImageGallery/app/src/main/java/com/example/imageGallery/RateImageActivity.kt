@@ -16,8 +16,11 @@ class RateImageActivity : AppCompatActivity() {
     setContentView(R.layout.activity_rate_image)
     _rateImageFragment =
       supportFragmentManager.findFragmentById(R.id.GalleryFragmentRatingActivityRate) as RatingImageFragment
+  }
 
-
+  override fun onDestroy() {
+    super.onDestroy()
+    Log.d("rating", "Destroyed")
   }
 
   override fun onStart() {

@@ -1,6 +1,7 @@
 package com.example.imageGallery
 
 import android.os.Bundle
+import android.util.Log
 import androidx.fragment.app.Fragment
 import android.view.LayoutInflater
 import android.view.View
@@ -9,6 +10,7 @@ import android.widget.Button
 import android.widget.ImageView
 import android.widget.RatingBar
 import androidx.core.os.bundleOf
+import androidx.fragment.app.activityViewModels
 import androidx.fragment.app.setFragmentResult
 import com.squareup.picasso.Picasso
 
@@ -26,6 +28,8 @@ class RatingImageFragment : Fragment() {
   private lateinit var _imageView: ImageView
   private lateinit var _ratingBar: RatingBar
   private lateinit var _returnButton: Button
+  private val viewModel: ImageListViewModel by activityViewModels()
+
   override fun onCreateView(
     inflater: LayoutInflater, container: ViewGroup?,
     savedInstanceState: Bundle?
@@ -35,8 +39,30 @@ class RatingImageFragment : Fragment() {
     _ratingBar = result.findViewById(R.id.ratingBar)
     _returnButton = result.findViewById(R.id.ReturnButton)
 
+    viewModel.selectedImage.observe(viewLifecycleOwner) {
+      val index = viewModel.selectedImage.value!!
+      val data = viewModel.imageList.value!![index]
+
+      Picasso.get().load(data.source).into(_imageView)
+       _ratingBar.rating = data.rating
+      Log.d("observer", "Called")
+    }
+
+    _returnButton.setOnClickListener {
+      val index = viewModel.selectedImage.value!!
+      viewModel.setRating(index, _ratingBar.rating)
+    }
+
     return result
   }
+
+//  override fun onResume() {
+//    val index = viewModel.selectedImage.value!!
+//    val data = viewModel.imageList.value!![index]
+//    Picasso.get().load(data.source).into(_imageView)
+//    _ratingBar.rating = data.rating
+//    super.onResume()
+//  }
 
   fun setImage(index: Int, source: String, currentRating: Float) {
     Picasso.get().load(source).into(_imageView)
