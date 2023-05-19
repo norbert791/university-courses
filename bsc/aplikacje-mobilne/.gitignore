@@ -89,3 +89,4 @@ lint/tmp/
 *.zip
 ./mk1-261749
 mk1-261749/*
+firebaseDemo/*
