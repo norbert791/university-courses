@@ -21,19 +21,23 @@ class GameSurface(context: Context, attrs: AttributeSet) : SurfaceView(context, 
   private val numOfEnemiesInCol = 5
   private val enemyHorMarg = 20f
   private val enemyVertMarg = 20f
-  private val enemyHorizontalStep = 4f
-  private val enemyVerticalStep = enemyHorizontalStep * 7f
+  private val enemyHorizontalStep = 3f
+  private val enemyVerticalStep = 28f
   private val playerStep = 15f
   private val projectileStep = 20f
   private val enemyShotChance = 0.06f
   private val shotCounterMax = 15
   private val enemyProjectileLimit = 5
+  private val numOfObstacles = 4
+  private val obstacleMarg = 100f
 
   private lateinit var player: GameUnit
   private val projectiles: MutableCollection<GameUnit> = ArrayList()
   private val enemies: MutableCollection<GameUnit> = ArrayList()
+  private val obstacles: MutableCollection<GameUnit> = ArrayList()
   private var enemiesDirectionRight = true
   private var shotCounter = shotCounterMax
+  private var gameOverHeight = 0f
   var score =  0
   var highScore = 0
   var gameFinished = false
@@ -85,10 +89,12 @@ class GameSurface(context: Context, attrs: AttributeSet) : SurfaceView(context, 
   fun reset() {
     enemies.clear()
     projectiles.clear()
+    obstacles.clear()
     gameFinished = false
     score = 0
     initPlayer()
     initEnemies()
+    initObstacles()
   }
 
   private fun checkFinishCon(playerHit: Boolean) {
@@ -96,12 +102,14 @@ class GameSurface(context: Context, attrs: AttributeSet) : SurfaceView(context, 
       gameFinished = true
     }
     val lastVert = enemies.maxBy { x -> x.yPos }
-    if (lastVert.yPos + lastVert.rectHeight * 0.5 >= height) {
+    if (lastVert.yPos + lastVert.rectHeight * 0.5 >= gameOverHeight) {
       gameFinished = true
     }
     if (enemies.isEmpty()) {
       initPlayer()
       initEnemies()
+      obstacles.clear()
+      initObstacles()
       projectiles.clear()
     }
   }
@@ -124,6 +132,9 @@ class GameSurface(context: Context, attrs: AttributeSet) : SurfaceView(context, 
 
     val canvas = holder.lockCanvas()
     canvas.drawColor(Color.WHITE)
+    for (o in obstacles) {
+      drawUnit(canvas, o)
+    }
     for (e in enemies) {
       drawUnit(canvas, e)
     }
@@ -146,8 +157,17 @@ class GameSurface(context: Context, attrs: AttributeSet) : SurfaceView(context, 
   private fun resolveCollisions(): Boolean {
     val deletedEnemies = mutableListOf<GameUnit>()
     val deletedProjectiles = mutableListOf<GameUnit>()
+    val deletedObstacles = mutableListOf<GameUnit>()
 
     for (proj in projectiles) {
+      for (obs in obstacles) {
+        if (detectCollision(obs, proj)) {
+          deletedProjectiles.add(proj)
+          deletedObstacles.add(obs)
+          break
+        }
+      }
+
       if (proj.type == ObjectType.PLAYER_PROJECTILE) {
         for (enemy in enemies) {
           if (detectCollision(proj, enemy)) {
@@ -165,6 +185,8 @@ class GameSurface(context: Context, attrs: AttributeSet) : SurfaceView(context, 
     }
     projectiles.removeAll(deletedProjectiles.toSet())
     enemies.removeAll(deletedEnemies.toSet())
+    obstacles.removeAll(deletedObstacles.toSet())
+
     return false
   }
 
@@ -242,7 +264,8 @@ class GameSurface(context: Context, attrs: AttributeSet) : SurfaceView(context, 
     PLAYER_PROJECTILE,
     ENEMY_PROJECTILE,
     ENEMY,
-    PLAYER
+    PLAYER,
+    OBSTACLE
   }
 
   enum class PlayerDirection {
@@ -259,6 +282,7 @@ class GameSurface(context: Context, attrs: AttributeSet) : SurfaceView(context, 
       ObjectType.ENEMY -> Color.GREEN
       ObjectType.PLAYER_PROJECTILE -> Color.GRAY
       ObjectType.ENEMY_PROJECTILE -> Color.RED
+      ObjectType.OBSTACLE -> Color.MAGENTA
     }
 
     val rect = generateRect(unit)
@@ -296,6 +320,7 @@ class GameSurface(context: Context, attrs: AttributeSet) : SurfaceView(context, 
     alpha = 1f
     initPlayer()
     initEnemies()
+    initObstacles()
     surfaceReady = true
   }
 
@@ -304,5 +329,45 @@ class GameSurface(context: Context, attrs: AttributeSet) : SurfaceView(context, 
 
   override fun surfaceDestroyed(holder: SurfaceHolder) {
     surfaceReady = false
+  }
+
+  private fun createObstacleAt(xPos: Float, yPos: Float, width: Float, height: Float) {
+    val vertPart = 5
+    val horPart = 5
+
+    val partWidth = width / horPart.toFloat()
+    val partHeight = height / vertPart.toFloat()
+
+    var yStart = yPos - (vertPart / 2) * partHeight
+
+    for (i in 1..vertPart) {
+      var xStart = xPos - (horPart / 2) * partWidth
+
+      for (j in 1..horPart) {
+        val temp = GameUnit(ObjectType.OBSTACLE, xStart, yStart, partWidth, partHeight)
+        obstacles.add(temp)
+        xStart += partWidth
+      }
+      yStart += partHeight
+    }
+
+  }
+
+  private fun initObstacles() {
+    val obstacleWidth: Float = (width - numOfObstacles * obstacleMarg * 2) / numOfObstacles.toFloat()
+    val obsPosY = 0.8f * height
+
+    var obsPosX = (width / 2f - (numOfObstacles / 2) * (obstacleWidth + obstacleMarg * 2))
+    if (numOfObstacles % 2 == 0) {
+      obsPosX += obstacleMarg * 1f + obstacleWidth * 1f
+    }
+
+    for (i in 1..numOfObstacles) {
+      createObstacleAt(obsPosX, obsPosY, width = obstacleWidth, height = obstacleWidth)
+      obsPosX += obstacleWidth + obstacleMarg
+    }
+
+    val temp = obstacles.first()
+    gameOverHeight = temp.yPos - 0.5f * temp.rectHeight
   }
 }

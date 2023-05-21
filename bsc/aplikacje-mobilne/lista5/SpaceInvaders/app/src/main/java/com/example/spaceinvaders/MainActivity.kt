@@ -25,8 +25,9 @@ class MainActivity : AppCompatActivity(), LifecycleOwner {
   lateinit var moveLeft: ImageButton
   lateinit var moveRight: ImageButton
   lateinit var shoot: Button
-  lateinit var highScore: TextView
-  lateinit var currentScore: TextView
+  private lateinit var highScore: TextView
+  private var dbInitialized = false
+  private lateinit var currentScore: TextView
 
   lateinit var gameThreadJob: Job
 
@@ -84,6 +85,7 @@ class MainActivity : AppCompatActivity(), LifecycleOwner {
     val dao = db.gameDao()
     val states = dao.getAll()
     if (states.isNotEmpty()) {
+      dbInitialized = true
       surface.setGameState(states[0])
     }
     gameThreadJob = GlobalScope.launch(Dispatchers.Main) { gameLoop() }
@@ -91,7 +93,11 @@ class MainActivity : AppCompatActivity(), LifecycleOwner {
 
   override fun onStop() {
     super.onStop()
-    db.gameDao().insertAll(surface.getGameEntity())
+    if (dbInitialized) {
+      db.gameDao().updateAll(surface.getGameEntity())
+    } else {
+      db.gameDao().insertAll(surface.getGameEntity())
+    }
     gameThreadJob.cancel(null)
   }
 
