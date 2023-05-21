@@ -1,10 +1,12 @@
 package com.example.spaceinvaders
 
+import android.app.GameState
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.RectF
+import android.text.BoringLayout
 import android.util.AttributeSet
 import android.util.Log
 import android.view.SurfaceHolder
@@ -19,21 +21,31 @@ class GameSurface(context: Context, attrs: AttributeSet) : SurfaceView(context, 
   private val numOfEnemiesInCol = 5
   private val enemyHorMarg = 20f
   private val enemyVertMarg = 20f
-  private val enemyStep = 4f
-  private val playerStep = 5f
-  private val projectileStep = 10f
+  private val enemyHorizontalStep = 4f
+  private val enemyVerticalStep = enemyHorizontalStep * 7f
+  private val playerStep = 15f
+  private val projectileStep = 20f
   private val enemyShotChance = 0.06f
+  private val shotCounterMax = 15
+  private val enemyProjectileLimit = 5
 
   private lateinit var player: GameUnit
   private val projectiles: MutableCollection<GameUnit> = ArrayList()
   private val enemies: MutableCollection<GameUnit> = ArrayList()
   private var enemiesDirectionRight = true
+  private var shotCounter = shotCounterMax
+  var score =  0
+  var highScore = 0
+  var gameFinished = false
   @Volatile
-  private var playerShot = false
+  var playerShot = false
   @Volatile
-  private var playerDirection = PlayerDirection.NONE
+  var playerDirection = PlayerDirection.NONE
+  @Volatile
+  var surfaceReady = false
   init {
     holder.addCallback(this)
+
   }
 
   private fun initEnemies() {
@@ -70,13 +82,45 @@ class GameSurface(context: Context, attrs: AttributeSet) : SurfaceView(context, 
       height.toFloat() / 16f)
   }
 
-  private fun updateGameState() {
+  fun reset() {
+    enemies.clear()
+    projectiles.clear()
+    gameFinished = false
+    score = 0
+    initPlayer()
+    initEnemies()
+  }
+
+  private fun checkFinishCon(playerHit: Boolean) {
+    if (playerHit) {
+      gameFinished = true
+    }
+    val lastVert = enemies.maxBy { x -> x.yPos }
+    if (lastVert.yPos + lastVert.rectHeight * 0.5 >= height) {
+      gameFinished = true
+    }
+    if (enemies.isEmpty()) {
+      initPlayer()
+      initEnemies()
+      projectiles.clear()
+    }
+  }
+
+  fun updateGameState() {
+    if (gameFinished) {
+      return
+    }
     moveEnemies()
     movePlayer()
     launchPlayerProjectile()
     launchEnemyProjectile()
     moveProjectiles()
-    resolveCollisions()
+    val playerHit = resolveCollisions()
+    checkFinishCon(playerHit)
+
+    if (score > highScore) {
+      highScore = score
+    }
 
     val canvas = holder.lockCanvas()
     canvas.drawColor(Color.WHITE)
@@ -84,53 +128,68 @@ class GameSurface(context: Context, attrs: AttributeSet) : SurfaceView(context, 
       drawUnit(canvas, e)
     }
     drawUnit(canvas, player)
+    for (p in projectiles) {
+      drawUnit(canvas, p)
+    }
     holder.unlockCanvasAndPost(canvas)
+    invalidate()
   }
 
-  private fun resolveCollisions() {
+  fun getGameEntity(): GameEntity {
+    return GameEntity(1, highScore = highScore)
+  }
+
+  fun setGameState(state: GameEntity) {
+    highScore = state.highScore
+  }
+
+  private fun resolveCollisions(): Boolean {
+    val deletedEnemies = mutableListOf<GameUnit>()
+    val deletedProjectiles = mutableListOf<GameUnit>()
+
     for (proj in projectiles) {
       if (proj.type == ObjectType.PLAYER_PROJECTILE) {
         for (enemy in enemies) {
           if (detectCollision(proj, enemy)) {
-            enemies.remove(enemy)
-            projectiles.remove(proj)
+            score += 10
+            deletedEnemies.add(enemy)
+            deletedProjectiles.add(proj)
             break
           }
         }
       }
       if (proj.type == ObjectType.ENEMY_PROJECTILE && detectCollision(player, proj)) {
-        projectiles.remove(proj)
-        //TODO: Game Over
+        deletedProjectiles.add(proj)
+        return true
       }
     }
+    projectiles.removeAll(deletedProjectiles.toSet())
+    enemies.removeAll(deletedEnemies.toSet())
+    return false
   }
 
   private fun moveEnemies() {
+    Log.d("GameSurface", "Num of enemies: ${enemies.size}")
     var moveX = 0f
     var moveY = 0f
     if (enemiesDirectionRight) {
       val lastRight = enemies.maxBy { x -> x.xPos }
-      if (lastRight.xPos + lastRight.rectWidth * 0.5f + enemyStep < width) {
-        moveX = enemyStep
+      if (lastRight.xPos + lastRight.rectWidth * 0.5f + enemyHorizontalStep < width) {
+        moveX = enemyHorizontalStep
       } else {
-        moveY = enemyStep
+        moveY = enemyVerticalStep * 5f
         enemiesDirectionRight = false
       }
     } else {
       val lastLeft = enemies.minBy { x -> x.xPos }
-      if (lastLeft.xPos - lastLeft.rectWidth * 0.5f - enemyStep < 0) {
-        moveX = -enemyStep
+      if (lastLeft.xPos - lastLeft.rectWidth * 0.5f - enemyHorizontalStep > 0) {
+        moveX = -enemyHorizontalStep
       } else {
-        moveY = enemyStep
+        moveY = enemyVerticalStep * 5f
         enemiesDirectionRight = true
       }
     }
     enemies.forEach { x -> x.xPos += moveX; x.yPos += moveY }
-
-    val lastVert = enemies.maxBy { x -> x.yPos }
-    if (lastVert.yPos + lastVert.rectHeight * 0.5 >= height) {
-      //TODO: Lose game
-    }
   }
 
   private fun movePlayer() {
@@ -142,33 +201,38 @@ class GameSurface(context: Context, attrs: AttributeSet) : SurfaceView(context, 
   }
 
   private fun moveProjectiles() {
+    val deletedProjectiles = mutableListOf<GameUnit>()
+
    for (proj in projectiles) {
      if (proj.type == ObjectType.PLAYER_PROJECTILE) {
        if (proj.yPos - proj.rectHeight * 0.5f > 0) {
          proj.yPos -= projectileStep
        } else {
-         projectiles.remove(proj)
+         deletedProjectiles.add(proj)
        }
      }
      if (proj.type == ObjectType.ENEMY_PROJECTILE) {
        if (proj.yPos + proj.rectHeight * 0.5f < height) {
          proj.yPos += projectileStep
        } else {
-         projectiles.remove(proj)
+         deletedProjectiles.add(proj)
        }
-     }
-   }
+      }
+    }
+    projectiles.removeAll(deletedProjectiles.toSet())
   }
 
   private fun launchPlayerProjectile() {
-    if (playerShot) {
+    if (playerShot && shotCounter == 0) {
       projectiles.add(GameUnit(ObjectType.PLAYER_PROJECTILE, player.xPos, player.yPos, 20f, 40f))
-    }
+      shotCounter = shotCounterMax
+    } else if (shotCounter > 0) {shotCounter--}
   }
 
   private fun launchEnemyProjectile() {
     for (enemy in enemies) {
-      if (Random.nextFloat() <= enemyShotChance) {
+      if (Random.nextFloat() <= enemyShotChance &&
+        projectiles.count { p -> p.type == ObjectType.ENEMY_PROJECTILE } < enemyProjectileLimit) {
         projectiles.add(GameUnit(ObjectType.ENEMY_PROJECTILE, enemy.xPos, enemy.yPos, 20f, 40f))
       }
     }
@@ -209,18 +273,6 @@ class GameSurface(context: Context, attrs: AttributeSet) : SurfaceView(context, 
                       val rectWidth: Float,
                       val rectHeight: Float)
 
-  override fun surfaceCreated(holder: SurfaceHolder) {
-    alpha = 1f
-    initEnemies()
-    initPlayer()
-    for (e in enemies) {
-      Log.d("GameSurface", "enemy: $e")
-    }
-    Log.d("GameSurface", "numOfEnemies: ${enemies.size}")
-    updateGameState()
-    Log.d("GameSurface", "drawing")
-  }
-
   private fun generateRect(gameUnit: GameUnit): RectF {
     val rect = RectF()
     val halfWidth = gameUnit.rectWidth / 2f
@@ -240,9 +292,17 @@ class GameSurface(context: Context, attrs: AttributeSet) : SurfaceView(context, 
     return RectF.intersects(r1, r2)
   }
 
+  override fun surfaceCreated(holder: SurfaceHolder) {
+    alpha = 1f
+    initPlayer()
+    initEnemies()
+    surfaceReady = true
+  }
+
   override fun surfaceChanged(holder: SurfaceHolder, format: Int, width: Int, height: Int) {
   }
 
   override fun surfaceDestroyed(holder: SurfaceHolder) {
+    surfaceReady = false
   }
 }
