@@ -4,6 +4,7 @@ import (
 	"context"
 	"os"
 	"os/signal"
+	"time"
 )
 
 func main() {
@@ -11,9 +12,11 @@ func main() {
 	input := make(chan cameraRequest)
 	cam := NewCamera(&b, input)
 
+	idChan := make(chan travelerId)
+
 	for i := range b {
 		for j := range b[i] {
-			b[i][j] = NewField(&b, input)
+			b[i][j] = NewField(input, idChan, &b, Coordinates{i, j})
 		}
 	}
 
@@ -21,29 +24,23 @@ func main() {
 	signal.Notify(sigChan, os.Interrupt)
 
 	ctx := context.Background()
-	spawnerContext, h1 := context.WithCancel(ctx)
-	cameraContext, h2 := context.WithCancel(ctx)
-	fieldContext, h3 := context.WithCancel(ctx)
+	ctx, cancel := context.WithCancel(ctx)
 
-	spawner := NewTravelerSpanwer(&b)
-
-	go func() {
-		spawner.Run(spawnerContext)
-		h2()
-	}()
-
-	for _, row := range b {
-		for _, f := range row {
-			go f.Run(fieldContext)
+	for i := range b {
+		for j := range b[i] {
+			go b[i][j].Run(ctx)
 		}
 	}
 
-	finished := make(chan struct{})
-
-	go func() { cam.Run(cameraContext); h3(); close(finished) }()
+	go cam.Run(ctx)
+	go func() {
+		for i := 1; i <= numTravelers; i++ {
+			idChan <- travelerId(i)
+			time.Sleep(time.Second * 5)
+		}
+	}()
 
 	<-sigChan
-
-	h1()
-	<-finished
+	cancel()
+	time.Sleep(time.Second)
 }

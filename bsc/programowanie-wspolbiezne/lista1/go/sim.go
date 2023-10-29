@@ -6,7 +6,6 @@ import (
 	"math"
 	"math/rand"
 	"strings"
-	"sync"
 	"time"
 )
 
@@ -16,15 +15,9 @@ const boardWidth = 10
 const boardHeight = 10
 const numTravelers = 5
 
-var emptyFieldString = strings.Repeat(" ", int(math.Ceil(math.Log10(boardWidth*boardHeight))))
-var traceFieldString = strings.Repeat("-", int(math.Ceil(math.Log10(boardWidth*boardHeight))))
-var paddingSize = int(math.Floor(math.Log10(boardWidth * boardHeight)))
-
-type cameraCommand uint
-
-const (
-	lock cameraCommand = iota + 1
-)
+var emptyFieldString = strings.Repeat(" ", int(math.Log10(numTravelers))+1)
+var traceFieldString = strings.Repeat("-", int(math.Log10(numTravelers))+1)
+var paddingSize = int(math.Floor(math.Log10(numTravelers)))
 
 type fieldCommand uint
 
@@ -32,107 +25,177 @@ const (
 	// traveler commands
 	enter fieldCommand = iota + 1
 	leave
-	insert
 	// camera commands
 	photo
 )
 
-type request[T any] struct {
-	body     T
-	response chan<- bool
-}
+type travellerCommand uint
 
-type cameraRequest request[cameraCommand]
+const (
+	travLock travellerCommand = iota + 1
+	travUnlock
+	report
+)
+
+type cameraRequest request[*traveler]
 
 type camera struct {
-	fields   *board
-	input    <-chan cameraRequest
-	bodyChan chan fieldRequestCamBody
+	board     *board
+	travelers []*traveler
+	camReq    <-chan cameraRequest
 }
 
 func NewCamera(fields *board, input <-chan cameraRequest) *camera {
 	return &camera{
-		fields:   fields,
-		input:    input,
-		bodyChan: make(chan fieldRequestCamBody),
+		board:  fields,
+		camReq: input,
 	}
 }
 
 func (c *camera) Run(ctx context.Context) {
-	ticker := time.Tick(5 * time.Second)
-
-	c.makePhoto()
+	ticker := time.NewTicker(5 * time.Second)
+	defer ticker.Stop()
+	c.makePhoto(ctx)
 
 	for {
 		select {
 		case <-ctx.Done():
 			return
-		case <-ticker:
-			c.makePhoto()
-		case req := <-c.input:
+		case <-ticker.C:
+			c.makePhoto(ctx)
+		case req := <-c.camReq:
+			trav := req.body
+			c.travelers = append(c.travelers, trav)
 			req.response <- true
 		}
 	}
 }
 
-func (c *camera) makePhoto() {
-	state := make(map[Coordinates]travelerId, boardWidth*boardHeight)
-
-	for y := 0; y < boardHeight; y++ {
-		for x := 0; x < boardWidth; x++ {
-			field := c.fields[x][y]
-			field.camInput <- fieldRequestCam{response: c.bodyChan}
-			resp := <-c.bodyChan
-			if resp.visited && resp.id == 0 {
-				state[Coordinates{x, y}] = 0
-			}
-			if resp.id > 0 {
-				state[Coordinates{x, y}] = resp.id
-			}
-		}
-	}
-	c.printBoard(state)
+type pair struct {
+	f, t Coordinates
 }
 
-func (*camera) printBoard(board map[Coordinates]travelerId) {
-	fmt.Println(strings.Repeat("-", boardWidth*(paddingSize+1)+1))
+func (c *camera) makePhoto(ctx context.Context) {
+	state := make(map[Coordinates]travelerId, boardWidth*boardHeight)
+
+	edges := make(map[pair]struct{})
+	reportChan := make(chan travelerReport)
+
+	for _, trav := range c.travelers {
+		select {
+		case <-ctx.Done():
+			return
+		case trav.Req <- travelerRequest{command: travLock}:
+		}
+	}
+	defer func() {
+		for _, trav := range c.travelers {
+			select {
+			case <-ctx.Done():
+			case trav.Req <- travelerRequest{command: travUnlock}:
+			}
+		}
+	}()
+
+	for _, trav := range c.travelers {
+		select {
+		case <-ctx.Done():
+			return
+		case trav.Req <- travelerRequest{command: report, response: reportChan}:
+			resp := <-reportChan
+			state[resp.pos] = trav.id
+			for _, v := range resp.hist {
+				edges[v] = struct{}{}
+			}
+		}
+	}
+
+	c.printBoard(state, edges)
+}
+
+func (*camera) printBoard(board map[Coordinates]travelerId, edges map[pair]struct{}) {
+	fmt.Println(strings.Repeat("-", 2*(boardWidth*(paddingSize+1)+1)))
 
 	for y := 0; y < boardHeight; y++ {
 		for x := 0; x < boardWidth; x++ {
+			// print vertex
 			val, ok := board[Coordinates{x, y}]
 			if !ok {
-				fmt.Printf("|%s", emptyFieldString)
-				continue
+				fmt.Printf("%*d", paddingSize, 0)
+			} else {
+				fmt.Printf("%*d", paddingSize, val)
 			}
-			if board[Coordinates{x, y}] == 0 {
-				fmt.Printf("|%s", strings.Repeat("-", paddingSize))
-				continue
+			// print horizontal edge
+			if _, ok := edges[pair{Coordinates{x, y}, Coordinates{x + 1, y}}]; ok {
+				fmt.Print(traceFieldString)
+			} else if _, ok := edges[pair{Coordinates{x + 1, y}, Coordinates{x, y}}]; ok {
+				fmt.Print(traceFieldString)
+			} else {
+				fmt.Printf("%s", emptyFieldString)
 			}
-			fmt.Printf("|%*d", paddingSize, val)
 		}
-		fmt.Print("|\n")
+		fmt.Print("\n")
+		// Print vertical edge
+		for i := 0; i < paddingSize+1; i++ {
+			for x := 0; x < boardWidth; x++ {
+				if _, ok := edges[pair{Coordinates{x, y}, Coordinates{x, y + 1}}]; ok {
+					fmt.Print("|")
+				} else if _, ok := edges[pair{Coordinates{x, y + 1}, Coordinates{x, y}}]; ok {
+					fmt.Print("|")
+				} else {
+					fmt.Print(" ")
+				}
+				fmt.Printf("%s", emptyFieldString)
+			}
+			fmt.Print("\n")
+		}
 	}
-	fmt.Println(strings.Repeat("-", boardWidth*(paddingSize+1)+1))
+	fmt.Println(strings.Repeat("-", 2*(boardWidth*(paddingSize+1)+1)))
 }
 
 type travelerId uint
 
+type travelerReport struct {
+	pos  Coordinates
+	hist []pair
+}
+
+type travelerRequest struct {
+	command  travellerCommand
+	response chan<- travelerReport
+}
+
 type traveler struct {
-	board    *board
-	cords    Coordinates
-	id       travelerId
-	response chan bool
+	visitedEdges []pair
+	board        *board
+	cords        Coordinates
+	id           travelerId
+	response     chan bool
+
+	Req chan travelerRequest
 }
 
 func (t *traveler) Run(ctx context.Context) {
-	ticker := time.Tick(1 * time.Second)
+	ticker := time.NewTicker(1 * time.Second)
+	defer ticker.Stop()
+	running := true
 
 	for {
 		select {
 		case <-ctx.Done():
 			return
-		case <-ticker:
+		case <-maybe[time.Time](ticker.C, running):
 			t.move()
+		case req := <-t.Req:
+			switch req.command {
+			case travLock:
+				running = false
+			case travUnlock:
+				running = true
+			case report:
+				req.response <- travelerReport{pos: t.cords, hist: t.visitedEdges}
+				t.visitedEdges = nil
+			}
 		}
 	}
 }
@@ -163,8 +226,14 @@ func (t *traveler) move() {
 
 	for _, opt := range opts {
 		field := t.board[opt[0]][opt[1]]
-		field.travInput <- fieldRequestTrav{body: fieldRequestTravBody{cm: enter, id: t.id, cords: t.cords}, response: t.response}
+		field.TravInput <- fieldRequestTrav{body: fieldRequestTravBody{cm: enter, id: t.id}, response: t.response}
 		if <-t.response {
+			// leave the previous field
+			t.board[t.cords[0]][t.cords[1]].TravInput <- fieldRequestTrav{body: fieldRequestTravBody{cm: leave}, response: t.response}
+			<-t.response
+			// update visited edges
+			t.visitedEdges = append(t.visitedEdges, pair{t.cords, opt})
+			// substitue current cords
 			t.cords = opt
 			return
 		}
@@ -173,6 +242,7 @@ func (t *traveler) move() {
 
 func NewTraveler(b *board, id travelerId, cords Coordinates) *traveler {
 	return &traveler{
+		Req:      make(chan travelerRequest),
 		board:    b,
 		cords:    cords,
 		id:       id,
@@ -181,149 +251,81 @@ func NewTraveler(b *board, id travelerId, cords Coordinates) *traveler {
 }
 
 type fieldRequestTravBody struct {
-	cm    fieldCommand
-	id    travelerId
-	cords Coordinates
+	cm fieldCommand
+	id travelerId
 }
 
 type fieldRequestTrav request[fieldRequestTravBody]
 
-type fieldRequestCamBody struct {
-	id      travelerId
-	visited bool
-}
-
-type fieldRequestCam struct {
-	response chan<- fieldRequestCamBody
-}
-
 type field struct {
-	board     *board
-	id        travelerId
-	visited   bool
-	travInput chan fieldRequestTrav
-	response  chan bool
-	camInput  chan fieldRequestCam
-	camera    chan<- cameraRequest
+	TravInput chan fieldRequestTrav
+
+	occupied bool
+	board    *board
+	cords    Coordinates
+
+	camera chan<- cameraRequest
+	idChan <-chan travelerId
 }
 
-func NewField(b *board, camera chan<- cameraRequest) *field {
+func NewField(camera chan<- cameraRequest, idChan <-chan travelerId, board *board, cords Coordinates) *field {
 	return &field{
-		board:     b,
-		travInput: make(chan fieldRequestTrav),
-		response:  make(chan bool),
-		camInput:  make(chan fieldRequestCam),
+		board:     board,
+		cords:     cords,
+		TravInput: make(chan fieldRequestTrav),
 		camera:    camera,
+		idChan:    idChan,
 	}
 }
 
 func (f *field) Run(ctx context.Context) {
+	nextSpawn := time.Now().Add(time.Duration(rand.Intn(10000)) * time.Millisecond)
+	var toSpawn *traveler
+	response := make(chan bool)
+
 	for {
 		select {
 		case <-ctx.Done():
 			return
 		// traveler sends info
-		case req := <-f.travInput:
+		case req := <-f.TravInput:
 			switch req.body.cm {
-			// he wants to enter
 			case enter:
-				// if field is locked, traveler can't enter
-				if f.id > 0 {
+				if f.occupied {
 					req.response <- false
 					continue
 				}
-				// Otherwise he can enter: start transaction
-			TransactionEntry:
-				for {
-					select {
-					// Lock onto camera channel
-					case f.camera <- cameraRequest{body: lock, response: f.response}:
-						// Wait for response - camera may be mid photo
-						<-f.response
-						// Send leave command to previous field
-						f2 := f.board[req.body.cords[0]][req.body.cords[1]]
-						f2.travInput <- fieldRequestTrav{fieldRequestTravBody{cm: leave}, f.response}
-						// Wait untils it respond - they might be mid transaction
-						<-f.response
-						// Update field state
-						f.visited = true
-						f.id = req.body.id
-						// Accept traveler
-						req.response <- true
-						break TransactionEntry
-
-					// Camera may be mid photo and requests info
-					case r := <-f.camInput:
-						r.response <- fieldRequestCamBody{id: f.id, visited: f.visited}
-					}
-				}
-			case leave:
-				f.id = 0
+				f.occupied = true
 				req.response <- true
-			case insert:
-				if f.id > 0 {
-					req.response <- false
-					continue
-				}
-			TransactionInsert:
-				for {
-					select {
-					case f.camera <- cameraRequest{body: lock, response: f.response}:
-						<-f.response
-						f.visited = true
-						f.id = req.body.id
-						req.response <- true
-						break TransactionInsert
-					case r := <-f.camInput:
-						r.response <- fieldRequestCamBody{id: 0, visited: f.visited}
-					}
-				}
+			case leave:
+				f.occupied = false
+				req.response <- true
 			}
-		case req := <-f.camInput:
-			req.response <- fieldRequestCamBody{id: f.id, visited: f.visited}
-			f.visited = false
+		case id := <-maybe[travelerId](f.idChan, !f.occupied && toSpawn == nil && nextSpawn.After(time.Now())):
+			toSpawn = NewTraveler(f.board, id, f.cords)
+			nextSpawn = time.Now().Add(time.Duration(rand.Intn(10000)) * time.Millisecond)
+		case maybe[cameraRequest](f.camera, toSpawn != nil) <- cameraRequest{toSpawn, response}:
+			if <-response {
+				go toSpawn.Run(ctx)
+				f.occupied = true
+				toSpawn = nil
+			} else {
+				panic("camera rejected traveler")
+			}
 		}
 	}
-}
-
-type travelerSpanwer struct {
-	board *board
-	id    travelerId
-	res   chan bool
-	wg    sync.WaitGroup
-}
-
-func NewTravelerSpanwer(b *board) *travelerSpanwer {
-	return &travelerSpanwer{board: b, id: 1, res: make(chan bool), wg: sync.WaitGroup{}}
-}
-
-func (t *travelerSpanwer) Run(ctx context.Context) {
-	sleepPeriod := time.Second
-
-	for {
-		select {
-		case <-time.After(sleepPeriod):
-			t.spawn(ctx)
-			sleepPeriod = time.Duration(rand.Intn(10)) * time.Second
-		case <-ctx.Done():
-			t.wg.Wait()
-			return
-		}
-	}
-
-}
-
-func (t *travelerSpanwer) spawn(ctx context.Context) {
-	randomField := Coordinates{rand.Intn(boardWidth), rand.Intn(boardHeight)}
-	traveler := NewTraveler(t.board, travelerId(t.id), randomField)
-	req := fieldRequestTrav{body: fieldRequestTravBody{cm: insert, id: traveler.id, cords: randomField}, response: t.res}
-	t.id++
-
-	t.wg.Add(1)
-
-	t.board[randomField[0]][randomField[1]].travInput <- req
-	<-t.res
-	go func() { traveler.Run(ctx); t.wg.Done() }()
 }
 
 type board [boardWidth][boardHeight]*field
+
+func maybe[T any, C interface{ <-chan T | chan<- T | chan T }](ch C, cond bool) C {
+	if cond {
+		return ch
+	}
+	return nil
+}
+
+type request[T any] struct {
+	body     T
+	response chan<- bool
+}
