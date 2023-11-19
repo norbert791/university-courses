@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"fmt"
+	"log/slog"
 	"math"
 	"math/rand"
 	"strings"
@@ -55,6 +56,7 @@ func NewCamera(fields *board, input <-chan cameraRequest) *camera {
 func (c *camera) Run(ctx context.Context) {
 	ticker := time.NewTicker(time.Duration(rand.Int63n(9)+1) * time.Second)
 	defer ticker.Stop()
+	slog.Info("taking photo")
 	c.makePhoto(ctx)
 
 	for {
@@ -62,8 +64,10 @@ func (c *camera) Run(ctx context.Context) {
 		case <-ctx.Done():
 			return
 		case <-ticker.C:
+			slog.Info("taking photo")
 			c.makePhoto(ctx)
 		case req := <-c.camReq:
+			logger.Debug(fmt.Sprintf("camera got traveler %d\n", req.body.id))
 			trav := req.body
 			c.travelers = append(c.travelers, trav)
 			req.response <- true
@@ -99,21 +103,26 @@ func (c *camera) makePhoto(ctx context.Context) {
 		}
 	}()
 
+	stillLiving := make([]*traveler, 0, len(c.travelers))
+
 	for _, trav := range c.travelers {
 		select {
 		case <-ctx.Done():
 			return
 		case trav.Req <- travelerRequest{command: report, response: reportChan}:
 			resp := <-reportChan
+			// non-normal travelers are have empty history
+			for _, v := range resp.hist {
+				edges[v] = struct{}{}
+			}
 			if !resp.alive {
 				continue
 			}
+			stillLiving = append(stillLiving, trav)
+
 			switch resp.travType {
 			case TravelerTypeNormal:
 				state[resp.pos] = trav.id
-				for _, v := range resp.hist {
-					edges[v] = struct{}{}
-				}
 			case TravelerTypeWild:
 				wildLocators[resp.pos] = struct{}{}
 			case TravelerTypeKiller:
@@ -121,6 +130,7 @@ func (c *camera) makePhoto(ctx context.Context) {
 			}
 		}
 	}
+	c.travelers = stillLiving
 
 	c.printBoard(state, edges, wildLocators, killerLocators)
 }
@@ -203,12 +213,12 @@ type traveler struct {
 }
 
 func (t *traveler) Run(ctx context.Context) {
-	ticker := time.NewTicker(time.Duration(rand.Int63n(9000)+1000) * time.Millisecond)
+	var tickerChan <-chan time.Time
 	// travelers thare are not normal will stop immediately
 	if t.travType == TravelerTypeNormal {
+		ticker := time.NewTicker(time.Duration(rand.Int63n(9000)+1000) * time.Millisecond)
+		tickerChan = ticker.C
 		defer ticker.Stop()
-	} else {
-		ticker.Stop()
 	}
 	running := true
 
@@ -222,7 +232,7 @@ func (t *traveler) Run(ctx context.Context) {
 			<-t.response
 		case <-ctx.Done():
 			return
-		case <-maybe[time.Time](ticker.C, running):
+		case <-maybe[time.Time](tickerChan, running):
 			t.move()
 		case req := <-t.Req:
 			switch req.command {
@@ -335,22 +345,28 @@ func NewField(camera chan<- cameraRequest, idChan <-chan travelerId, board *boar
 
 func (f *field) Run(ctx context.Context) {
 	nextSpawn := time.Now().Add(time.Duration(rand.Intn(10000)) * time.Millisecond)
-	nextWeirdSpawn := time.After(time.Duration(rand.Intn(10000)) * time.Millisecond)
+	nextWeirdSpawn := time.NewTicker(time.Duration(rand.Intn(39_000)+1_000) * time.Millisecond)
+	defer nextWeirdSpawn.Stop()
 	var toSpawn *traveler
 	response := make(chan bool)
 	expirationChan := make(<-chan time.Time)
+	var killChan chan<- struct{}
+	killerPresent := false
 
 	for {
 		select {
 		case <-ctx.Done():
 			return
 		// traveler sends info
-		case <-expirationChan:
+		case <-maybe[time.Time](expirationChan, killChan != nil):
+			logger.Info(fmt.Sprintf("Wild or killer at %+v expired", f.cords))
 			expirationChan = nil
-			close(toSpawn.dead)
+			close(killChan)
 			toSpawn = nil
 			nextSpawn = time.Now().Add(time.Duration(rand.Intn(10000)) * time.Millisecond)
 			f.occupied = false
+			killChan = nil
+			killerPresent = false
 		case req := <-f.TravInput:
 			switch req.body.cm {
 			case enter:
@@ -358,46 +374,51 @@ func (f *field) Run(ctx context.Context) {
 					req.response <- false
 					continue
 				}
-				if toSpawn != nil && toSpawn.travType == TravelerTypeKiller {
-					close(toSpawn.dead)
+				if killerPresent {
+					logger.Info(fmt.Sprintf("killer at %+v slays traveler %d", f.cords, req.body.id))
+					close(killChan)
 					close(req.body.dead)
 					f.recycleId <- req.body.id
 					expirationChan = nil
-					toSpawn = nil
-					continue
+					killerPresent = false
+					killChan = nil
+				} else {
+					f.occupied = true
 				}
-				f.occupied = true
 				req.response <- true
 			case leave:
 				f.occupied = false
 				req.response <- true
 			}
-		case <-maybe[time.Time](nextWeirdSpawn, toSpawn == nil && !f.occupied):
+		case <-maybe[time.Time](nextWeirdSpawn.C, !f.occupied && toSpawn == nil):
 			flip := rand.Float32()
-			if flip < 0.5 {
+			if flip < 0.05 {
 				toSpawn = NewTraveler(f.board, 0, f.cords, TravelerTypeWild)
-			} else {
+				logger.Info(fmt.Sprintf("spawning wild at %+v", f.cords))
+			} else if flip < 0.2 {
 				toSpawn = NewTraveler(f.board, 0, f.cords, TravelerTypeKiller)
+				logger.Info(fmt.Sprintf("spawning killer at %+v", f.cords))
 			}
-			f.occupied = true
 		case id := <-maybe[travelerId](f.idChan, !f.occupied && toSpawn == nil && nextSpawn.After(time.Now())):
+			logger.Info(fmt.Sprintf("spawning traveler %d\n", id))
 			toSpawn = NewTraveler(f.board, id, f.cords, TravelerTypeNormal)
+		case maybe[cameraRequest](f.camera, toSpawn != nil && !f.occupied) <- cameraRequest{toSpawn, response}:
+			logger.Info(fmt.Sprintf("sending traveler %d to camera\n", toSpawn.id))
 			f.occupied = true
-		case maybe[cameraRequest](f.camera, toSpawn != nil) <- cameraRequest{toSpawn, response}:
+
 			if <-response {
-				spawned := toSpawn
 				switch toSpawn.travType {
 				case TravelerTypeNormal:
-					toSpawn = nil
 					nextSpawn = time.Now().Add(time.Duration(rand.Intn(10000)) * time.Millisecond)
 				case TravelerTypeKiller:
-					f.occupied = false
+					killerPresent = true
 					fallthrough
 				case TravelerTypeWild:
-					temp := time.After(time.Duration(rand.Int63n(29000)+1000) * time.Millisecond)
-					expirationChan = temp
+					killChan = toSpawn.dead
+					expirationChan = time.After(time.Duration(rand.Int63n(29_000)+1000) * time.Millisecond)
 				}
-				go spawned.Run(ctx)
+				go toSpawn.Run(ctx)
+				toSpawn = nil
 			} else {
 				panic("camera rejected traveler")
 			}

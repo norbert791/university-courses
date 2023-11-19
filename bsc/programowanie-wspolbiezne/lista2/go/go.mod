@@ -1,3 +1,3 @@
-module lista1
+module lista2
 
 go 1.18

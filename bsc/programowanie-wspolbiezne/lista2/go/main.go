@@ -2,12 +2,22 @@ package main
 
 import (
 	"context"
+	"log/slog"
 	"os"
 	"os/signal"
 	"time"
 )
 
+var logger *slog.Logger
+
 func main() {
+	loggerFile, err := os.Create("log.txt")
+	if err != nil {
+		panic(err)
+	}
+	defer loggerFile.Close()
+	logger = slog.New(slog.NewTextHandler(loggerFile, nil))
+
 	b := board{}
 	input := make(chan cameraRequest)
 	cam := NewCamera(&b, input)
@@ -35,16 +45,19 @@ func main() {
 
 	go cam.Run(ctx)
 	go func() {
-		idList := make([]travelerId, numTravelers)
-		for i := travelerId(1); i <= numTravelers; i++ {
+		idList := make([]travelerId, 0, numTravelers)
+		for i := travelerId(2); i <= numTravelers; i++ {
 			idList = append(idList, i)
 		}
 		ticker := time.NewTicker(time.Second * 5)
 		defer ticker.Stop()
 		ready := true
-		var nextId travelerId
+		nextId := travelerId(1)
 
 		for {
+			if nextId == 0 {
+				panic("nextId is 0")
+			}
 			select {
 			case <-ctx.Done():
 				return
