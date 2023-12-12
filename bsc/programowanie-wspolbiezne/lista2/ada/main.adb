@@ -30,12 +30,14 @@ procedure Main is
        (Index_Type => Natural, Element_Type => Position);
 
     type Traveler_Report is record
-        Hist : Move_History.Vector;
-        Pos  : Position;
-        Dead : Boolean;
+        Hist    : Move_History.Vector;
+        Pos     : Position;
+        Dead    : Boolean;
+        Running : Boolean;
     end record;
 
-    procedure Move (Old_Pos : Position; New_Pos : out Position);
+    procedure Move
+       (Old_Pos : Position; New_Pos : out Position; Dead : out Boolean);
 
     task type Special is
         entry Start (Pos : Position);
@@ -60,7 +62,6 @@ procedure Main is
     end Traveler;
 
     task Camera is
-        entry Traveler_Start (Id : Traveler_Id);
     end Camera;
 
     task Id_Manager is
@@ -68,24 +69,31 @@ procedure Main is
         entry Release_Id (Id : Traveler_Id);
     end Id_Manager;
 
-    task InitFields;
+    task Init;
 
     Board     : array (Board_Width, Board_Heigth) of Field;
     Travelers : array (Traveler_Id_Index) of Traveler;
     Specials  : array (Board_Width, Board_Heigth) of Special;
 
     task body Special is
-        Locked    : Boolean               := True;
-        Spec_Type : Optional_Special_Type := No_Special;
-        Pos       : Position;
-        Dead      : Boolean;
+        Locked     : Boolean               := False;
+        Spec_Type  : Optional_Special_Type := No_Special;
+        Curr_Pos   : Position;
+        Dead       : Boolean               := False;
+        Start_Time : Ada.Calendar.Time     := Ada.Calendar.Clock;
+        use Ada.Calendar;
     begin
         accept Start (Pos : Position) do
-            Pos := Pos;
+            Curr_Pos := Pos;
         end Start;
-
         loop
-            if Dead then
+            if not Locked and Spec_Type /= No_Special and
+               Start_Time + Duration (15.0) < Ada.Calendar.Clock
+            then
+                Spec_Type := No_Special;
+                Board (Curr_Pos.X, Curr_Pos.Y).Clear;
+            end if;
+            if Dead and not Locked then
                 Spec_Type := No_Special;
             end if;
             select when not Locked =>
@@ -106,17 +114,17 @@ procedure Main is
                 end Status;
             or when not Locked and Spec_Type = No_Special =>
                 accept Run (spec : in Special_Type) do
-                    Spec_Type := spec;
+                    Spec_Type  := spec;
+                    Dead       := False;
+                    Start_Time := Ada.Calendar.Clock;
                 end Run;
-            or when not Locked and Spec_Type /= No_Special =>
-                delay (15.0);
-                Spec_Type := No_Special;
-                Board (Pos.X, Pos.Y).Clear;
+            or
+                delay 15.0;
             end select;
         end loop;
     end Special;
 
-    task body InitFields is
+    task body Init is
         Pos : Position;
     begin
         for I in Board_Width'Range loop
@@ -124,9 +132,10 @@ procedure Main is
                 Pos.X := I;
                 Pos.Y := J;
                 Board (I, J).Start (Pos);
+                Specials (I, J).Start (Pos);
             end loop;
         end loop;
-    end InitFields;
+    end Init;
 
     task body Field is
         use Ada.Calendar;
@@ -135,10 +144,10 @@ procedure Main is
         Pos      : Position;
         New_Id   : Traveler_Id           := 0;
         Gen      : Ada.Numerics.Float_Random.Generator;
-        Dist     : Ada.Numerics.Float_Random.Uniformly_Distributed;
-        Flip     : Float;
+        Flip     : Ada.Numerics.Float_Random.Uniformly_Distributed;
         Status   : Optional_Special_Type := No_Special;
     begin
+        Ada.Numerics.Float_Random.Reset (Gen);
         accept Start (This_Pos : Position) do
             Pos := This_Pos;
         end Start;
@@ -146,30 +155,46 @@ procedure Main is
             select when Occupied =>
                 accept Clear do
                     Occupied := False;
+                    Status   := No_Special;
                 end Clear;
             or
                 accept Put (Ok : out Boolean; Die : out Boolean) do
+                    Ada.Text_IO.Put_Line
+                       ("Field " & Pos'Image & " put called");
+                    Die := False;
+                    Ada.Text_IO.Put_Line
+                       ("Field " & Pos'Image & " put status");
                     Specials (Pos.X, Pos.Y).Status (Status);
+                    Ada.Text_IO.Put_Line
+                       ("Field " & Pos'Image & " put status ended");
                     if Status = Killer then
                         Ok := True;
                         Specials (Pos.X, Pos.Y).Die;
-                        Die := True;
+                        Die    := True;
+                        Status := No_Special;
                     elsif Occupied then
                         Ok := False;
                     else
                         Occupied := True;
                         Ok       := True;
                     end if;
+                    Ada.Text_IO.Put_Line ("Field " & Pos'Image & " put ended");
                 end Put;
             or
-                delay (8.0);
-                Flip := Dist (Gen);
+                delay 8.0;
+                Flip := Ada.Numerics.Float_Random.Random (Gen);
                 if not Occupied and Flip < 0.1 then
+                    --  Ada.Text_IO.Put_Line ("Killer started at " & Pos'Image);
                     Specials (Pos.X, Pos.Y).Run (spec => Killer);
                 elsif not Occupied and Flip < 0.2 then
+                    --  Ada.Text_IO.Put_Line ("Wild started at " & Pos'Image);
                     Specials (Pos.X, Pos.Y).Run (spec => Wild);
                 elsif not Occupied and New_Id = 0 then
+                    --  Ada.Text_IO.Put_Line ("Traveler req at " & Pos'Image);
                     Id_Manager.Get_Id (New_Id);
+                    --  Ada.Text_IO.Put_Line
+                    --     ("Traveler req at " & Pos'Image & " result: " &
+                    --      New_Id'Image);
                     if New_Id /= 0 then
                         Travelers (New_Id).Run
                            (Id => New_Id, X => Pos.X, Y => Pos.Y);
@@ -184,13 +209,19 @@ procedure Main is
     task body Traveler is
         Curr_Pos : Position;
         New_Pos  : Position;
-        Id_Priv  : Traveler_Id;
-        Locked   : Boolean := True;
+        Id_Priv  : Traveler_Id := 0;
+        Locked   : Boolean     := False;
         Hist     : Move_History.Vector;
-        Dead     : Boolean := False;
+        Dead     : Boolean     := True;
+        Running  : Boolean     := False;
     begin
-        while Locked loop
-            select
+        loop
+            select when Dead and not Locked and Running =>
+                delay 0.1;
+                Ada.Text_IO.Put_Line ("Traveler " & Id_Priv'Image & " died");
+                Id_Manager.Release_Id (Id_Priv);
+                Running := False;
+            or when not Locked and not Running =>
                 accept Run
                    (Id : Traveler_Id; X : Board_Width; Y : Board_Heigth)
                 do
@@ -198,15 +229,11 @@ procedure Main is
                     Curr_Pos.Y := Y;
                     Id_Priv    := Id;
                     Locked     := False;
+                    Hist.Append (Curr_Pos);
+                    Dead    := False;
+                    Running := True;
                 end Run;
-            end select;
-        end loop;
-
-        Hist.Append (Curr_Pos);
-        Camera.Traveler_Start (Id => Id_Priv);
-
-        loop
-            select when not Locked =>
+            or when not Locked =>
                 accept Lock do
                     Locked := True;
                 end Lock;
@@ -214,16 +241,24 @@ procedure Main is
                 accept Unlock do
                     Locked := False;
                 end Unlock;
-            or when Locked =>
+            or
                 accept Get_Report (Report : out Traveler_Report) do
                     Report.Pos  := Curr_Pos;
                     Report.Hist := Hist;
+                    Report.Dead := Dead;
                     Hist.Clear;
                     Hist.Append (Curr_Pos);
                 end Get_Report;
-            or when not Locked =>
+            or when not Locked and Running =>
                 delay 1.0;
-                Move (Old_Pos => Curr_Pos, New_Pos => New_Pos);
+                Ada.Text_IO.Put_Line
+                   ("Traveler " & Id_Priv'Image & " at " & Curr_Pos'Image &
+                    " moving ");
+                Move (Old_Pos => Curr_Pos, New_Pos => New_Pos, Dead => Dead);
+                Ada.Text_IO.Put_Line
+                   ("Traveler " & Id_Priv'Image & " at new field" &
+                    Curr_Pos'Image & " and " &
+                    (if Dead then "dead" else "alive"));
                 if New_Pos /= Curr_Pos then
                     Board (Curr_Pos.X, Curr_Pos.Y).Clear;
                     Curr_Pos := New_Pos;
@@ -249,26 +284,35 @@ procedure Main is
         loop
             Current_Time := Ada.Calendar.Clock;
             Ready        := Previous_Time + Duration (3.0) < Current_Time;
-            accept Get_Id (Id : out Traveler_Id) do
-                Id := 0;
-                for I in Traveler_Id_Index'Range loop
-                    if Available_Ids (I) then
-                        Id := Traveler_Id (I);
-                        exit;
-                    end if;
-                end loop;
-            end Get_Id;
+            --  Ada.Text_IO.Put_Line ("Ready: " & Ready'Image);
+            select when Ready =>
+                accept Get_Id (Id : out Traveler_Id) do
+                    Id := 0;
+                    iterate_ids :
+                    for I in Traveler_Id_Index'Range loop
+                        if Available_Ids (I) then
+                            Id                := Traveler_Id (I);
+                            Available_Ids (I) := False;
+                            Previous_Time     := Current_Time;
+                            --  Ada.Text_IO.Put_Line ("Id " & Id'Image & " taken");
+                            exit iterate_ids;
+                        end if;
+                    end loop iterate_ids;
+                end Get_Id;
+            or
+                accept Release_Id (Id : Traveler_Id) do
+                    Available_Ids (Id) := True;
+                end Release_Id;
+            or
+                delay 3.0;
+            end select;
         end loop;
 
     end Id_Manager;
 
     task body Camera is
-        Started_Travelers : array (Traveler_Id_Index) of Boolean         :=
-           (others => False);
-        Wild_Travelers    : array (Board_Width, Board_Heigth) of Boolean :=
-           (others => False);
-        Killers           : array (Board_Width, Board_Heigth) of Boolean :=
-           (others => False);
+        Specials_Status :
+           array (Board_Width, Board_Heigth) of Optional_Special_Type;
 
         procedure Make_Photo is
             type Pair is record
@@ -301,14 +345,32 @@ procedure Main is
 
             Start, Fin : Natural := 0;
         begin
-            for I in Travelers'Range loop
-                if Started_Travelers (I) then
-                    Travelers (I).Lock;
-                end if;
+            for I in Board_Heigth'Range loop
+                for J in Board_Width'Range loop
+                    Specials_Status (J, I) := No_Special;
+                end loop;
             end loop;
+            Ada.Text_IO.Put_Line ("Locking travelers");
             for I in Travelers'Range loop
-                if Started_Travelers (I) then
-                    Travelers (I).Get_Report (Report);
+                Ada.Text_IO.Put_Line ("Locking traveler #" & I'Image);
+                Travelers (I).Lock;
+            end loop;
+            Ada.Text_IO.Put_Line ("Locking Specials");
+            for I in Board_Heigth'Range loop
+                for J in Board_Width'Range loop
+                    Specials (J, I).Lock;
+                end loop;
+            end loop;
+            Ada.Text_IO.Put_Line ("Specials' status");
+            for I in Board_Heigth'Range loop
+                for J in Board_Width'Range loop
+                    Specials (J, I).Status (Specials_Status (J, I));
+                end loop;
+            end loop;
+
+            for I in Travelers'Range loop
+                Travelers (I).Get_Report (Report);
+                if Report.Running then
                     Start := 0;
                     Fin   := Natural (Report.Hist.Length);
                     while Start + 1 < Fin loop
@@ -317,6 +379,9 @@ procedure Main is
                              T => Report.Hist (Start + 1)));
                         Start := Start + 1;
                     end loop;
+                    if not Report.Dead then
+                        Verts.Insert (Report.Pos, I);
+                    end if;
                     Verts.Insert (Report.Pos, I);
                 end if;
             end loop;
@@ -329,6 +394,10 @@ procedure Main is
                     if Verts.Contains (Key => Pos) then
                         Id := Verts (Pos);
                         Ada.Text_IO.Put (Id'Image);
+                    elsif Specials_Status (J, I) = Killer then
+                        Ada.Text_IO.Put ("*");
+                    elsif Specials_Status (J, I) = Wild then
+                        Ada.Text_IO.Put ("#");
                     else
                         Ada.Text_IO.Put ("0");
                     end if;
@@ -360,27 +429,28 @@ procedure Main is
             Ada.Text_IO.Put_Line ("---------------------------------");
 
             for I in Travelers'Range loop
-                if Started_Travelers (I) then
-                    Travelers (I).Unlock;
-                end if;
+                Travelers (I).Unlock;
             end loop;
+
+            for I in Board_Heigth'Range loop
+                for J in Board_Width'Range loop
+                    Specials (J, I).Unlock;
+                end loop;
+            end loop;
+
             delay (5.0);
         end Make_Photo;
     begin
         Make_Photo;
         loop
-            select
-                accept Traveler_Start (Id : Traveler_Id) do
-                    Started_Travelers (Id) := True;
-                end Traveler_Start;
-            or
-                delay 2.0;
-                Make_Photo;
-            end select;
+            delay 2.0;
+            Make_Photo;
         end loop;
     end Camera;
 
-    procedure Move (Old_Pos : Position; New_Pos : out Position) is
+    procedure Move
+       (Old_Pos : Position; New_Pos : out Position; Dead : out Boolean)
+    is
         type Pos_Arr_Index is range 0 .. 4;
         subtype Pos_Arr_Valid_Index is
            Pos_Arr_Index range Pos_Arr_Index'First .. Pos_Arr_Index'Last - 1;
@@ -396,6 +466,8 @@ procedure Main is
         Ok        : Boolean       := False;
 
     begin
+        Random.Reset (Rng);
+        Dead    := False;
         New_Pos := Old_Pos;
         if New_Pos.X < Board_Width'Last then
             Pos           := Old_Pos;
@@ -446,7 +518,7 @@ procedure Main is
 
         while It < Limit loop
             Pos := Pos_V (It);
-            Board (Pos.X, Pos.Y).Put (Ok);
+            Board (Pos.X, Pos.Y).Put (Ok, Dead);
             if Ok then
                 New_Pos := Pos;
                 exit;
