@@ -42,8 +42,9 @@ if __name__ == "__main__":
 
     data.insert(1, "recommendation", 0.0)
 
-    for i in range(len(result)):
-        data.at[i, "recommendation"] = result[i]
+    data["recommendation"] = data.apply(
+        lambda row: result[int(row["movieId"] - 1)], axis=1
+    )
 
     data = data[["title", "recommendation"]]
     data.sort_values(by="recommendation", ascending=False, inplace=True)
