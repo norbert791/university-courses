@@ -24,10 +24,10 @@ if __name__ == "__main__":
 
     # Wektor z zadania
     my_ratings = zeros((9018, 1))
-    my_ratings[2571] = 5  # patrz movies.csv  2571 - Matrix
-    my_ratings[32] = 4  # 32 - Twelve Monkeys
-    my_ratings[260] = 5  # 260 - Star Wars IV
-    my_ratings[1097] = 4
+    my_ratings[2571 - 1] = 5  # patrz movies.csv  2571 - Matrix
+    my_ratings[32 - 1] = 4  # 32 - Twelve Monkeys
+    my_ratings[260 - 1] = 5  # 260 - Star Wars IV
+    my_ratings[1097 - 1] = 4
     my_ratings_norm = my_ratings / linalg.norm(my_ratings)
 
     # Obliczenie rekomendacji
