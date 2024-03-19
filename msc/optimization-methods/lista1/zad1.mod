@@ -1,3 +1,4 @@
+// author: Norbert Jaśniewicz
 param n;
 
 set I := 1..n;
