@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
 
+# author: Norbert Jaśniewicz
+
 from pandas import read_csv
 
 if __name__ == "__main__":
