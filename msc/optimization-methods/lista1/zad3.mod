@@ -1,125 +1,113 @@
+/* author Norbert Jaśniewicz*/
 
-set Materials;
-set FirstClassProducts;
-set SecondClassProducts;
+set Materials := 1..3;
+set FirstClassProducts := {'A', 'B'};
+set SecondClassProducts := {'C', 'D'};
 set Products := FirstClassProducts union SecondClassProducts;
 
+param minBuy{Materials} >= 0;
+param maxBuy{Materials} >= 0;
 
-/* Params describing recipies for 1st class products */
-param MaterialMinFirst{p in FirstClassProducts, m in Materials} >= 0;
-param MaterialMaxFirst{p in FirstClassProducts, m in Materials} <= 1;
-param WasteRatio{p in FirstClassProducts, m in Materials} >= 0;
+param value{Products} >=0;
+param price{Materials} >=0;
+param wasteCost{Materials, FirstClassProducts};
+param wasteRatio{Materials, FirstClassProducts} >= 0, <= 1;
 
-/* Params describing recipies for 2nd class products */
-param MaterialMinSecond{p in SecondClassProducts, m in Materials} >= 0;
-param MaterialMaxSecond{p in SecondClassProducts, m in Materials} <= 1;
-param WasteMinSecond{p in SecondClassProducts, m in Materials} >= 0;
-param WasteMaxSecond{p in SecondClassProducts, m in Materials} <= 1;
+var materialUsed{Materials, Products} >= 0;
+var wasteProduced{Materials, FirstClassProducts} >= 0;
+var wasteUsed {Materials, SecondClassProducts} >= 0;
+var wasteDisposed {Materials, FirstClassProducts} >= 0;
 
-/* Params describing costs and values */
-param MaterialCost{m in Materials} >= 0;
-param MaterialMinBuy{m in Materials} >= 0;
-param MaterialMaxBuy{m in Materials} >= 0;
-param WasteCost{p in Products, m in Materials} >= 0;
-param ProductValue{p in Products} >= 0;
+s.t. MaterialMin {m in Materials}:
+  sum{p in Products} materialUsed[m,p] >= minBuy[m];
+s.t. MaterialMax {m in Materials}:
+  sum{ p in Products} materialUsed[m,p] <= maxBuy[m];
 
-/* Decision variables */
-var MaterialsFirstUsed{m in Materials, p in Products} >= 0;
-var MaterialsSecondUsed{m in Materials, p in Products} >= 0;
-var WasteUsed{m in Materials, p in Products} >= 0;
-var WasteUtilized{m in Materials} >= 0;
+s.t. BlueprintA1:
+  materialUsed[1,'A'] >= 0.2 * sum{m in Materials} materialUsed[m,'A'];
+s.t. BlueprintA2:
+  materialUsed[2,'A'] >= 0.4 * sum{m in Materials} materialUsed[m,'A'];
+s.t. BlueprintA3:
+  materialUsed[3,'A'] <= 0.1 * sum{m in Materials} materialUsed[m,'A'];
 
-/* Objective function */
+s.t. BlueprintB1:
+  materialUsed[1,'A'] >= 0.1 * sum{m in Materials} materialUsed[m,'A'];
+s.t. BlueprintB2:
+  materialUsed[2,'B'] <= 0.3 * sum{m in Materials} materialUsed[m,'A'];
 
-maximize TotalProfit: 
-    (sum{p in FirstClassProducts}  sum{m in Materials} (1-WasteRatio[p, m]) * MaterialsFirstUsed[m,p] * ProductValue[p])
-  + sum{p in SecondClassProducts} (sum{m in Materials} (MaterialsSecondUsed[m,p] + WasteUsed[p, m]) * ProductValue[p])
-  - sum{m in Materials, p in FirstClassProducts} MaterialsFirstUsed[m,p] * MaterialCost[m]
-  - sum{m in Materials, p in SecondClassProducts} MaterialsSecondUsed[m,p] * MaterialCost[m]
-  - sum{m in Materials} (WasteUtilized[m] * WasteCost[m]);
+s.t. BlueprintC1:
+  materialUsed[1,'C'] = 0.2 * ((sum{m in Materials} wasteUsed[m,'C']) + materialUsed[1,'C']);
+s.t. BlueprintC2:
+  materialUsed[2,'C'] = 0;
+s.t. BlueprintC3:
+  materialUsed[3,'C'] = 0;
 
-/* Ratios in First class products' recipies */
-s.t. MaterialMinFirstTotal{p in FirstClassProducts, m in Materials}:
-  MaterialsFirstUsed[m,p] >= MaterialMinFirst[m, p] * sum{n in Materials} MaterialsFirstUsed[n,p];
+s.t. BlueprintD1:
+  materialUsed[2,'D'] = 0.3 * ((sum{m in Materials} wasteUsed[m,'D']) + materialUsed[2,'D']);
+s.t. BlueprintD2:
+  materialUsed[1,'D'] = 0;
+s.t. BlueprintD3:
+  materialUsed[3,'D'] = 0;
 
-s.t. MaterialMaxFirstTotal{p in FirstClassProducts, m in Materials}:
-  MaterialsFirstUsed[m,p] <= MaterialMaxFirst[p,m] * sum{n in Materials} MaterialsFirstUsed[n,p];
+s.t. WasteUsedC{m in Materials}:
+  wasteUsed[m,'C'] + wasteDisposed[m, 'A'] = wasteProduced[m,'A'];
+s.t. WasteUsedD{m in Materials}:
+  wasteUsed[m,'D'] + wasteDisposed[m, 'B'] = wasteProduced[m,'B'];
 
-/* Ratios in Second class products' recipies */
-s.t. MaterialMinSecondTotal{p in SecondClassProducts, m in Materials}:
-  MaterialsSecondUsed[m,p] >= MaterialMinSecond[m, p] * sum{n in Materials} (MaterialsSecondUsed[n,p] + WasteUsed[n,p]);
+s.t. Waste{m in Materials, p in FirstClassProducts}:
+  wasteProduced[m,p] = wasteRatio[m,p] * materialUsed[m,p];
 
-s.t. MaterialMaxSecondTotal{p in SecondClassProducts, m in Materials}:
-  MaterialsSecondUsed[m,p] <= MaterialMaxSecond[p,m] * sum{n in Materials} (MaterialsSecondUsed[n,p] + WasteUsed[n,p]);
-
-/* Material limits */
-s.t. MaterialMin{m in Materials}:
-  sum{p in Products} (MaterialsFirstUsed[m, p] + MaterialsSecondUsed[m, p]) >= MaterialMinBuy[m];
-
-s.t. MaterialMax{m in Materials}:
-  sum{p in Products} (MaterialsFirstUsed[m, p] + MaterialsSecondUsed[m, p]) <= MaterialMaxBuy[m];
-
-/* Waste limits */
-
-s.t. WasteLimits{m in Materials}:
-  (sum{p in Products} WasteUsed[p,m]) + WasteUtilized[m] = sum{p in Products} (WasteRatio[p, m] * MaterialsFirstUsed[m,p]);
+maximize TotalValue:
+  sum{p in FirstClassProducts} (value[p] * sum{m in Materials} (materialUsed[m,p] * (1 - wasteRatio[m,p]))) +
+  sum{p in SecondClassProducts} (value[p] * (sum{m in Materials} (materialUsed[m,p] + wasteUsed[m,p]))) -
+  sum{p in FirstClassProducts} (value[p] * sum{m in Materials} wasteDisposed[m,p]) -
+  sum{m in Materials, p in FirstClassProducts} wasteCost[m,p] * wasteDisposed[m,p] -
+  sum{m in Materials, p in Products} price[m] * materialUsed[m,p];
 
 solve;
 
+display materialUsed;
+display TotalValue;
+display wasteUsed;
+display wasteDisposed;
+
 data;
 
-set Materials := 1..3;
-set FirstClassProducts := A,B;
-set SecondClassProducts := C,D;
+param minBuy :=
+1 1000
+2 2000
+3 3000;
 
-param MaterialMinFirst :=
-  A 1 0.2
-  A 2 0.4
-  A 3 0.0
-  B 1 0.1
-  B 2 0.0
-  B 3 0.0;
+param maxBuy :=
+1 6000
+2 5000
+3 7000;
 
-param MaterialMaxFirst :=
-  A 1 1.0
-  A 2 1.0
-  A 3 0.1
-  B 1 1.0
-  B 2 1.0
-  B 3 0.3;
+param value :=
+'A' 3
+'B' 2.5
+'C' 0.6
+'D' 0.5;
 
-param ProductValue  :=
-  A 3.0
-  B 2.5
-  C 0.6
-  D 0.5;
+param price :=
+1 2.1
+2 1.6
+3 1.0;
 
-param MaterialMinBuy :=
-  1 2000
-  2 3000
-  3 4000;
+param wasteRatio :=
+1 'A' 0.1
+1 'B' 0.2
+2 'A' 0.2
+2 'B' 0.2
+3 'A' 0.4
+3 'B' 0.5;
 
-param MaterialMaxBuy :=
-  1 6000
-  2 6000
-  3 7000;
-
-param MaterialCost :=
-  1 2.1
-  2 1.6
-  3 1.0;
-
-param WasteRatio :=
-  A 1 0.1
-  A 2 0.2
-  A 3 0.4
-  B 1 0.2
-  B 2 0.2
-  B 3 0.5;
-
-param WasteCost :=
-  1 0.1
-  2 0.2
-  3 0.3;
+param wasteCost :=
+1 'A' 0.1
+1 'B' 0.05
+2 'A' 0.1
+2 'B' 0.05
+3 'A' 0.2
+3 'B' 0.4;
 
 end;
