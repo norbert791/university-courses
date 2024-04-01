@@ -25,7 +25,7 @@ s.t. GroupChoice{s in Subject}:
 
 s.t. NoConflicts{(s1, g1, s2, g2) in conflictingGroups}:
     chosenGroup[s1, g1] + chosenGroup[s2, g2] <= 1;
-
+ 
 s.t. MaxDaily{w in WeekDays}:
     sum{g in GroupNum, s in Subject: groupDay[s, g] = w} chosenGroup[s, g] <= 4;
 
@@ -44,30 +44,36 @@ maximize TotalGrade:
 
 solve;
 
+display chosenGroup;
+
 data;
 
-param groupStart : 'Algebra' 'Analysis' 'Physics' 'Mineral Chemistry' 'Organic Chemistry' :=
-1 13 13 8 9 9
-2 10 10 10 8 10.5
-3 10 11 15 13 11
-4 11 8 17 13 13;
+param groupStart : 1 2 3 4 :=
+'Algebra' 13 10 10 11
+'Analysis' 13 10 11 8
+'Physics' 8 10 15 17
+'Mineral Chemistry' 9 8 13 13
+'Organic Chemistry' 9 10.5 11 13;
 
-param groupFinish : 'Algebra' 'Analysis' 'Physics' 'Mineral Chemistry' 'Organic Chemistry' :=
-1 15 15 11 10 10.5
-2 12 12 13 10 12
-3 12 13 18 15 12.5
-4 13 10 20 15 14.5;
+param groupFinish : 1 2 3 4 :=
+'Algebra' 15 12 12 13
+'Analysis' 15 12 13 10
+'Physics' 11 13 18 20
+'Mineral Chemistry' 10 10 15 15
+'Organic Chemistry' 10.5 12 12.5 14.5;
 
-param groupDay : 'Algebra' 'Analysis' 'Physics' 'Mineral Chemistry' 'Organic Chemistry' :=
-1 'Monday' 'Monday' 'Tuesday' 'Monday' 'Monday'
-2 'Tuesday' 'Tuesday' 'Tuesday' 'Monday' 'Monday'
-3 'Wednesday' 'Wednesday' 'Thursday' 'Thursday' 'Friday'
-4 'Wednesday' 'Thursday' 'Thursday' 'Friday' 'Friday';
+param groupDay : 1 2 3 4 :=
+'Algebra' 'Monday' 'Tuesday' 'Wednesday' 'Wednesday'
+'Analysis' 'Monday' 'Tuesday' 'Wednesday' 'Thursday'
+'Physics' 'Tuesday' 'Tuesday' 'Thursday' 'Thursday'
+'Mineral Chemistry' 'Monday' 'Monday' 'Thursday' 'Friday'
+'Organic Chemistry' 'Monday' 'Monday' 'Friday' 'Friday';
 
-param groupGrade : 'Algebra' 'Analysis' 'Physics' 'Mineral Chemistry' 'Organic Chemistry' :=
-1 5 4 3 10 0
-2 4 4 5 10 5
-3 10 5 7 7 3
-4 5 6 8 5 4;
+param groupGrade : 1 2 3 4 :=
+'Algebra' 5 4 10 5
+'Analysis' 4 4 5 6
+'Physics' 3 10 7 8
+'Mineral Chemistry' 10 10 7 5
+'Organic Chemistry' 0 5 3 4;
 
 end;
