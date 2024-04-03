@@ -15,11 +15,14 @@ minimize obj: sum{i in cities, j in cities} (moveStandard[i, j] + moveVIP[i, j] 
 
 s.t. enoughStandard{i in cities}: sum{j in cities} (moveStandard[j, i] + moveVIP[j, i]) - sum{j in cities} (moveStandard[i, j] + moveVIP[i, j]) + numOfStandard[i] + numOfVip[i] >= 0;
 s.t. enoughVIP{i in cities}: (sum{j in cities} moveVIP[j, i]) - (sum{j in cities} moveVIP[i, j]) + numOfVip[i] >= 0;
+s.t. moveStandardMax{i in cities}: sum{j in cities} moveStandard[i, j] <= max(0, numOfStandard[i]);
+s.t. moveVIPMax{i in cities}: sum{j in cities} moveVIP[i, j] <= max(0, numOfVip[i]);
 
 solve;
 
 display moveStandard;
 display moveVIP;
+display obj;
 
 data;
 
