@@ -18,9 +18,10 @@ minimize obj: sum{i in I} c[i] * x[i];
 solve;
 
 display x;
+display sqrt(sum{i in I} (x[i] - 1) * (x[i] - 1)) / sqrt(n);
 
 data;
 
-param n := 5;
+param n := 7;
 
 end;

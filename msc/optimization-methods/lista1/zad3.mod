@@ -8,9 +8,9 @@ set Products := FirstClassProducts union SecondClassProducts;
 param minBuy{Materials} >= 0;
 param maxBuy{Materials} >= 0;
 
-param value{Products} >=0;
-param price{Materials} >=0;
-param wasteCost{Materials, FirstClassProducts};
+param value{Products} >= 0;
+param price{Materials} >= 0;
+param wasteCost{Materials, FirstClassProducts} >= 0;
 param wasteRatio{Materials, FirstClassProducts} >= 0, <= 1;
 
 var materialUsed{Materials, Products} >= 0;
@@ -60,9 +60,8 @@ s.t. Waste{m in Materials, p in FirstClassProducts}:
 maximize TotalValue:
   sum{p in FirstClassProducts} (value[p] * sum{m in Materials} (materialUsed[m,p] * (1 - wasteRatio[m,p]))) +
   sum{p in SecondClassProducts} (value[p] * (sum{m in Materials} (materialUsed[m,p] + wasteUsed[m,p]))) -
-  sum{p in FirstClassProducts} (value[p] * sum{m in Materials} wasteDisposed[m,p]) -
-  sum{m in Materials, p in FirstClassProducts} wasteCost[m,p] * wasteDisposed[m,p] -
-  sum{m in Materials, p in Products} price[m] * materialUsed[m,p];
+  sum{m in Materials, p in FirstClassProducts} (wasteCost[m,p] * wasteDisposed[m,p]) -
+  sum{m in Materials, p in Products} (price[m] * materialUsed[m,p]);
 
 solve;
 
