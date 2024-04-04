@@ -31,9 +31,9 @@ s.t. BlueprintA3:
   materialUsed[3,'A'] <= 0.1 * sum{m in Materials} materialUsed[m,'A'];
 
 s.t. BlueprintB1:
-  materialUsed[1,'A'] >= 0.1 * sum{m in Materials} materialUsed[m,'A'];
+  materialUsed[1,'B'] >= 0.1 * sum{m in Materials} materialUsed[m,'B'];
 s.t. BlueprintB2:
-  materialUsed[2,'B'] <= 0.3 * sum{m in Materials} materialUsed[m,'A'];
+  materialUsed[3,'B'] <= 0.3 * sum{m in Materials} materialUsed[m,'B'];
 
 s.t. BlueprintC1:
   materialUsed[1,'C'] = 0.2 * ((sum{m in Materials} wasteUsed[m,'C']) + materialUsed[1,'C']);
@@ -66,16 +66,16 @@ maximize TotalValue:
 solve;
 
 display materialUsed;
-display TotalValue;
 display wasteUsed;
 display wasteDisposed;
+display TotalValue;
 
 data;
 
 param minBuy :=
-1 1000
-2 2000
-3 3000;
+1 2000
+2 3000
+3 4000;
 
 param maxBuy :=
 1 6000

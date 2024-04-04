@@ -27,7 +27,7 @@ s.t. NoConflicts{(s1, g1, s2, g2) in conflictingGroups}:
     chosenGroup[s1, g1] + chosenGroup[s2, g2] <= 1;
  
 s.t. MaxDaily{w in WeekDays}:
-    sum{g in GroupNum, s in Subject: groupDay[s, g] = w} chosenGroup[s, g] <= 4;
+    sum{g in GroupNum, s in Subject: groupDay[s, g] = w} chosenGroup[s, g] * (groupFinish[s,g] - groupStart[s,g]) <= 4;
 
 s.t. LaunchTime{w in WeekDays}:
     sum{g in GroupNum, s in Subject: groupDay[s, g] = w and groupStart[s, g] >= 12 and groupFinish[s, g] <= 14} (chosenGroup[s, g] * (groupFinish[s,g] - groupStart[s,g])) +
@@ -51,6 +51,7 @@ maximize TotalGrade:
 solve;
 
 display chosenGroup;
+display TotalGrade;
 
 data;
 
@@ -58,7 +59,7 @@ param groupStart : 1 2 3 4 :=
 'Algebra' 13 10 10 11
 'Analysis' 13 10 11 8
 'Physics' 8 10 15 17
-'Mineral Chemistry' 9 8 13 13
+'Mineral Chemistry' 8 8 13 13
 'Organic Chemistry' 9 10.5 11 13;
 
 param groupFinish : 1 2 3 4 :=
@@ -78,7 +79,7 @@ param groupDay : 1 2 3 4 :=
 param groupGrade : 1 2 3 4 :=
 'Algebra' 5 4 10 5
 'Analysis' 4 4 5 6
-'Physics' 3 10 7 8
+'Physics' 3 5 7 8
 'Mineral Chemistry' 10 10 7 5
 'Organic Chemistry' 0 5 3 4;
 
