@@ -40,6 +40,11 @@ class NaiveBayes:
                 else:
                     tokenDict[token] += 1
         self.tokens = set(self.hamTokens.keys()) | set(self.spamTokens.keys())
+        for token in self.tokens:
+            if token not in self.hamTokens:
+                self.hamTokens[token] = 0
+            if token not in self.spamTokens:
+                self.spamTokens[token] = 0
 
     def classify(self, tokens: list[str]) -> str:
         tokenSet = set(
@@ -47,34 +52,24 @@ class NaiveBayes:
         )
         hamCond = 0
         spamCond = 0
-        hamZero = False
-        spamZero = False
+        alpha = 1 / len(self.tokens)
         for token in self.tokens:
             if token not in tokenSet:
                 hamNum = self.hamTokens.get(token, 0)
                 spamNum = self.spamTokens.get(token, 0)
-                if hamNum == self.hamCount:
-                    hamZero = True
-                else:
-                    hamCond += log2(1 - hamNum / self.hamCount)
-                if spamNum == self.spamCount:
-                    spamZero = True
-                else:
-                    spamCond += log2(1 - spamNum / self.spamCount)
+                hamCond += log2(1 + alpha - hamNum / (self.hamCount + 1))
+                spamCond += log2(1 + alpha - spamNum / (self.spamCount + 1))
             else:
                 if token in self.hamTokens:
-                    hamCond += log2(self.hamTokens[token] / self.hamCount)
+                    hamCond += log2(alpha + self.hamTokens[token] / (self.hamCount + 1))
                 else:
                     hamZero = True
                 if token in self.spamTokens:
-                    spamCond += log2(self.spamTokens[token] / self.spamCount)
+                    spamCond += log2(
+                        alpha + self.spamTokens[token] / (self.spamCount + 1)
+                    )
                 else:
                     spamZero = True
-
-        if hamZero:
-            hamCond = 0
-        if spamZero:
-            spamCond = 0
 
         hamProb = self.hamCount / (self.hamCount + self.spamCount)
         spamProb = self.spamCount / (self.hamCount + self.spamCount)
