@@ -1,4 +1,5 @@
 /* author: Norbert Jaśniewicz */
+
 param vipToStandard;
 
 set cities;
@@ -23,6 +24,14 @@ solve;
 display moveStandard;
 display moveVIP;
 display obj;
+
+for {i in cities, j in cities : moveStandard[i, j] > 0} {
+  printf "Move %d standard from %s to %s\n", moveStandard[i, j], i, j;
+}
+
+for {i in cities, j in cities : moveVIP[i, j] > 0} {
+  printf "Move %d VIP from %s to %s\n", moveVIP[i, j], i, j;
+}
 
 data;
 

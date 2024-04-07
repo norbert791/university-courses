@@ -1,4 +1,5 @@
 /* author: Norbert Jaśniewicz */
+
 param n, integer, >= 1;
 
 set I := 1..n;
