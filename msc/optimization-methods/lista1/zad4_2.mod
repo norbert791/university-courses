@@ -3,8 +3,8 @@
 set WeekDays := {'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'};
 
 set GroupNum := 1..4;
-set LaunchNum := 1..3;
-set TrainingNum := LaunchNum;
+set LunchNum := 1..3;
+set TrainingNum := LunchNum;
 
 set Subject := {'Algebra', 'Analysis', 'Physics', 'Mineral Chemistry', 'Organic Chemistry'};
 
@@ -13,8 +13,8 @@ param groupFinish{Subject, GroupNum} >= 0, < 24;
 param groupDay{Subject, GroupNum} symbolic in WeekDays;
 param groupGrade{Subject, GroupNum} integer >= 0;
 
-param launchStart{WeekDays, LaunchNum} >= 12, <= 14;
-param launchFinish{WeekDays, LaunchNum} >= 12, <= 14;
+param lunchStart{WeekDays, LunchNum} >= 12, <= 14;
+param lunchFinish{WeekDays, LunchNum} >= 12, <= 14;
 param trainingStart{TrainingNum} >= 0;
 param trainingFinish{TrainingNum} >= 0;
 param trainingDay{TrainingNum} symbolic in WeekDays;
@@ -26,11 +26,11 @@ set conflictingGroups := {
     groupFinish[s2, g2] > groupStart[s1, g1]
 };
 
-set launchConflict := {
-    (s, g, w, l) in (Subject cross GroupNum cross WeekDays cross LaunchNum) :
+set lunchConflict := {
+    (s, g, w, l) in (Subject cross GroupNum cross WeekDays cross LunchNum) :
     groupDay[s, g] = w and
-    launchFinish[w, l] > groupStart[s, g] and
-    groupFinish[s, g] > launchStart[w, l]
+    lunchFinish[w, l] > groupStart[s, g] and
+    groupFinish[s, g] > lunchStart[w, l]
 };
 
 set trainingConflict := {
@@ -41,23 +41,23 @@ set trainingConflict := {
 };
 
 var chosenGroup{Subject, GroupNum} binary;
-var chosenLaunch{WeekDays, LaunchNum} binary;
+var chosenLunch{WeekDays, LunchNum} binary;
 var chosenTraining{TrainingNum} binary;
 
 s.t. GroupChoice{s in Subject}:
     sum{g in GroupNum} chosenGroup[s, g] = 1;
 
-s.t. LaunchChoice{w in WeekDays}:
-    sum{n in LaunchNum} chosenLaunch[w, n] = 1;
+s.t. LunchChoice{w in WeekDays}:
+    sum{n in LunchNum} chosenLunch[w, n] = 1;
 
 s.t. TrainingChoice:
-    sum{n in TrainingNum} chosenTraining[n] >= 1;
+    sum{n in TrainingNum} chosenTraining[n] = 1;
 
 s.t. NoGroupConflicts{(s1, g1, s2, g2) in conflictingGroups}:
     chosenGroup[s1, g1] + chosenGroup[s2, g2] <= 1;
 
-s.t. NoLaunchConflicts{(s, g, w, l) in launchConflict}:
-    chosenGroup[s, g] + chosenLaunch[w, l] <= 1;
+s.t. NoLunchConflicts{(s, g, w, l) in lunchConflict}:
+    chosenGroup[s, g] + chosenLunch[w, l] <= 1;
 
 s.t. NoTrainingConflicts{(s, g, n) in trainingConflict}:
     chosenGroup[s, g] + chosenTraining[n] <= 1;
@@ -102,7 +102,7 @@ param groupFinish : 1 2 3 4 :=
 param groupDay : 1 2 3 4 :=
 'Algebra' 'Monday' 'Tuesday' 'Wednesday' 'Wednesday'
 'Analysis' 'Monday' 'Tuesday' 'Wednesday' 'Thursday'
-'Physics' 'Tuesday' 'Tuesday' 'Thursday' 'Thursday'
+'Physics' 'Tuesday' 'Tuesday' 'Thursday' 'Thursday' 
 'Mineral Chemistry' 'Monday' 'Monday' 'Thursday' 'Friday'
 'Organic Chemistry' 'Monday' 'Monday' 'Friday' 'Friday';
 
@@ -113,14 +113,14 @@ param groupGrade : 1 2 3 4 :=
 'Mineral Chemistry' 10 10 7 5
 'Organic Chemistry' 0 5 3 4;
 
-param launchStart : 1 2 3 :=
+param lunchStart : 1 2 3 :=
 'Monday' 12 12.5 13
 'Tuesday' 12 12.5 13
 'Wednesday' 12 12.5 13
 'Thursday' 12 12.5 13
 'Friday' 12 12.5 13;
 
-param launchFinish : 1 2 3 :=
+param lunchFinish : 1 2 3 :=
 'Monday' 13 13.5 14
 'Tuesday' 13 13.5 14
 'Wednesday' 13 13.5 14
