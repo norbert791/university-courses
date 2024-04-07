@@ -70,6 +70,20 @@ display wasteUsed;
 display wasteDisposed;
 display TotalValue;
 
+display {m in Materials} sum{p in Products} materialUsed[m,p];
+
+for {m in Materials, p in Products : materialUsed[m,p] > 0} {
+  printf "Material %d used for product %s: %f\n", m, p, round(materialUsed[m,p]);
+}
+
+for {m in Materials, p in FirstClassProducts : wasteDisposed[m,p] > 0} {
+  printf "Material %d disposed for product %s: %f\n", m, p, round(wasteDisposed[m,p]);
+}
+
+for {m in Materials, p in SecondClassProducts : wasteUsed[m,p] > 0} {
+  printf "Material %d used for product %s: %f\n", m, p, round(wasteUsed[m,p]);
+}
+
 data;
 
 param minBuy :=
