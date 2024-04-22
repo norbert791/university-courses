@@ -58,7 +58,9 @@ class NeuralNetwork:
 
     def train(self, X: np.ndarray, Y: np.ndarray, epochs: int) -> None:
         for _ in range(epochs):
-            self.__teach(X, Y)
+            perm = np.random.permutation(len(X))
+            x, y = X[perm], Y[perm]
+            self.__teach(x, y)
 
 
 def sigmoid(x):

@@ -8,12 +8,12 @@ from network import (
     relu,
     relu_derivative,
 )
-from numpy import array
+from numpy import array, random
 
 
 def runXor(layers, funs, ders, eta, desiredErr, maxRuns) -> int:
-    x = array([[0, 0, 1], [0, 1, 1], [1, 0, 1], [1, 1, 1]])
-    y = array([[1], [0], [0], [1]])
+    x = array([[0, 0], [0, 1], [1, 0], [1, 1]])
+    y = array([[0], [1], [1], [0]])
     network = NeuralNetwork(layers, funs, ders, eta)
     for i in range(maxRuns):
         network.train(x, y, 1)
@@ -26,8 +26,8 @@ def runXor(layers, funs, ders, eta, desiredErr, maxRuns) -> int:
 
 
 def runAND(layers, funs, ders, eta, desiredErr, maxRuns) -> int:
-    x = array([[0, 0, 1], [0, 1, 1], [1, 0, 1], [1, 1, 1]])
-    y = array([[0], [0], [0], [1]])
+    x = array([[0, 0], [0, 1], [1, 0], [1, 1]])
+    y = array([[0], [1], [1], [0]])
     network = NeuralNetwork(layers, funs, ders, eta)
     for i in range(maxRuns):
         network.train(x, y, 1)
@@ -40,8 +40,8 @@ def runAND(layers, funs, ders, eta, desiredErr, maxRuns) -> int:
 
 
 def runOR(layers, funs, ders, eta, desiredErr, maxRuns) -> int:
-    x = array([[0, 0, 1], [0, 1, 1], [1, 0, 1], [1, 1, 1]])
-    y = array([[0], [1], [1], [1]])
+    x = array([[0, 0], [0, 1], [1, 0], [1, 1]])
+    y = array([[0], [1], [1], [0]])
     network = NeuralNetwork(layers, funs, ders, eta)
     for i in range(maxRuns):
         network.train(x, y, 1)
@@ -63,12 +63,17 @@ def run(runFunction) -> int:
 
     for f1 in funs:
         for f2 in funs:
-            layers = [3, 8, 1]
-            eta = 0.5
+            layers = [2, 8, 1]
             r = -1
             while r == -1:
+                eta = random.uniform()
                 r = runFunction(
-                    layers, [f1[0], f2[0]], [f1[1], f2[1]], eta, 0.08, 10_000
+                    layers,
+                    [f1[0], f2[0]],
+                    [f1[1], f2[1]],
+                    eta,
+                    0.08,
+                    10_000,
                 )
             print(
                 f"layers: {layers}, funs: {fname[f1]}, {fname[f2]}, eta: {eta}, converged in {r} epochs"
@@ -77,10 +82,10 @@ def run(runFunction) -> int:
     for f1 in funs:
         for f2 in funs:
             for f3 in funs:
-                layers = [3, 8, 4, 1]
-                eta = 0.5
+                layers = [2, 8, 4, 1]
                 r = -1
                 while r == -1:
+                    eta = random.uniform()
                     r = runFunction(
                         layers,
                         [f1[0], f2[0], f3[0]],

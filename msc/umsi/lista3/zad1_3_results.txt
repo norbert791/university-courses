@@ -1,0 +1,39 @@
+XOR
+layers: [3, 8, 1], funs: sigmoid, sigmoid, eta: 0.4133188326831825, converged in 821 epochs
+layers: [3, 8, 1], funs: sigmoid, relu, eta: 0.025490507131425755, converged in 2176 epochs
+layers: [3, 8, 1], funs: relu, sigmoid, eta: 0.8270707583782687, converged in 127 epochs
+layers: [3, 8, 1], funs: relu, relu, eta: 0.004276419423945743, converged in 758 epochs
+layers: [3, 8, 4, 1], funs: sigmoid, sigmoid, sigmoid, eta: 0.3338812753306146, converged in 2850 epochs
+layers: [3, 8, 4, 1], funs: sigmoid, sigmoid, relu, eta: 0.03703999424827098, converged in 5616 epochs
+layers: [3, 8, 4, 1], funs: sigmoid, relu, sigmoid, eta: 0.4458661453261734, converged in 689 epochs
+layers: [3, 8, 4, 1], funs: sigmoid, relu, relu, eta: 0.012870649112093457, converged in 6340 epochs
+layers: [3, 8, 4, 1], funs: relu, sigmoid, sigmoid, eta: 0.40799658513229253, converged in 1125 epochs
+layers: [3, 8, 4, 1], funs: relu, sigmoid, relu, eta: 0.006808728848497925, converged in 7513 epochs
+layers: [3, 8, 4, 1], funs: relu, relu, sigmoid, eta: 0.8671100184484776, converged in 61 epochs
+layers: [3, 8, 4, 1], funs: relu, relu, relu, eta: 0.0023742870840217645, converged in 2658 epochs
+AND
+layers: [3, 8, 1], funs: sigmoid, sigmoid, eta: 0.26818649613048007, converged in 1362 epochs
+layers: [3, 8, 1], funs: sigmoid, relu, eta: 0.07223702716489955, converged in 1256 epochs
+layers: [3, 8, 1], funs: relu, sigmoid, eta: 0.03669647453341596, converged in 875 epochs
+layers: [3, 8, 1], funs: relu, relu, eta: 0.016717252007566907, converged in 172 epochs
+layers: [3, 8, 4, 1], funs: sigmoid, sigmoid, sigmoid, eta: 0.9028895246863072, converged in 1270 epochs
+layers: [3, 8, 4, 1], funs: sigmoid, sigmoid, relu, eta: 0.043440316586708994, converged in 8949 epochs
+layers: [3, 8, 4, 1], funs: sigmoid, relu, sigmoid, eta: 0.5135803291261005, converged in 597 epochs
+layers: [3, 8, 4, 1], funs: sigmoid, relu, relu, eta: 0.008272734177630636, converged in 6497 epochs
+layers: [3, 8, 4, 1], funs: relu, sigmoid, sigmoid, eta: 0.4754402100567232, converged in 668 epochs
+layers: [3, 8, 4, 1], funs: relu, sigmoid, relu, eta: 0.08686313810398438, converged in 571 epochs
+layers: [3, 8, 4, 1], funs: relu, relu, sigmoid, eta: 0.4545219466489847, converged in 119 epochs
+layers: [3, 8, 4, 1], funs: relu, relu, relu, eta: 0.0007662682568262413, converged in 6460 epochs
+OR
+layers: [3, 8, 1], funs: sigmoid, sigmoid, eta: 0.7637538285158849, converged in 422 epochs
+layers: [3, 8, 1], funs: sigmoid, relu, eta: 0.04819780350378011, converged in 1410 epochs
+layers: [3, 8, 1], funs: relu, sigmoid, eta: 0.6595312275011179, converged in 85 epochs
+layers: [3, 8, 1], funs: relu, relu, eta: 0.013869007719669924, converged in 280 epochs
+layers: [3, 8, 4, 1], funs: sigmoid, sigmoid, sigmoid, eta: 0.5692021883953498, converged in 4286 epochs
+layers: [3, 8, 4, 1], funs: sigmoid, sigmoid, relu, eta: 0.07967145886543625, converged in 5075 epochs
+layers: [3, 8, 4, 1], funs: sigmoid, relu, sigmoid, eta: 0.5520571820731813, converged in 578 epochs
+layers: [3, 8, 4, 1], funs: sigmoid, relu, relu, eta: 0.0063896554372423475, converged in 7708 epochs
+layers: [3, 8, 4, 1], funs: relu, sigmoid, sigmoid, eta: 0.5242120759295545, converged in 1449 epochs
+layers: [3, 8, 4, 1], funs: relu, sigmoid, relu, eta: 0.014720976722805146, converged in 4839 epochs
+layers: [3, 8, 4, 1], funs: relu, relu, sigmoid, eta: 0.466519989923898, converged in 115 epochs
+layers: [3, 8, 4, 1], funs: relu, relu, relu, eta: 0.0029930186133878545, converged in 1409 epochs

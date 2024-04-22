@@ -1,0 +1,6 @@
+XOR
+layers: [2, 8, 1], funs: sigmoid, sigmoid, eta: 0.42186954413597966, converged in 1055 epochs
+layers: [2, 8, 1], funs: sigmoid, relu, eta: 0.06174279903670199, converged in 1005 epochs
+layers: [2, 8, 1], funs: relu, sigmoid, eta: 0.360913711832333, converged in 112 epochs
+layers: [2, 8, 1], funs: relu, relu, eta: 0.05427753947927971, converged in 105 epochs
+layers: [2, 8, 4, 1], funs: sigmoid, sigmoid, sigmoid, eta: 0.689805321556105, converged in 1617 epochs
