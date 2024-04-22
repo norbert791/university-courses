@@ -89,4 +89,4 @@ def tanh(x):
 
 
 def tanh_derivative(x):
-    return 1 - np.dot(x, x)
+    return 1 - x * x

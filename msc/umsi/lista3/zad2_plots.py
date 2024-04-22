@@ -4,6 +4,7 @@ import numpy as np
 import matplotlib.pyplot as plt
 import imageio
 import os
+from IPython.display import Image
 from network import (
     NeuralNetwork,
     sigmoid,
@@ -11,6 +12,8 @@ from network import (
     mse,
     relu,
     relu_derivative,
+    tanh,
+    tanh_derivative,
 )
 
 
@@ -108,10 +111,17 @@ if __name__ == "__main__":
     ders = [sigmoid_derivative, relu_derivative]
     runAprox(layers, x, y, testX, testY, funs, ders, "sin_sigmoid_relu")
     layers = [1, 10, 5, 1]
-    funs = [relu, sigmoid, relu]
-    ders = [relu_derivative, sigmoid_derivative, relu_derivative]
-    runAprox(layers, x, y, testX, testY, funs, ders, "sin_relu_sigmoid_relu")
+    funs = [sigmoid, tanh, tanh]
+    ders = [relu_derivative, tanh_derivative, tanh_derivative]
+    runAprox(layers, x, y, testX, testY, funs, ders, "sin_relu_tanh_tanh")
     layers = [1, 10, 10, 5, 1]
     funs = [relu, sigmoid, relu, sigmoid]
     ders = [relu_derivative, sigmoid_derivative, relu_derivative, sigmoid_derivative]
     runAprox(layers, x, y, testX, testY, funs, ders, "sin_relu_sigmoid_relu_sigmoid")
+
+    # Image(filename="zad2_plots/x2_sigmoid_relu.gif")
+    # Image(filename="zad2_plots/x2_relu_sigmoid_relu.gif")
+    # Image(filename="zad2_plots/x2_relu_sigmoid_relu_sigmoid.gif")
+    # Image(filename="zad2_plots/sin_sigmoid_relu.gif")
+    # Image(filename="zad2_plots/sin_relu_tanh_tanh.gif")
+    # Image(filename="zad2_plots/sin_relu_sigmoid_relu_sigmoid.gif")

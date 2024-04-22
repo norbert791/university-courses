@@ -10,6 +10,8 @@ from network import (
 )
 from numpy import array, random
 
+# Dodatkowa kolumna to bias
+
 
 def runXor(layers, funs, ders, eta, desiredErr, maxRuns) -> int:
     x = array([[0, 0, 1], [0, 1, 1], [1, 0, 1], [1, 1, 1]])

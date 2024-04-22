@@ -8,6 +8,8 @@ from network import (
     mse,
     relu,
     relu_derivative,
+    tanh,
+    tanh_derivative,
 )
 from itertools import product
 
@@ -24,8 +26,9 @@ def runModel(layers, funs, ders, eta, maxRuns, x, y, testX, testY) -> float:
 def runAprox(layers, x, y, testX, testY):
     sigm = (sigmoid, sigmoid_derivative)
     relU = (relu, relu_derivative)
-    fname = {sigm: "sigmoid", relU: "relu"}
-    funs = [sigm, relU]
+    tanhf = (tanh, tanh_derivative)
+    fname = {sigm: "sigmoid", relU: "relu", tanhf: "tanh"}
+    funs = [sigm, relU, tanhf]
     funsProd = []
     for _ in range(len(layers) - 1):
         funsProd.append(funs)
