@@ -14,7 +14,7 @@ function zad2(mem::Matrix{Float64}, time::Matrix{Float64}, funs::Vector{Bool}, m
   @variable(model, x[1:m, 1:n], Bin)
   # The entire program must not exceed the maximum memory
   @constraint(model, memory_limit, sum(x .* mem) <= maxMem)
-  # Each function from the set of functions must be executed at exactly once
+  # Each function from the set of functions must be executed exactly once
   @constraint(model, executed[i=1:m], sum(x[i, j] for j in 1:n) == funs[i])
   # Minimize the total time of the program
   @objective(model, Min, sum(x[i, j] * time[i, j] for i in 1:m, j in 1:n))
