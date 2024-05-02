@@ -41,9 +41,6 @@ function zad3(execTimes::Matrix{Int64})
   taskId = []
   processor = []
 
-  println("perm", perm)
-  println("sTimes", sTimes)
-
   for j in 1:n
     for i in 1:m
       push!(processor, j)
@@ -62,7 +59,7 @@ function zad3(execTimes::Matrix{Int64})
 end #zad3
 
 function main()
-  t = [12 45 36; 11 21 15; 47 15 59; 45 46 36; 15 59 14]
+  t = [12 45 36; 11 21 15; 47 15 59; 45 46 36; 15 59 14; 30 70 16]
   result = zad3(t)
 
   if result[1] != MOI.OPTIMAL
@@ -79,7 +76,7 @@ function main()
         y = "Processor:n",
         x = :Start,
         x2 = :Finish,
-        color = {:TaskID, scale = {range = ["#EA98D2", "#659CCA", "#000000", "#230FAC", "#A7A7A7"]}}
+        color = {:TaskID}
       ) |> save("result.png")
 
 end #main

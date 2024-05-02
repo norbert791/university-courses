@@ -38,10 +38,10 @@ function main()
   ]
 
   time = [
-    1.0 2.0 3.0;
-    2.0 3.0 4.0;
-    3.0 4.0 5.0;
-    4.0 5.0 6.0
+    3.0 2.0 1.0;
+    4.0 3.0 2.0;
+    5.0 4.0 3.0;
+    6.0 5.0 4.0
   ]
 
   funs = [true, true, false, true]
@@ -56,7 +56,7 @@ function main()
     for i in 1:size(result[3], 1)
       for j in 1:size(result[3], 2)
         if result[3][i, j] == 1
-          println("Subprogram ", i, " in function ", j)
+          println("Subprogram ", j, " in function ", i)
         end #if
       end #for
     end #for
