@@ -2,11 +2,10 @@
 include("gap.jl")
 
 using .gap
-using Plots
 
 function main()
 
-  exactResults = Dict(
+  exactResultsMax = Dict(
     "c515-1" => 336, "c520-1" => 434, "c525-1" => 580, "c530-1" => 656,
     "c515-2" => 327, "c520-2" => 436, "c525-2" => 564, "c530-2" => 644,
     "c515-3" => 339, "c520-3" => 420, "c525-3" => 573, "c530-3" => 673,
@@ -24,25 +23,40 @@ function main()
     "c1030-5" => 706, "c1040-5" => 947, "c1050-5" => 1171, "c1060-5" => 1446
   )
 
+  exactResultsMin = Dict(
+    "gapa-0" => 1698, "gapa-1" => 3235, "gapa-2" => 1360, "gapa-3" => 2623,
+    "gapa-4" => 1158, "gapa-5" => 2339,
+    "gapb-0" => 1843, "gapb-1" => 3552, "gapb-2" => 1407, "gapb-3" => 2827,
+    "gapb-4" => 1166, "gapb-5" => 2339,
+    "gapc-0" => 1931, "gapc-1" => 3456, "gapc-2" => 1402, "gapc-3" => 2806,
+    "gapc-4" => 1243, "gapc-5" => 2391,
+    "gapd-0" => 6353, "gapd-1" => 12742, "gapd-2" => 6347, "gapd-3" => 12430,
+    "gapd-4" => 6185, "gapd-5" => NaN,
+  )
+
   solutionsErrors = Dict{String,Float64}()
   maxCostErrors = Dict{String,Float64}()
   averageCostErrors = Dict{String,Float64}()
+  instanceNames = []
 
   fileNum = 1:12
   for i in fileNum
     instances::Vector{Instance{Int64}} = loadInstances(Int64, "data/gap$i.txt")
+    familyName = ""
     for j in eachindex(instances)
       inst = instances[j]
       numOfMachines = size(inst.c, 1)
       numOfJobs = size(inst.c, 2)
-      instName = "c$numOfMachines$numOfJobs-$j"
+      familyName = "c$numOfMachines$numOfJobs"
+      instName = "$familyName-$j"
       println("Processing instance $instName")
-      alg = algorithm(inst.c, inst.p, inst.t)
+      push!(instanceNames, instName)
+      alg = algorithmMax(inst.c, inst.p, inst.t)
       @assert !isnothing(alg)
       val = solution_value(inst, alg)
       costs = solution_costs(inst, alg)
 
-      solutionError = abs(val - exactResults[instName]) / exactResults[instName]
+      solutionError = abs(val - exactResultsMax[instName]) / exactResultsMax[instName]
       maxCostError = maximum(abs.(costs) ./ inst.t)
       averageCostError = sum(abs.(costs) ./ inst.t) / numOfMachines
 
@@ -51,13 +65,20 @@ function main()
       averageCostErrors[instName] = averageCostError
     end
 
+    open("results/results-$familyName.csv", "w") do f
+      write(f, "Instance,Solution Error,Max Cost Error,Average Cost Error\n")
+      for i in eachindex(instances)
+        instName = "$familyName-$i"
+        write(f, "$instName,$(solutionsErrors[instName]),$(maxCostErrors[instName]),$(averageCostErrors[instName])\n")
+      end
+    end
   end
 
   # Write results to file in csv format
-  open("results.csv", "w") do f
-    write(f, "Instance, Solution Error, Max Cost Error, Average Cost Error\n")
-    for (instName, solutionError) in solutionsErrors
-      write(f, "$instName, $solutionError, $(maxCostErrors[instName]), $(averageCostErrors[instName])\n")
+  open("results/results.csv", "w") do f
+    write(f, "Instance,Solution Error,Max Cost Error,Average Cost Error\n")
+    for instName in instanceNames
+      write(f, "$instName,$(solutionsErrors[instName]),$(maxCostErrors[instName]),$(averageCostErrors[instName])\n")
     end
   end
 

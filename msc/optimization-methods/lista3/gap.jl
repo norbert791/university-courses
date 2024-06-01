@@ -6,18 +6,22 @@ module gap
 using JuMP
 using GLPK
 
-export Instance, loadInstances, algorithm, solution_value, solution_costs
+export Instance, loadInstances, algorithmMin, algorithmMax, solution_value, solution_costs
 
 """
 Solve Linear programming model
 """
-function solve_model(c::Matrix{T}, p::Matrix{T}, t::Vector{T}, jobsLeft::Set{Int}, restrictedMachines::Set{Int}) where {T<:Number}
+function solve_model(problemType::Symbol, c::Matrix{T}, p::Matrix{T}, t::Vector{T}, jobsLeft::Set{Int}, restrictedMachines::Set{Int}) where {T<:Number}
   m = size(c, 1)
   model = Model(optimizer_with_attributes(GLPK.Optimizer, MOI.Silent() => true))
   @variable(model, x[1:m, jobsLeft] >= 0)
   @constraint(model, c1[j in jobsLeft], sum(x[i, j] for i in 1:m) == 1)
   @constraint(model, c2[i in restrictedMachines], sum(x[i, j] * p[i, j] for j in jobsLeft) <= t[i])
-  @objective(model, Max, sum(x[i, j] * c[i, j] for i in 1:m, j in jobsLeft))
+  if problemType == :min
+    @objective(model, Min, sum(x[i, j] * c[i, j] for i in 1:m, j in jobsLeft))
+  else
+    @objective(model, Max, sum(x[i, j] * c[i, j] for i in 1:m, j in jobsLeft))
+  end #if
 
   set_silent(model)
   optimize!(model)
@@ -29,7 +33,7 @@ function solve_model(c::Matrix{T}, p::Matrix{T}, t::Vector{T}, jobsLeft::Set{Int
   end #if
 end # SolveModel
 
-function algorithm(c::Matrix{T}, p::Matrix{T}, t::Vector{T}) where {T<:Number}
+function algorithm(problemType::Symbol, c::Matrix{T}, p::Matrix{T}, t::Vector{T}) where {T<:Number}
   # Avoid modifying the input
   t = copy(t)
   delta = 0.000001
@@ -53,7 +57,7 @@ function algorithm(c::Matrix{T}, p::Matrix{T}, t::Vector{T}) where {T<:Number}
   end #if
 
   while length(jobsLeft) > 0
-    sol = solve_model(c, p, t, jobsLeft, restrictedMachines)
+    sol = solve_model(problemType, c, p, t, jobsLeft, restrictedMachines)
     if isnothing(sol)
       return nothing
     end #if
@@ -81,6 +85,14 @@ function algorithm(c::Matrix{T}, p::Matrix{T}, t::Vector{T}) where {T<:Number}
 
   return result
 end #algorithm
+
+function algorithmMin(c::Matrix{T}, p::Matrix{T}, t::Vector{T}) where {T<:Number}
+  return algorithm(:min, c, p, t)
+end
+
+function algorithmMax(c::Matrix{T}, p::Matrix{T}, t::Vector{T}) where {T<:Number}
+  return algorithm(:max, c, p, t)
+end
 
 struct Instance{T<:Number}
   "c[i, j] is the cost of assigning job j to machine i"

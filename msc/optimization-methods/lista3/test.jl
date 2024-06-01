@@ -16,7 +16,7 @@ end
   # Note this test is coupled with the data in data/gap1.txt
   instances::Vector{Instance{Int64}} = loadInstances(Int64, "data/gap1.txt")
   inst = instances[1]
-  alg = algorithm(inst.c, inst.p, inst.t)
+  alg = algorithmMax(inst.c, inst.p, inst.t)
   @assert !isnothing(alg)
   @test length(alg) == 15
   val = solution_value(inst, alg)
