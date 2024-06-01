@@ -1,0 +1,162 @@
+# Norbert Jaśniewicz
+"""
+Implementation of Iterative Generalized Assignment Algorithm 
+"""
+module gap
+using JuMP
+using GLPK
+
+export Instance, loadInstances, algorithm, solution_value, solution_costs
+
+"""
+Solve Linear programming model
+"""
+function solve_model(c::Matrix{T}, p::Matrix{T}, t::Vector{T}, jobsLeft::Set{Int}, restrictedMachines::Set{Int}) where {T<:Number}
+  m = size(c, 1)
+  model = Model(optimizer_with_attributes(GLPK.Optimizer, MOI.Silent() => true))
+  @variable(model, x[1:m, jobsLeft] >= 0)
+  @constraint(model, c1[j in jobsLeft], sum(x[i, j] for i in 1:m) == 1)
+  @constraint(model, c2[i in restrictedMachines], sum(x[i, j] * p[i, j] for j in jobsLeft) <= t[i])
+  @objective(model, Min, sum(x[i, j] * c[i, j] for i in 1:m, j in jobsLeft))
+
+  set_silent(model)
+  optimize!(model)
+  status = termination_status(model)
+  if status == MOI.OPTIMAL
+    return value.(x)
+  else
+    return nothing
+  end #if
+end # SolveModel
+
+function algorithm(c::Matrix{T}, p::Matrix{T}, t::Vector{T}) where {T<:Number}
+  # Avoid modifying the input
+  t = copy(t)
+  delta = 0.0001
+  m = size(c, 1)
+  n = size(c, 2)
+  restrictedMachines = Set(1:m)
+  jobsLeft = Set(1:n)
+  result = zeros(T, n)
+  # bound checks
+  @boundscheck if size(p) != (m, n) || length(t) != m
+    throw(ArgumentError("p must have size (m, n) and t must have length n"))
+  end #if
+  @boundscheck if any(p .<= 0)
+    throw(ArgumentError("p must be positive"))
+  end #if
+  @boundscheck if any(t .<= 0)
+    throw(ArgumentError("t must be positive"))
+  end #if
+  @boundscheck if any(c .<= 0)
+    throw(ArgumentError("c must be positive"))
+  end #if
+
+  while length(jobsLeft) > 0
+    sol = solve_model(c, p, t, jobsLeft, restrictedMachines)
+    if isnothing(sol)
+      return nothing
+    end #if
+    for i in 1:m
+      degree = 0
+      jobSum = 0
+      for j in 1:n
+        if !(j in jobsLeft) || abs((sol[i, j])) < delta
+          continue
+        end #if
+        degree += 1
+        if abs(sol[i, j] - 1.0) < delta
+          result[j] = i
+          delete!(jobsLeft, j)
+          t[i] -= p[i, j]
+        end #if
+        jobSum += sol[i, j]
+      end #for
+      if degree == 1 || (degree == 2 && jobSum >= 1)
+        delete!(restrictedMachines, i)
+      end #if
+    end #for
+  end #while
+
+  return result
+end #algorithm
+
+struct Instance{T<:Number}
+  "c[i, j] is the cost of assigning job j to machine i"
+  c::Matrix{T}
+  "p[i, j] is the processing time of job j on machine i"
+  p::Matrix{T}
+  "t[i] is the time limit for machine i"
+  t::Vector{T}
+end #struct
+
+function solution_value(s::Instance{T}, solution::Vector{T}) where {T<:Number}
+  m = size(s.c, 1)
+  n = size(s.c, 2)
+  @boundscheck if length(solution) != n
+    throw(ArgumentError("Solution must have length n"))
+  end #if
+  @boundscheck if any(solution .< 1) || any(solution .> m)
+    throw(ArgumentError("Solution must be in range [1, m]"))
+  end #if
+  @boundscheck if any(solution .!= round.(Int, solution))
+    throw(ArgumentError("Solution must be integer"))
+  end #if
+  @boundscheck if any(solution .== 0)
+    throw(ArgumentError("Solution must be non-zero"))
+  end #if
+
+  totalValue = 0
+  for j in 1:n
+    totalValue += s.c[convert(Int64, solution[j]), j]
+  end #for
+  return totalValue
+end #value
+
+function solution_costs(s::Instance{T}, solution::Vector{T}) where {T<:Number}
+  m = size(s.c, 1)
+  n = size(s.c, 2)
+  @boundscheck if length(solution) != n
+    throw(ArgumentError("Solution must have length n"))
+  end #if
+  @boundscheck if any(solution .< 1) || any(solution .> m)
+    throw(ArgumentError("Solution must be in range [1, m]"))
+  end #if
+  @boundscheck if any(solution .!= round.(Int, solution))
+    throw(ArgumentError("Solution must be integer"))
+  end #if
+  @boundscheck if any(solution .== 0)
+    throw(ArgumentError("Solution must be non-zero"))
+  end #if
+
+  costs = zeros(T, m)
+  for j in 1:n
+    costs[convert(Int64, solution[j])] += s.c[convert(Int64, solution[j]), j]
+  end #for
+  return costs
+end #solution_costs
+
+function loadInstances(type, filename::String)::Vector{Instance{type}}
+  result = Vector{Instance{type}}()
+  open(filename) do file
+    numInstances = parse(Int, readline(file))
+    for _ in 1:numInstances
+      m, n = parse.(Int, split(readline(file)))
+      c = zeros(type, m, n)
+      p = zeros(type, m, n)
+      t = zeros(type, m)
+      for j in 1:m
+        c[j, :] = parse.(type, split(readline(file)))
+      end #for
+      for j in 1:m
+        p[j, :] = parse.(type, split(readline(file)))
+      end #for
+      t = parse.(type, split(readline(file)))
+      push!(result, Instance{type}(c, p, t))
+    end #for
+  end #open
+
+  return result
+end #loadInstances
+
+end # module
