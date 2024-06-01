@@ -36,18 +36,21 @@ function main()
       numOfMachines = size(inst.c, 1)
       numOfJobs = size(inst.c, 2)
       instName = "c$numOfMachines$numOfJobs-$j"
+      println("Processing instance $instName")
       alg = algorithm(inst.c, inst.p, inst.t)
       @assert !isnothing(alg)
       val = solution_value(inst, alg)
       costs = solution_costs(inst, alg)
+
       solutionError = abs(val - exactResults[instName]) / exactResults[instName]
-      maxCostError = maximum(abs.(costs - inst.t) ./ inst.t)
-      averageCostError = sum(abs.(costs - inst.t) ./ inst.t) / numOfMachines
+      maxCostError = maximum(abs.(costs) ./ inst.t)
+      averageCostError = sum(abs.(costs) ./ inst.t) / numOfMachines
+
+      solutionsErrors[instName] = solutionError
+      maxCostErrors[instName] = maxCostError
+      averageCostErrors[instName] = averageCostError
     end
 
-    solutionsErrors[instName] = solutionError
-    maxCostErrors[instName] = maxCostError
-    averageCostErrors[instName] = averageCostError
   end
 
   # Write results to file in csv format
