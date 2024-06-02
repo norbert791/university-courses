@@ -1,4 +1,5 @@
 # Norbert Jaśniewicz
+
 """
 Implementation of Iterative Generalized Assignment Algorithm 
 """
@@ -11,7 +12,7 @@ export Instance, loadInstances, algorithmMin, algorithmMax, solution_value, solu
 """
 Solve Linear programming model
 """
-function solve_model(problemType::Symbol, c::Matrix{T}, p::Matrix{T}, t::Vector{T}, jobsLeft::Set{Int}, restrictedMachines::Set{Int}) where {T<:Number}
+function solve_model(problemType::Symbol, c::Matrix{T}, p::Matrix{T}, t::Vector{T}, jobsLeft::Set{Int}, restrictedMachines::Set{Int}, removedEdges::Matrix{Bool}) where {T<:Number}
   m = size(c, 1)
   model = Model(optimizer_with_attributes(GLPK.Optimizer, MOI.Silent() => true))
   @variable(model, x[1:m, jobsLeft] >= 0)
@@ -22,6 +23,12 @@ function solve_model(problemType::Symbol, c::Matrix{T}, p::Matrix{T}, t::Vector{
   else
     @objective(model, Max, sum(x[i, j] * c[i, j] for i in 1:m, j in jobsLeft))
   end #if
+
+  for i in 1:m, j in 1:size(c, 2)
+    if removedEdges[i, j] && j in jobsLeft
+      fix(x[i, j], 0.0; force=true)
+    end #if
+  end #for
 
   set_silent(model)
   optimize!(model)
@@ -36,11 +43,12 @@ end # SolveModel
 function algorithm(problemType::Symbol, c::Matrix{T}, p::Matrix{T}, t::Vector{T}) where {T<:Number}
   # Avoid modifying the input
   t = copy(t)
-  delta = 0.000001
+  delta = 1e-9
   m = size(c, 1)
   n = size(c, 2)
   restrictedMachines = Set(1:m)
   jobsLeft = Set(1:n)
+  removedEdges = zeros(Bool, m, n)
   result = zeros(T, n)
   # bound checks
   @boundscheck if size(p) != (m, n) || length(t) != m
@@ -57,7 +65,7 @@ function algorithm(problemType::Symbol, c::Matrix{T}, p::Matrix{T}, t::Vector{T}
   end #if
 
   while length(jobsLeft) > 0
-    sol = solve_model(problemType, c, p, t, jobsLeft, restrictedMachines)
+    sol = solve_model(problemType, c, p, t, jobsLeft, restrictedMachines, removedEdges)
     if isnothing(sol)
       return nothing
     end #if
@@ -65,10 +73,14 @@ function algorithm(problemType::Symbol, c::Matrix{T}, p::Matrix{T}, t::Vector{T}
       degree = 0
       jobSum = 0
       for j in 1:n
-        if !(j in jobsLeft) || abs(sol[i, j]) < delta
+        if !(j in jobsLeft)
           continue
         end #if
-        if abs(sol[i, j] - 1.0) < delta
+        if isapprox(sol[i, j], 0.0, atol=delta)
+          removedEdges[i, j] = true
+          continue
+        end #if
+        if isapprox(sol[i, j], 1.0, atol=delta)
           result[j] = i
           delete!(jobsLeft, j)
           t[i] -= p[i, j]

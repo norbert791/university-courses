@@ -1,3 +1,5 @@
+# Norbert Jaśniewicz
+
 include("gap.jl")
 using Test
 using .gap
@@ -13,14 +15,14 @@ using .gap
 end
 
 @testset "Test" begin
-  # Note this test is coupled with the data in data/gap1.txt
-  instances::Vector{Instance{Int64}} = loadInstances(Int64, "data/gap1.txt")
+  # Note this test is coupled with the data in data/gapa.txt
+  instances::Vector{Instance{Int64}} = loadInstances(Int64, "data/gapa.txt")
   inst = instances[1]
-  alg = algorithmMax(inst.c, inst.p, inst.t)
+  alg = algorithmMin(inst.c, inst.p, inst.t)
   @assert !isnothing(alg)
-  @test length(alg) == 15
+  @test length(alg) == 100
   val = solution_value(inst, alg)
-  @test val <= 336
+  @test val <= 1698
   @test val >= 0
   costs = solution_costs(inst, alg)
   @test all(costs .<= 2 * inst.t)

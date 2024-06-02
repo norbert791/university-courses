@@ -1,4 +1,5 @@
 # Norbert Jaśniewicz
+
 include("gap.jl")
 
 using .gap
@@ -6,21 +7,21 @@ using .gap
 function main()
 
   exactResultsMax = Dict(
-    "c515-1" => 336, "c520-1" => 434, "c525-1" => 580, "c530-1" => 656,
-    "c515-2" => 327, "c520-2" => 436, "c525-2" => 564, "c530-2" => 644,
-    "c515-3" => 339, "c520-3" => 420, "c525-3" => 573, "c530-3" => 673,
-    "c515-4" => 341, "c520-4" => 419, "c525-4" => 570, "c530-4" => 647,
-    "c515-5" => 326, "c520-5" => 428, "c525-5" => 564, "c530-5" => 664,
-    "c824-1" => 563, "c832-1" => 761, "c840-1" => 942, "c848-1" => 1133,
-    "c824-2" => 558, "c832-2" => 759, "c840-2" => 949, "c848-2" => 1134,
-    "c824-3" => 564, "c832-3" => 758, "c840-3" => 968, "c848-3" => 1141,
-    "c824-4" => 568, "c832-4" => 752, "c840-4" => 945, "c848-4" => 1117,
-    "c824-5" => 559, "c832-5" => 747, "c840-5" => 951, "c848-5" => 1127,
-    "c1030-1" => 709, "c1040-1" => 958, "c1050-1" => 1139, "c1060-1" => 1451,
-    "c1030-2" => 717, "c1040-2" => 963, "c1050-2" => 1178, "c1060-2" => 1449,
-    "c1030-3" => 712, "c1040-3" => 960, "c1050-3" => 1195, "c1060-3" => 1433,
-    "c1030-4" => 723, "c1040-4" => 947, "c1050-4" => 1171, "c1060-4" => 1447,
-    "c1030-5" => 706, "c1040-5" => 947, "c1050-5" => 1171, "c1060-5" => 1446
+    "gap0-0" => 336, "gap1-0" => 434, "gap2-0" => 580, "gap3-0" => 656,
+    "gap0-1" => 327, "gap1-1" => 436, "gap2-1" => 564, "gap3-1" => 644,
+    "gap0-2" => 339, "gap1-2" => 420, "gap2-2" => 573, "gap3-2" => 673,
+    "gap0-3" => 341, "gap1-3" => 419, "gap2-3" => 570, "gap3-3" => 647,
+    "gap0-4" => 326, "gap1-4" => 428, "gap2-4" => 564, "gap3-4" => 664,
+    "gap4-0" => 563, "gap5-0" => 761, "gap6-0" => 942, "gap7-0" => 1133,
+    "gap4-1" => 558, "gap5-1" => 759, "gap6-1" => 949, "gap7-1" => 1134,
+    "gap4-2" => 564, "gap5-2" => 758, "gap6-2" => 968, "gap7-2" => 1141,
+    "gap4-3" => 568, "gap5-3" => 752, "gap6-3" => 945, "gap7-3" => 1117,
+    "gap4-4" => 559, "gap5-4" => 747, "gap6-4" => 951, "gap7-4" => 1127,
+    "gap8-0" => 709, "gap9-0" => 958, "gap10-0" => 1139, "gap11-0" => 1451,
+    "gap8-1" => 717, "gap9-1" => 963, "gap10-1" => 1178, "gap11-1" => 1449,
+    "gap8-2" => 712, "gap9-2" => 960, "gap10-2" => 1195, "gap11-2" => 1433,
+    "gap8-3" => 723, "gap9-3" => 947, "gap10-3" => 1171, "gap11-3" => 1447,
+    "gap8-4" => 706, "gap9-4" => 947, "gap10-4" => 1171, "gap11-4" => 1446
   )
 
   exactResultsMin = Dict(
@@ -39,24 +40,24 @@ function main()
   averageCostErrors = Dict{String,Float64}()
   instanceNames = []
 
-  fileNum = 1:12
+  fileNum::Vector{Any} = [i for i in 1:12]
+  push!(fileNum, "a", "b", "c", "d")
   for i in fileNum
     instances::Vector{Instance{Int64}} = loadInstances(Int64, "data/gap$i.txt")
-    familyName = ""
+    familyName = i in ["a", "b", "c", "d"] ? "gap$i" : "gap$(i-1)"
     for j in eachindex(instances)
       inst = instances[j]
       numOfMachines = size(inst.c, 1)
-      numOfJobs = size(inst.c, 2)
-      familyName = "c$numOfMachines$numOfJobs"
-      instName = "$familyName-$j"
+      instName = "$familyName-$(j-1)"
       println("Processing instance $instName")
       push!(instanceNames, instName)
-      alg = algorithmMax(inst.c, inst.p, inst.t)
+      alg = i in ["a", "b", "c", "d"] ? algorithmMin(inst.c, inst.p, inst.t) : algorithmMax(inst.c, inst.p, inst.t)
+      exactResSet = i in ["a", "b", "c", "d"] ? exactResultsMin : exactResultsMax
       @assert !isnothing(alg)
       val = solution_value(inst, alg)
       costs = solution_costs(inst, alg)
 
-      solutionError = abs(val - exactResultsMax[instName]) / exactResultsMax[instName]
+      solutionError = abs(val - exactResSet[instName]) / exactResSet[instName]
       maxCostError = maximum(abs.(costs) ./ inst.t)
       averageCostError = sum(abs.(costs) ./ inst.t) / numOfMachines
 
@@ -68,7 +69,7 @@ function main()
     open("results/results-$familyName.csv", "w") do f
       write(f, "Instance,Solution Error,Max Cost Error,Average Cost Error\n")
       for i in eachindex(instances)
-        instName = "$familyName-$i"
+        instName = "$familyName-$(i-1)"
         write(f, "$instName,$(solutionsErrors[instName]),$(maxCostErrors[instName]),$(averageCostErrors[instName])\n")
       end
     end
