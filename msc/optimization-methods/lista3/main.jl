@@ -61,6 +61,10 @@ function main()
       maxCostError = maximum(abs.(costs) ./ inst.t)
       averageCostError = sum(abs.(costs) ./ inst.t) / numOfMachines
 
+      solutionError = round(solutionError, digits=4)
+      maxCostError = round(maxCostError, digits=4)
+      averageCostError = round(averageCostError, digits=4)
+
       solutionsErrors[instName] = solutionError
       maxCostErrors[instName] = maxCostError
       averageCostErrors[instName] = averageCostError
