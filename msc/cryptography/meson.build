@@ -5,5 +5,7 @@ project(
     default_options: ['warning_level=3', 'cpp_std=c99'],
 )
 
+sp = subproject('pcg-c')
+pcg_c = sp.get_variable('pcg_c') 
 subdir('zad2')
-# subdir('piotr-test')
+subdir('zad3')

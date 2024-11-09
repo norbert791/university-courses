@@ -10,10 +10,12 @@
 order.
 *********************************************************************/
 
+// Modified by Norbert Jaśniewicz
+
 /*************************** HEADER FILES ***************************/
 #include "md5.h"
 #include <memory.h>
-#include <stdlib.h>
+#include <stdint.h>
 
 /****************************** MACROS ******************************/
 #define ROTLEFT(a, b) ((a << b) | (a >> (32 - b)))
@@ -325,7 +327,8 @@ void md5_init(MD5_CTX* ctx) {
   ctx->state[3] = 0x10325476;
 }
 
-void md5_update(MD5_CTX* ctx, const BYTE data[], size_t len) {
+void md5_update(MD5_CTX* ctx, const BYTE data[64]) {
+  const size_t len = 16 * sizeof(uint32_t);
   size_t i;
 
   for (i = 0; i < len; ++i) {
@@ -339,7 +342,8 @@ void md5_update(MD5_CTX* ctx, const BYTE data[], size_t len) {
   }
 }
 
-void md5_alter_update(MD5_CTX* ctx, const BYTE data[], size_t len) {
+void md5_alter_update(MD5_CTX* ctx, const BYTE data[64]) {
+  const size_t len = 16 * sizeof(uint32_t);
   size_t i;
 
   for (i = 0; i < len; ++i) {
