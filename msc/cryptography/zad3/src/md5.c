@@ -15,6 +15,7 @@ order.
 /*************************** HEADER FILES ***************************/
 #include "md5.h"
 #include <memory.h>
+#include <omp.h>
 #include <stdint.h>
 
 /****************************** MACROS ******************************/
@@ -331,6 +332,7 @@ void md5_update(MD5_CTX* ctx, const BYTE data[64]) {
   const size_t len = 16 * sizeof(uint32_t);
   size_t i;
 
+#pragma omp parallel for simd
   for (i = 0; i < len; ++i) {
     ctx->data[ctx->datalen] = data[i];
     ctx->datalen++;
@@ -346,6 +348,7 @@ void md5_alter_update(MD5_CTX* ctx, const BYTE data[64]) {
   const size_t len = 16 * sizeof(uint32_t);
   size_t i;
 
+#pragma omp parallel for simd
   for (i = 0; i < len; ++i) {
     ctx->data[ctx->datalen] = data[i];
     ctx->datalen++;
