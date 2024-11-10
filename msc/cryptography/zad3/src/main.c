@@ -70,7 +70,9 @@ int main(void) {
   {
     bool found = false;
     while (!found) {
-#pragma omp parallel for
+#pragma omp target teams distribute parallel for map(                          \
+        tofrom : foundArr[0 : NUM_THREADS], msg1[0 : NUM_THREADS])
+
       for (size_t i = 0; i < NUM_THREADS; i++) {
         register const int id = omp_get_thread_num();
         for (size_t j = 0; j < 50; j++) {
