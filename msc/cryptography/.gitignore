@@ -33,5 +33,6 @@
 
 md5/*
 subprojects/*
+!subprojects/pcg-c/meson.build
 .cache/*
 compile_commands.json
