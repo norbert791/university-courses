@@ -18,8 +18,7 @@ typedef struct Message {
   uint8_t data[];
 } Message;
 
-Message* messageNew(const size_t size,
-                    const uint8_t data[const restrict static size]) {
+Message* messageNew(const size_t size, const uint8_t data[]) {
   Message* const result =
       calloc(sizeof(*result) + sizeof(result->data[0]) * size, 1);
   if (result == NULL) {
@@ -44,8 +43,7 @@ size_t getSize(Message* msg) {
 
 uint8_t* getData(Message* msg) { return msg->data; }
 
-bool messageCheckCollision(Message* restrict m1, Message* restrict m2,
-                           Message* restrict m3, Message* restrict m4) {
+bool messageCheckCollision(Message* m1, Message* m2, Message* m3, Message* m4) {
   errno = 0;
   bool result = false;
 

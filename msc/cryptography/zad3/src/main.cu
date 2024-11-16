@@ -12,6 +12,26 @@
 #include <string.h>
 #include <time.h>
 
+static inline bool checkCollision(uint8_t m1[], uint8_t m2[], uint8_t m3[],
+                                  uint8_t m4[]) {
+
+  uint8_t hash1[16];
+  uint8_t hash2[16];
+
+  MD5_CTX ctx;
+  md5_init(&ctx);
+  md5_update(&ctx, m1);
+  md5_update(&ctx, m2);
+  md5_final(&ctx, hash1);
+
+  md5_init(&ctx);
+  md5_update(&ctx, m3);
+  md5_update(&ctx, m4);
+  md5_final(&ctx, hash2);
+
+  return memcmp(hash1, hash2, sizeof(hash1)) == 0;
+}
+
 static void printArray(uint8_t arr[16 * sizeof(uint32_t)]) {
   for (size_t i = 0; i < 16 * sizeof(uint32_t); i++) {
     printf("%d", (int)arr[i]);
@@ -72,54 +92,55 @@ int main(void) {
   bool found = false;
   while (!found) {
 #pragma omp target teams distribute parallel for map(                          \
-        tofrom : foundArr[0 : NUM_TEAMS], msg1[0:NUM_TEAMS], msg2[0:NUM_TEAMS]) collapse(2)
-      for (size_t i = 0; i < NUM_TEAMS; i++) {
-        for (size_t j = 0; j < NUM_THREADS; j++) {
-          const int threadId = omp_get_thread_num();
-          const int teamId = omp_get_team_num();
-          for (size_t k = 0; k < 50000; k++){
-            
-            uint8_t randMessage[16 * sizeof(uint32_t)];
-            uint8_t derivedMessage[16 * sizeof(uint32_t)];
+        tofrom : foundArr[0 : NUM_TEAMS], msg1[0 : NUM_TEAMS],                 \
+            msg2[0 : NUM_TEAMS], rngs[0 : NUM_TEAMS]) collapse(2)
+    for (size_t i = 0; i < NUM_TEAMS; i++) {
+      for (size_t j = 0; j < NUM_THREADS; j++) {
+        const int threadId = omp_get_thread_num();
+        const int teamId = omp_get_team_num();
+        for (size_t k = 0; k < 50000; k++) {
 
-            randBytes(&rngs[teamId][threadId], randMessage);
-            memcpy(derivedMessage, randMessage, sizeof(randMessage));
-            MD5_CTX ctx1_ = ctx1;
-            md5_update(&ctx1_, randMessage);
+          uint8_t randMessage[16 * sizeof(uint32_t)];
+          uint8_t derivedMessage[16 * sizeof(uint32_t)];
 
-            derivedMessage[4 * 4 + 3] += 0x80;
-            derivedMessage[11 * 4 + 1] -= 0x80;
-            derivedMessage[14 * 4 + 3] += 0x80;
+          randBytes(&rngs[teamId][threadId], randMessage);
+          memcpy(derivedMessage, randMessage, sizeof(randMessage));
+          MD5_CTX ctx1_ = ctx1;
+          md5_update(&ctx1_, randMessage);
 
-            MD5_CTX ctx2_ = ctx2;
-            md5_alter_update(&ctx2_, derivedMessage);
+          derivedMessage[4 * 4 + 3] += 0x80;
+          derivedMessage[11 * 4 + 1] -= 0x80;
+          derivedMessage[14 * 4 + 3] += 0x80;
 
-            if (checkCollision(words1Bytes, randMessage, words2Bytes,
-                              derivedMessage)) {
-              foundArr[teamId][threadId] = true;
-              memcpy(msg1[teamId][threadId], randMessage, sizeof(randMessage));
-              memcpy(msg2[teamId][threadId], derivedMessage, sizeof(derivedMessage));
-            }
+          MD5_CTX ctx2_ = ctx2;
+          md5_alter_update(&ctx2_, derivedMessage);
+
+          if (checkCollision(words1Bytes, randMessage, words2Bytes,
+                             derivedMessage)) {
+            foundArr[teamId][threadId] = true;
+            memcpy(msg1[teamId][threadId], randMessage, sizeof(randMessage));
+            memcpy(msg2[teamId][threadId], derivedMessage,
+                   sizeof(derivedMessage));
           }
         }
       }
+    }
 
-      for (size_t i = 0; i < NUM_TEAMS; i++)
+    for (size_t i = 0; i < NUM_TEAMS; i++)
       for (size_t j = 0; j < NUM_THREADS; j++) {
-#pragma omp critical
         found = found || foundArr[i][j];
       }
-    }
+  }
 
   for (size_t i = 0; i < NUM_THREADS; i++)
-  for (size_t j = 0; j < NUM_THREADS; j++) {
-    if (foundArr[i][j]) {
-      printf("m1: ");
-      printArray(msg1[i][j]);
-      puts("");
-      printf("m2: ");
-      printArray(msg2[i][j]);
-      puts("");
+    for (size_t j = 0; j < NUM_THREADS; j++) {
+      if (foundArr[i][j]) {
+        printf("m1: ");
+        printArray(msg1[i][j]);
+        puts("");
+        printf("m2: ");
+        printArray(msg2[i][j]);
+        puts("");
+      }
     }
-  }
 }

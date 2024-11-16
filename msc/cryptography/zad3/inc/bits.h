@@ -8,7 +8,7 @@
 #include <stdio.h>
 #include <string.h>
 
-static inline void reverseWords(uint32_t words[const], size_t sourceLen) {
+static inline void reverseWords(uint32_t words[], size_t sourceLen) {
   for (size_t i = 0; i < sourceLen; i++) {
     uint32_t w = words[i];
     uint8_t bytes[4];
@@ -24,9 +24,8 @@ static inline void reverseWords(uint32_t words[const], size_t sourceLen) {
   }
 }
 
-static inline void bitsLittleEndianPutWord(uint8_t bytes[static 4],
-                                           uint32_t word) {
-  register const uint32_t mask = 0xFF;
+static inline void bitsLittleEndianPutWord(uint8_t bytes[4], uint32_t word) {
+  const uint32_t mask = 0xFF;
   for (size_t i = 0; i < sizeof(word); i++) {
     uint8_t byte = word & mask;
     bytes[i] = byte;
@@ -35,8 +34,7 @@ static inline void bitsLittleEndianPutWord(uint8_t bytes[static 4],
   }
 }
 
-static inline void bitsCpyWordsLittle(uint8_t dest[restrict const],
-                                      const uint32_t source[restrict const],
+static inline void bitsCpyWordsLittle(uint8_t dest[], const uint32_t source[],
                                       size_t sourceLen) {
   for (size_t i = 0; i < sourceLen; i++) {
     uint8_t temp[4];
@@ -64,26 +62,6 @@ static inline void bitsPrintBytes(uint8_t bytes[], size_t len) {
     }
   }
   puts("");
-}
-
-static inline bool checkCollision(uint8_t m1[], uint8_t m2[], uint8_t m3[],
-                                  uint8_t m4[]) {
-
-  uint8_t hash1[16];
-  uint8_t hash2[16];
-
-  MD5_CTX ctx;
-  md5_init(&ctx);
-  md5_update(&ctx, m1);
-  md5_update(&ctx, m2);
-  md5_final(&ctx, hash1);
-
-  md5_init(&ctx);
-  md5_update(&ctx, m3);
-  md5_update(&ctx, m4);
-  md5_final(&ctx, hash2);
-
-  return memcmp(hash1, hash2, sizeof(hash1)) == 0;
 }
 
 #endif // ZAD2_BITS_H
