@@ -36,3 +36,4 @@ subprojects/pcg-c/*
 !subprojects/pcg-c/meson.build
 .cache/*
 compile_commands.json
+.vscode/*
