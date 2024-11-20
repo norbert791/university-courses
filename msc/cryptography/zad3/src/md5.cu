@@ -14,8 +14,9 @@ order.
 
 /*************************** HEADER FILES ***************************/
 #include "md5.h"
+#include <cuda_runtime.h>
+#include <curand_kernel.h>
 #include <memory.h>
-#include <omp.h>
 #include <stdint.h>
 
 /****************************** MACROS ******************************/
@@ -48,7 +49,7 @@ order.
   }
 
 /*********************** FUNCTION DEFINITIONS ***********************/
-void md5_transform(MD5_CTX* ctx, const BYTE data[]) {
+__device__ void md5_transform(MD5_CTX* ctx, const BYTE data[]) {
   WORD a, b, c, d, m[16], i, j;
 
   // MD5 specifies big endian byte order, but this implementation assumes a
@@ -190,7 +191,7 @@ void md5_transform(MD5_CTX* ctx, const BYTE data[]) {
 #define MASK_1(a, mask) (a) |= (mask)
 #define MASK_P(a, mask, prev) (a) = ((a) & (~mask)) | ((prev) & (mask))
 
-static void md5_alter_transform(MD5_CTX* ctx, const BYTE data[]) {
+__device__ void md5_alter_transform(MD5_CTX* ctx, const BYTE data[]) {
   WORD a, b, c, d, m[16], i, j;
 
   // MD5 specifies big endian byte order, but this implementation assumes a
@@ -328,11 +329,10 @@ void md5_init(MD5_CTX* ctx) {
   ctx->state[3] = 0x10325476;
 }
 
-void md5_update(MD5_CTX* ctx, const BYTE data[64]) {
+__device__ void md5_update(MD5_CTX* ctx, const BYTE data[64]) {
   const size_t len = 16 * sizeof(uint32_t);
   size_t i;
 
-#pragma omp parallel for simd
   for (i = 0; i < len; ++i) {
     ctx->data[ctx->datalen] = data[i];
     ctx->datalen++;
@@ -344,11 +344,10 @@ void md5_update(MD5_CTX* ctx, const BYTE data[64]) {
   }
 }
 
-void md5_alter_update(MD5_CTX* ctx, const BYTE data[64]) {
+__device__ void md5_alter_update(MD5_CTX* ctx, const BYTE data[64]) {
   const size_t len = 16 * sizeof(uint32_t);
   size_t i;
 
-#pragma omp parallel for simd
   for (i = 0; i < len; ++i) {
     ctx->data[ctx->datalen] = data[i];
     ctx->datalen++;
