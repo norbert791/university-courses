@@ -10,8 +10,8 @@
 #define MD5_H
 
 /*************************** HEADER FILES ***************************/
+#include <cuda_runtime.h>
 #include <stddef.h>
-
 /****************************** MACROS ******************************/
 #define MD5_BLOCK_SIZE 16 // MD5 outputs a 16 byte digest
 
@@ -32,10 +32,10 @@ typedef struct {
 } MD5_CTX;
 
 /*********************** FUNCTION DECLARATIONS **********************/
-void md5_init(MD5_CTX* ctx);
-__device__ void md5_update(MD5_CTX* ctx, const BYTE data[64]);
-__device__ void md5_alter_update(MD5_CTX* ctx, const BYTE data[64]);
-void md5_final(MD5_CTX* ctx, BYTE hash[]);
+__host__ __device__ void md5_init(MD5_CTX* ctx);
+__host__ __device__ void md5_update(MD5_CTX* ctx, const BYTE data[64]);
+__host__ __device__ void md5_alter_update(MD5_CTX* ctx, const BYTE data[64]);
+__host__ __device__ void md5_final(MD5_CTX* ctx, BYTE hash[]);
 
 #ifdef __cplusplus
 }

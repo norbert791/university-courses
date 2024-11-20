@@ -49,7 +49,7 @@ order.
   }
 
 /*********************** FUNCTION DEFINITIONS ***********************/
-__device__ void md5_transform(MD5_CTX* ctx, const BYTE data[]) {
+__host__ __device__ void md5_transform(MD5_CTX* ctx, const BYTE data[]) {
   WORD a, b, c, d, m[16], i, j;
 
   // MD5 specifies big endian byte order, but this implementation assumes a
@@ -191,7 +191,7 @@ __device__ void md5_transform(MD5_CTX* ctx, const BYTE data[]) {
 #define MASK_1(a, mask) (a) |= (mask)
 #define MASK_P(a, mask, prev) (a) = ((a) & (~mask)) | ((prev) & (mask))
 
-__device__ void md5_alter_transform(MD5_CTX* ctx, const BYTE data[]) {
+__host__ __device__ void md5_alter_transform(MD5_CTX* ctx, const BYTE data[]) {
   WORD a, b, c, d, m[16], i, j;
 
   // MD5 specifies big endian byte order, but this implementation assumes a
@@ -320,7 +320,7 @@ __device__ void md5_alter_transform(MD5_CTX* ctx, const BYTE data[]) {
   ctx->state[3] += d;
 }
 
-void md5_init(MD5_CTX* ctx) {
+__host__ __device__ void md5_init(MD5_CTX* ctx) {
   ctx->datalen = 0;
   ctx->bitlen = 0;
   ctx->state[0] = 0x67452301;
@@ -329,7 +329,7 @@ void md5_init(MD5_CTX* ctx) {
   ctx->state[3] = 0x10325476;
 }
 
-__device__ void md5_update(MD5_CTX* ctx, const BYTE data[64]) {
+__host__ __device__ void md5_update(MD5_CTX* ctx, const BYTE data[64]) {
   const size_t len = 16 * sizeof(uint32_t);
   size_t i;
 
@@ -344,7 +344,7 @@ __device__ void md5_update(MD5_CTX* ctx, const BYTE data[64]) {
   }
 }
 
-__device__ void md5_alter_update(MD5_CTX* ctx, const BYTE data[64]) {
+__host__ __device__ void md5_alter_update(MD5_CTX* ctx, const BYTE data[64]) {
   const size_t len = 16 * sizeof(uint32_t);
   size_t i;
 
@@ -359,7 +359,7 @@ __device__ void md5_alter_update(MD5_CTX* ctx, const BYTE data[64]) {
   }
 }
 
-void md5_final(MD5_CTX* ctx, BYTE hash[]) {
+__host__ __device__ void md5_final(MD5_CTX* ctx, BYTE hash[]) {
   size_t i;
 
   i = ctx->datalen;

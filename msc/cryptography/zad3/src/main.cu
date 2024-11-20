@@ -1,11 +1,13 @@
-#include "md5.h"
+#include "check.cu"
+#include "md5.cu"
+
 #include <bits.h>
 #include <check.h>
+#include <cuda_runtime.h>
 #include <curand_kernel.h>
 #include <inttypes.h>
 #include <limits.h>
 #include <md5.h>
-#include <pcg_variants.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -14,12 +16,11 @@
 
 enum {
   THREADS_PER_BLOCK = 256,
-  BLOCKS = 16,
+  BLOCKS = 256,
   THREADS = THREADS_PER_BLOCK * BLOCKS
 };
 
-__device__ bool checkCollision(uint8_t m1[], uint8_t m2[], uint8_t m3[],
-                               uint8_t m4[]) {
+bool checkCollision(uint8_t m1[], uint8_t m2[], uint8_t m3[], uint8_t m4[]) {
 
   uint8_t hash1[16];
   uint8_t hash2[16];
@@ -38,7 +39,7 @@ __device__ bool checkCollision(uint8_t m1[], uint8_t m2[], uint8_t m3[],
   return memcmp(hash1, hash2, sizeof(hash1)) == 0;
 }
 
-__device__ void printArray(uint8_t arr[16 * sizeof(uint32_t)]) {
+void printArray(uint8_t arr[16 * sizeof(uint32_t)]) {
   for (size_t i = 0; i < 16 * sizeof(uint32_t); i++) {
     printf("%d", (int)arr[i]);
     if (i % 8 == 0) {
@@ -47,14 +48,7 @@ __device__ void printArray(uint8_t arr[16 * sizeof(uint32_t)]) {
   }
 }
 
-static void randBytes(struct pcg_state_128* state, uint8_t arr[64]) {
-  const size_t size = 64;
-  for (size_t i = 0; i < size; i++) {
-    arr[i] = pcg64u_random_r(state) % UINT8_MAX;
-  }
-}
-
-enum { ITERATIONS = 400 };
+enum { ITERATIONS = 4000 };
 
 __global__ void findCollision(uint8_t mess1[][64], bool* found, size_t seed,
                               MD5_CTX ctx1, MD5_CTX ctx2) {
@@ -62,7 +56,7 @@ __global__ void findCollision(uint8_t mess1[][64], bool* found, size_t seed,
   size_t index = blockIdx.x * blockDim.x + threadIdx.x;
   curandState rng;
   curand_init(seed, index, 0, &rng);
-  volatile __shared__ bool collisionFound = false;
+  volatile __shared__ bool collisionFound;
   uint8_t m1[64];
   uint8_t m2[64];
   uint8_t discardBuffer[64];
@@ -126,26 +120,70 @@ int main(void) {
   md5_update(&ctx1, words1Bytes);
   md5_update(&ctx2, words2Bytes);
 
+  uint8_t(*messages)[64] = NULL;
+  bool* candFound;
+
+  cudaError_t err = cudaMalloc((void**)&messages, 64 * sizeof(THREADS));
+  if (err != cudaSuccess) {
+    printf("malloc err: %s\n", cudaGetErrorString(err));
+    exit(EXIT_FAILURE);
+  }
+  err = cudaMalloc(&candFound, sizeof(*candFound));
+  if (err != cudaSuccess) {
+    printf("malloc err: %s\n", cudaGetErrorString(err));
+    exit(EXIT_FAILURE);
+  }
+
   unsigned counter = 0;
   while (true) {
-    bool found;
-    uint8_t(*messages)[64] = NULL;
-    cudaMalloc(&messages, 64 * THREADS);
-    cudaMemset(messages, 0, 64 * THREADS);
-    findCollision<<<BLOCKS, THREADS_PER_BLOCK>>>(messages, &found, time(NULL),
-                                                 ctx1, ctx2);
+    cudaError_t err;
+    err = cudaMemset((void*)messages, 0, 64 * sizeof(THREADS));
+    if (err != cudaSuccess) {
+      printf("memset err: %s\n", cudaGetErrorString(err));
+      exit(EXIT_FAILURE);
+    }
+    err = cudaMemset((void*)candFound, 0, sizeof(*candFound));
+    if (err != cudaSuccess) {
+      printf("memset err: %s\n", cudaGetErrorString(err));
+      exit(EXIT_FAILURE);
+    }
+
+    findCollision<<<BLOCKS, THREADS_PER_BLOCK>>>(messages, candFound,
+                                                 time(NULL), ctx1, ctx2);
+
+    err = cudaGetLastError();
+    if (err != cudaSuccess) {
+      printf("kernel err: %s, err code: %d\n", cudaGetErrorString(err), err);
+      exit(EXIT_FAILURE);
+    }
+
     static const uint8_t zeros[64]{};
     counter++;
-    if (counter == 1000) {
+    if (counter == 10000) {
+      counter = 0;
       puts("heartbeat");
     }
+    bool found;
+    err = cudaMemcpy(&found, candFound, sizeof(found), cudaMemcpyDeviceToHost);
+
     if (!found) {
       continue;
     }
-    for (size_t i = 0; i < BLOCKS; i++) {
+    if (err != cudaSuccess) {
+      printf("memcpy err: %s, err code: %d\n", cudaGetErrorString(err), err);
+      exit(EXIT_FAILURE);
+    }
+
+    for (size_t i = 0; i < THREADS; i++) {
       uint8_t m1[64];
       uint8_t m2[64];
-      cudaMemcpy(m1, &messages[i], sizeof(m1), cudaMemcpyDeviceToHost);
+      cudaError_t err;
+      err = cudaMemcpy(m1, &messages[i], sizeof(m1), cudaMemcpyDeviceToHost);
+      if (err != cudaSuccess) {
+        printf("memcpy err: %s\n", cudaGetErrorString(err));
+        exit(EXIT_FAILURE);
+      }
+
       memcpy(m2, m1, sizeof(m2));
       bool found = memcmp(m1, zeros, sizeof(m1));
       if (!found) {
@@ -171,4 +209,6 @@ int main(void) {
       }
     }
   }
+
+  cudaFree(messages);
 }
