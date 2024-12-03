@@ -59,19 +59,11 @@ public class MatrixMult {
 
             for (Text value : values) {
                 String[] parts = value.toString().split(",");
-                if (parts[0].equals("A")) {
                     int index = Integer.parseInt(parts[1]);
                     int temp = map.getOrDefault(index, 1);
                     map.put(index, temp * Integer.parseInt(parts[2]));
                     int modified = modifiedMap.getOrDefault(index, 0);
                     modifiedMap.put(index, modified+1);
-                } else if (parts[0].equals("B")) {
-                    int index = Integer.parseInt(parts[1]);
-                    int temp = map.getOrDefault(index, 1);
-                    map.put(index, temp * Integer.parseInt(parts[2]));
-                    int modified = modifiedMap.getOrDefault(index, 0);
-                    modifiedMap.put(index, modified+1);
-                }
             }
 
             int sum = 0;
