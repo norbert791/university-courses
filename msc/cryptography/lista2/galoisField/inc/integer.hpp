@@ -8,30 +8,30 @@ namespace galoisfield {
 namespace integer {
 class Field {
 public:
+  Field(){};
   Field(boost::multiprecision::cpp_int val, boost::multiprecision::cpp_int base)
       : val{mod(val, base)}, base{base} {};
   Field(const Field&) = default;
   Field(Field&&) = default;
-  Field& operator=(const Field& f) {
-    this->val = f.val;
-    return *this;
-  };
-  Field& operator=(const Field&& f) {
-    this->val = std::move(f.val);
-    return *this;
-  }
+  Field& operator=(const Field& f) = default;
+  Field& operator=(Field&& f) = default;
 
-  inline Field operator+(const Field& f) {
+  inline Field operator+(const Field& f) const {
     auto val = (this->val + f.val) % this->base;
     return Field(val, f.base);
   }
 
-  inline Field operator*(const Field& f) {
+  inline Field& operator+=(const Field& f) {
+    this->val = f.val;
+    return *this;
+  }
+
+  inline Field operator*(const Field& f) const {
     auto val = (this->val * f.val) % this->base;
     return Field(val, this->base);
   }
 
-  inline Field operator-(const Field& f) {
+  inline Field operator-(const Field& f) const {
     boost::multiprecision::cpp_int v = this->mod(this->val - f.val);
     return Field(v, this->base);
   }
@@ -41,29 +41,34 @@ public:
     return *this;
   }
 
-  inline Field operator/(const Field& f) {
+  inline Field operator/(const Field& f) const {
     auto val = f.inverse();
     return Field(val, this->base);
   }
 
-  inline Field exp(const Field& f) {
-    Field result{1, this->base};
-    Field exp = f;
+  inline bool operator==(const Field& f) { return this->val == f.val; }
 
-    while (exp.val > 0) {
-      if (exp.val % 2 == 1) {
+  inline Field exp(const boost::multiprecision::cpp_int f) const {
+    Field result{1, this->base};
+    boost::multiprecision::cpp_int exp = f;
+
+    while (f > 0) {
+      if (f % 2 == 1) {
         result = result * *this;
       }
-      exp = exp / Field(2, this->base);
+      exp = exp / f;
       result = result * result;
     }
 
     return result;
   }
 
+  inline boost::multiprecision::cpp_int getBase() const { return base; }
+  inline boost::multiprecision::cpp_int getValue() const { return val; }
+
 private:
   boost::multiprecision::cpp_int val{};
-  const boost::multiprecision::cpp_int base{};
+  boost::multiprecision::cpp_int base{};
 
   inline boost::multiprecision::cpp_int
   mod(const boost::multiprecision::cpp_int& val,

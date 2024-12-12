@@ -1,8 +1,7 @@
 #ifndef GALOIS_FIELD
 #define GALOIS_FIELD
 
-#include <cstdint>
-#include <stdexcept>
+#include "integer.hpp"
 #include <vector>
 
 #include <boost/multiprecision/cpp_int.hpp>
@@ -12,9 +11,25 @@ namespace polynomial {
 
 class Field {
 public:
+  Field(std::vector<galoisfield::integer::Field> val,
+        std::vector<galoisfield::integer::Field> base)
+      : val(val), base(base) {}
+  Field(const Field&) = default;
+  Field(Field&&) = default;
+  Field& operator=(const Field&) = default;
+  Field& operator=(Field&&) = default;
+
+  Field operator+(const Field&) const;
+  Field operator*(const Field&) const;
+  Field operator-(const Field&) const;
+  Field operator/(const Field&) const;
+
+  Field exp(const boost::multiprecision::cpp_int) const;
+  Field inverse() const;
+
 private:
-  std::vector<boost::multiprecision::cpp_int> val;
-  std::vector<boost::multiprecision::cpp_int> base;
+  std::vector<galoisfield::integer::Field> val;
+  std::vector<galoisfield::integer::Field> base;
 };
 
 } // namespace polynomial
