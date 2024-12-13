@@ -6,3 +6,4 @@ project(
 )
 
 subdir('galoisField')
+subdir('diffy-helman')
