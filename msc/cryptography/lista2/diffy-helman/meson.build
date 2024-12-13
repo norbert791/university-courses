@@ -6,5 +6,5 @@ diffy_lib = static_library(
     'diffyHelman',
     src_files,
     include_directories: inc,
-    dependencies: [boost, galois_dep],
+    dependencies: [boost_dep, galois_dep],
 )

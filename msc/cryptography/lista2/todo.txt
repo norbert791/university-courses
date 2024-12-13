@@ -1,1 +1,2 @@
 - add checks for modulus/base
+- encode polynomials without leading
