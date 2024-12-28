@@ -17,19 +17,18 @@ Field Field::operator-(const Field& f) const { return *this + f; }
 
 Field Field::operator*(const Field& f) const {
   boost::multiprecision::cpp_int result = 0;
-  boost::multiprecision::cpp_int temp_a = this->val;
+  boost::multiprecision::cpp_int a = val;
+  boost::multiprecision::cpp_int b = f.val;
 
-  for (size_t i = 0; i < bit_width(f.val); ++i) {
-    if ((f.val >> i) & 1) {
-      result ^= temp_a; // Add (XOR) temp_a if the i-th bit of b is set
+  while (b > 0) {
+    if (b & 1) {   // Check if the lowest bit is set
+      result ^= a; // Add a to the result (XOR for GF(2^k))
     }
-
-    // Shift temp_a (polynomial multiplication) and reduce
-    if (temp_a &
-        (boost::multiprecision::cpp_int(1) << (bit_width(this->base) - 1))) {
-      temp_a = (temp_a << 1) ^ this->base; // Reduce if necessary
-    } else {
-      temp_a <<= 1;
+    b >>= 1; // Shift b to the right
+    a <<= 1; // Shift a to the left
+    if (a & (1 << (boost::multiprecision::msb(
+                 base)))) { // Check if a exceeds the field size
+      a ^= base;            // Reduce modulo the base
     }
   }
 
