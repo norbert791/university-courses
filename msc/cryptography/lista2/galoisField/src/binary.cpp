@@ -59,6 +59,22 @@ Field Field::inverse() const {
   return Field(x1, this->base);
 }
 
+Field Field::exp(const boost::multiprecision::cpp_int f) const {
+  Field result{1, this->base};
+  Field base = *this;
+  boost::multiprecision::cpp_int exp = f;
+
+  while (exp > 0) {
+    if (exp % 2 == 1) {
+      result = result * base;
+    }
+    exp = exp / 2;
+    base = base * base;
+  }
+
+  return result;
+}
+
 } // namespace binary
 } // namespace galoisfield
 

@@ -20,7 +20,7 @@ testcase makeTC(const char* a, const char* b, const char* result) {
 }
 } // namespace
 
-TEST(galoisfield_integer_arithmetic, addition) {
+TEST(galois_field_integer_arithmetic, addition) {
   using namespace boost::multiprecision;
   using namespace galoisfield::integer;
 
@@ -41,7 +41,7 @@ TEST(galoisfield_integer_arithmetic, addition) {
   });
 }
 
-TEST(galoisfield_integer_arithmetic, subtraction) {
+TEST(galois_field_integer_arithmetic, subtraction) {
   using namespace boost::multiprecision;
   using namespace galoisfield::integer;
 
@@ -64,7 +64,7 @@ TEST(galoisfield_integer_arithmetic, subtraction) {
   });
 }
 
-TEST(galoisfield_integer_arithmetic, multiplication) {
+TEST(galois_field_integer_arithmetic, multiplication) {
   using namespace boost::multiprecision;
   using namespace galoisfield::integer;
 
@@ -89,7 +89,7 @@ TEST(galoisfield_integer_arithmetic, multiplication) {
   });
 }
 
-TEST(galoisfield_integer_arithmetic, division) {
+TEST(galois_field_integer_arithmetic, division) {
   using namespace boost::multiprecision;
   using namespace galoisfield::integer;
 
@@ -116,7 +116,7 @@ TEST(galoisfield_integer_arithmetic, division) {
   });
 }
 
-TEST(galoisfield_integer_arithmetic, exponentation) {
+TEST(galois_field_integer_arithmetic, exponentation) {
   using namespace boost::multiprecision;
   using namespace galoisfield::integer;
 
