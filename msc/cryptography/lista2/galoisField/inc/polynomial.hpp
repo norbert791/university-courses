@@ -27,6 +27,8 @@ public:
   Field exp(const boost::multiprecision::cpp_int) const;
   Field inverse() const;
 
+  inline bool operator==(const Field& f) const { return f.val == val; }
+
 private:
   std::vector<galoisfield::integer::Field> val;
   std::vector<galoisfield::integer::Field> base;

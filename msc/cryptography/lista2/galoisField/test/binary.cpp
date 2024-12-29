@@ -11,7 +11,7 @@ Field make_field_element(boost::multiprecision::cpp_int value,
 }
 
 // Test addition operation
-TEST(GaloisFieldBinaryTest, Addition) {
+TEST(galois_field_binary_test, addition) {
   auto base = boost::multiprecision::cpp_int(0x13); // x^4 + x + 1
 
   Field a = make_field_element(0xD, base);        // x^3 + x^2 + 1
@@ -23,7 +23,7 @@ TEST(GaloisFieldBinaryTest, Addition) {
 }
 
 // Test multiplication operation
-TEST(GaloisFieldBinaryTest, Multiplication) {
+TEST(galois_field_binary_test, multiplication) {
   auto base = boost::multiprecision::cpp_int(0x13); // x^4 + x + 1
 
   Field a = make_field_element(0xD, base); // x^3 + x^2 + 1
@@ -36,7 +36,7 @@ TEST(GaloisFieldBinaryTest, Multiplication) {
 }
 
 // Test subtraction operation
-TEST(GaloisFieldBinaryTest, Subtraction) {
+TEST(galois_field_binary_test, subtraction) {
   auto base = boost::multiprecision::cpp_int(0x13); // x^4 + x + 1
 
   Field a = make_field_element(0xD, base); // x^3 + x^2 + 1
@@ -49,7 +49,7 @@ TEST(GaloisFieldBinaryTest, Subtraction) {
 }
 
 // Test division operation
-TEST(GaloisFieldBinaryTest, Division) {
+TEST(galois_field_binary_test, division) {
   auto base = boost::multiprecision::cpp_int(0x13); // x^4 + x + 1
 
   Field a = make_field_element(0xD, base);        // x^3 + x^2 + 1
@@ -61,7 +61,7 @@ TEST(GaloisFieldBinaryTest, Division) {
 }
 
 // Test exponentiation operation
-TEST(GaloisFieldBinaryTest, Exponentiation) {
+TEST(galois_field_binary_test, exponentiation) {
   auto base = boost::multiprecision::cpp_int(0x13); // x^4 + x + 1
 
   Field a = make_field_element(0xB, base);        // x^3 + x + 1
@@ -72,7 +72,7 @@ TEST(GaloisFieldBinaryTest, Exponentiation) {
 }
 
 // Test inversion operation
-TEST(GaloisFieldBinaryTest, Inversion) {
+TEST(galois_field_binary_test, inversion) {
   auto base = boost::multiprecision::cpp_int(0x13); // x^4 + x + 1
 
   Field a = make_field_element(0xB, base);        // x^3 + x + 1

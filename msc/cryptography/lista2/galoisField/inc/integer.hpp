@@ -2,13 +2,14 @@
 #define GALOIS_FIELD_INTEGER_HPP
 
 #include <boost/multiprecision/cpp_int.hpp>
+#include <iostream>
 #include <stdexcept>
 
 namespace galoisfield {
 namespace integer {
 class Field {
 public:
-  Field(){};
+  Field() = default;
   Field(boost::multiprecision::cpp_int val, boost::multiprecision::cpp_int base)
       : val{mod(val, base)}, base{base} {};
   Field(const Field&) = default;
@@ -22,7 +23,7 @@ public:
   }
 
   inline Field& operator+=(const Field& f) {
-    this->val = f.val;
+    this->val = (this->val + f.val) % this->base;
     return *this;
   }
 
@@ -36,6 +37,11 @@ public:
     return Field(v, this->base);
   }
 
+  inline Field operator-() const {
+    boost::multiprecision::cpp_int v = this->mod(-this->val);
+    return Field(v, this->base);
+  }
+
   inline Field& operator-=(const Field& f) {
     this->val = this->mod(this->val - f.val);
     return *this;
@@ -43,7 +49,8 @@ public:
 
   inline Field operator/(const Field& f) const {
     auto val = f.inverse();
-    return Field(this->val * val, this->base);
+    const auto resVal = this->val * val;
+    return Field(resVal, this->base);
   }
 
   inline bool operator==(const Field& f) const { return this->val == f.val; }
