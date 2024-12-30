@@ -49,11 +49,31 @@ public:
 
   inline Field operator/(const Field& f) const {
     auto val = f.inverse();
-    const auto resVal = this->val * val;
-    return Field(resVal, this->base);
+    return *this * val;
   }
 
-  inline bool operator==(const Field& f) const { return this->val == f.val; }
+  inline Field inverse() const {
+    using cpp_int = boost::multiprecision::cpp_int;
+
+    cpp_int m = this->base;
+    cpp_int x0 = 0, x1 = 1;
+    cpp_int a = this->val;
+
+    while (a > 1) {
+      if (m < 1) {
+        throw std::invalid_argument("no inverse");
+      }
+      cpp_int q = a / m;
+      cpp_int newM = a % m;
+      a = m;
+      m = newM;
+      cpp_int newX0 = x1 - q * x0;
+      x1 = x0;
+      x0 = newX0;
+    }
+
+    return Field(x1 < 0 ? x1 + this->base : x1, this->base);
+  }
 
   inline Field exp(const boost::multiprecision::cpp_int f) const {
     Field result{1, this->base};
@@ -74,6 +94,8 @@ public:
   inline boost::multiprecision::cpp_int getBase() const { return base; }
   inline boost::multiprecision::cpp_int getValue() const { return val; }
 
+  inline bool operator==(const Field& f) const { return this->val == f.val; }
+
 private:
   boost::multiprecision::cpp_int val{};
   boost::multiprecision::cpp_int base{};
@@ -88,29 +110,6 @@ private:
   inline boost::multiprecision::cpp_int
   mod(const boost::multiprecision::cpp_int& res) const {
     return mod(res, this->base);
-  }
-
-  inline boost::multiprecision::cpp_int inverse() const {
-    using cpp_int = boost::multiprecision::cpp_int;
-
-    cpp_int m = this->base;
-    cpp_int x0 = 0, x1 = 1;
-    cpp_int a = this->val;
-
-    while (a > 1) {
-      if (m < 1) {
-        throw std::invalid_argument("no inverse");
-      }
-      cpp_int q = a / m;
-      cpp_int newM = a % m;
-      a = m;
-      m = newM;
-      cpp_int newX0 = x1 - q * x0;
-      x1 = x0;
-      x0 = newX0;
-    }
-
-    return x1 < 0 ? x1 + this->base : x1;
   }
 };
 } // namespace integer

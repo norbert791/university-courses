@@ -1,5 +1,6 @@
 #include "integer.hpp"
 #include <algorithm>
+#include <cmath>
 #include <gtest/gtest.h>
 #include <polynomial.hpp>
 #include <vector>
@@ -42,6 +43,22 @@ TEST(galois_field_polynomial_arithmetic, multiplication) {
   Field expected = newPolynomial({3, 3, 1});
 
   EXPECT_EQ(a * b, expected);
+}
+
+TEST(galois_field_polynomial_arithmetic, inversion) {
+  Field a = newPolynomial({1, 1});
+
+  EXPECT_EQ(a.inverse(), newPolynomial({0, 0, 6}));
+}
+
+TEST(galois_field_polynomial_arithmetic, inversion_bin) {
+  auto newGf = [](cpp_int a) { return galoisfield::integer::Field(a, 2); };
+  const std::vector<Gf> base{newGf(1), newGf(1), newGf(0), newGf(0), newGf(1)};
+
+  Field a(std::vector<Gf>{newGf(1), newGf(1), newGf(0), newGf(1)}, base);
+  Field expected(std::vector<Gf>{newGf(1), newGf(0), newGf(1)}, base);
+
+  EXPECT_EQ(a.inverse(), expected);
 }
 
 TEST(galois_field_polynomial_arithmetic, division) {
