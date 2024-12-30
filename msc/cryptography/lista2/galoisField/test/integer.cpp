@@ -2,6 +2,7 @@
 #include <array>
 
 #include <boost/multiprecision/cpp_int.hpp>
+#include <cmath>
 #include <gtest/gtest.h>
 #include <integer.hpp>
 #include <tuple>
@@ -141,4 +142,22 @@ TEST(galois_field_integer_arithmetic, exponentation) {
 
     EXPECT_EQ(af.exp(b), rf);
   });
+}
+
+TEST(galois_field_integer_df, key_exchange) {
+  using namespace galoisfield::integer;
+  using namespace boost::multiprecision;
+
+  Field g{cpp_int{5}, cpp_int{23}};
+
+  cpp_int alicePrivate{6};
+  cpp_int bobPrivate{15};
+
+  auto alicePub = g.exp(alicePrivate);
+  auto bobPub = g.exp(bobPrivate);
+
+  EXPECT_EQ(alicePub, Field{8, 23});
+  EXPECT_EQ(bobPrivate, Field{
+                            19,
+                        })
 }

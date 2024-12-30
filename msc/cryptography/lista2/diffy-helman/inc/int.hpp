@@ -15,6 +15,7 @@ struct KeyPair {
 };
 
 class Protocol {
+public:
   Protocol(galoisfield::integer::Field g, boost::multiprecision::cpp_int q)
       : g{g}, q{q}, dist{boost::random::uniform_int_distribution<
                         boost::multiprecision::cpp_int>(0, q)} {}
