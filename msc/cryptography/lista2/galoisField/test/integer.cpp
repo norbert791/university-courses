@@ -1,11 +1,11 @@
 #include <algorithm>
 #include <array>
+#include <cmath>
+#include <tuple>
 
 #include <boost/multiprecision/cpp_int.hpp>
-#include <cmath>
 #include <gtest/gtest.h>
 #include <integer.hpp>
-#include <tuple>
 
 static const boost::multiprecision::cpp_int primeNumber{
     "134078079299425970995740249982058461274793658205923933777235614437217640"
@@ -145,19 +145,26 @@ TEST(galois_field_integer_arithmetic, exponentation) {
 }
 
 TEST(galois_field_integer_df, key_exchange) {
-  using namespace galoisfield::integer;
   using namespace boost::multiprecision;
+  using namespace galoisfield::integer;
 
   Field g{cpp_int{5}, cpp_int{23}};
 
   cpp_int alicePrivate{6};
   cpp_int bobPrivate{15};
 
-  auto alicePub = g.exp(alicePrivate);
-  auto bobPub = g.exp(bobPrivate);
+  Field alicePub = g.exp(alicePrivate);
+  Field bobPub = g.exp(bobPrivate);
 
-  EXPECT_EQ(alicePub, Field{8, 23});
-  EXPECT_EQ(bobPrivate, Field{
-                            19,
-                        })
+  Field expectedPubAlice{cpp_int{8}, cpp_int{23}};
+  Field expectedPubBob{cpp_int{19}, cpp_int{23}};
+  EXPECT_EQ(alicePub, expectedPubAlice);
+  EXPECT_EQ(bobPub, expectedPubBob);
+
+  auto sharedSecret1 = alicePub.exp(bobPrivate);
+  auto sharedSecret2 = bobPub.exp(alicePrivate);
+  Field expectedShared{cpp_int{2}, cpp_int{23}};
+
+  EXPECT_EQ(sharedSecret1, sharedSecret2);
+  EXPECT_EQ(sharedSecret1, expectedShared);
 }

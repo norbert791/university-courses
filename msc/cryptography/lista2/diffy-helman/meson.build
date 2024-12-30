@@ -11,5 +11,9 @@ diffy_lib = static_library(
 
 diffy_dep = declare_dependency(link_with: diffy_lib, include_directories: inc)
 
-test_files = files('test/int.cpp')
-test_exec = executable('diffyhelman_test', test_files, dependencies:[diffy_dep, gtest_dep, boost_dep, galois_dep])
+test_files = files('test/bin.cpp', 'test/int.cpp', 'test/pol.cpp')
+test_exec = executable(
+    'diffyhelman_test',
+    test_files,
+    dependencies: [diffy_dep, gtest_dep, boost_dep, galois_dep],
+)

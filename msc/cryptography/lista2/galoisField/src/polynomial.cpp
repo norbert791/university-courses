@@ -1,6 +1,7 @@
 #include "integer.hpp"
 #include <cstddef>
 #include <cstdlib>
+#include <iostream>
 #include <polynomial.hpp>
 #include <stdexcept>
 #include <vector>
@@ -61,6 +62,11 @@ Field Field::operator*(const Field& f) const {
   }
 
   normalize(coeffs);
+
+  for (const auto& c : coeffs) {
+    std::cout << c.getValue() << " ";
+  }
+  std::cout << std::endl;
 
   return Field(coeffs, this->base);
 }

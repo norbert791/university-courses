@@ -76,3 +76,38 @@ TEST(galois_field_polynomial_arithmetic, exponentiation) {
 
   EXPECT_EQ(a.exp(b), expected);
 }
+
+TEST(galois_field_polynomial_df, key_exchange) {
+  using namespace galoisfield::polynomial;
+  using cpp_int = boost::multiprecision::cpp_int;
+  using Gf3 = galoisfield::integer::Field;
+
+  std::vector<Gf3> gCoeffs(8,
+                           galoisfield::integer::Field{cpp_int{0}, cpp_int{3}});
+
+  gCoeffs[7] = Gf3{cpp_int{1}, cpp_int{3}};
+  gCoeffs[1] = Gf3{cpp_int{2}, cpp_int{3}};
+  gCoeffs[0] = Gf3{cpp_int{1}, cpp_int{3}};
+
+  Field g{std::vector<Gf3>{{cpp_int{0}, cpp_int{3}}, {cpp_int{1}, cpp_int{3}}},
+          gCoeffs};
+
+  Field alicePub = g.exp(5);
+  Field bobPub = g.exp(9);
+
+  std::vector<Gf3> aliceCoeffs(6, Gf3{cpp_int{0}, cpp_int{3}});
+  aliceCoeffs[5] = Gf3{cpp_int{1}, cpp_int{3}};
+
+  std::vector<Gf3> bobCoeffs(5, Gf3{cpp_int{0}, cpp_int{3}});
+  bobCoeffs[4] = Gf3{cpp_int{1}, cpp_int{3}};
+  bobCoeffs[2] = Gf3{cpp_int{2}, cpp_int{3}};
+
+  Field expectedPubAlice{aliceCoeffs, gCoeffs};
+  Field expectedPubBob{bobCoeffs, gCoeffs};
+
+  EXPECT_EQ(alicePub, expectedPubAlice);
+  EXPECT_EQ(bobPub, expectedPubBob);
+
+  auto sharedSecret1 = alicePub.exp(9);
+  auto sharedSecret2 = bobPub.exp(5);
+};

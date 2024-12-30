@@ -11,7 +11,7 @@ Field make_field_element(boost::multiprecision::cpp_int value,
 }
 
 // Test addition operation
-TEST(galois_field_binary_test, addition) {
+TEST(galois_field_binary_arithmetic, addition) {
   auto base = boost::multiprecision::cpp_int(0x13); // x^4 + x + 1
 
   Field a = make_field_element(0xD, base);        // x^3 + x^2 + 1
@@ -23,7 +23,7 @@ TEST(galois_field_binary_test, addition) {
 }
 
 // Test multiplication operation
-TEST(galois_field_binary_test, multiplication) {
+TEST(galois_field_binary_arithmetic, multiplication) {
   auto base = boost::multiprecision::cpp_int(0x13); // x^4 + x + 1
 
   Field a = make_field_element(0xD, base); // x^3 + x^2 + 1
@@ -36,7 +36,7 @@ TEST(galois_field_binary_test, multiplication) {
 }
 
 // Test subtraction operation
-TEST(galois_field_binary_test, subtraction) {
+TEST(galois_field_binary_arithmetic, subtraction) {
   auto base = boost::multiprecision::cpp_int(0x13); // x^4 + x + 1
 
   Field a = make_field_element(0xD, base); // x^3 + x^2 + 1
@@ -49,7 +49,7 @@ TEST(galois_field_binary_test, subtraction) {
 }
 
 // Test division operation
-TEST(galois_field_binary_test, division) {
+TEST(galois_field_binary_arithmetic, division) {
   auto base = boost::multiprecision::cpp_int(0x13); // x^4 + x + 1
 
   Field a = make_field_element(0xD, base);        // x^3 + x^2 + 1
@@ -61,7 +61,7 @@ TEST(galois_field_binary_test, division) {
 }
 
 // Test exponentiation operation
-TEST(galois_field_binary_test, exponentiation) {
+TEST(galois_field_binary_arithmetic, exponentiation) {
   auto base = boost::multiprecision::cpp_int(0x13); // x^4 + x + 1
 
   Field a = make_field_element(0xB, base);        // x^3 + x + 1
@@ -72,7 +72,7 @@ TEST(galois_field_binary_test, exponentiation) {
 }
 
 // Test inversion operation
-TEST(galois_field_binary_test, inversion) {
+TEST(galois_field_binary_arithmetic, inversion) {
   auto base = boost::multiprecision::cpp_int(0x13); // x^4 + x + 1
 
   Field a = make_field_element(0xB, base);        // x^3 + x + 1
@@ -82,7 +82,23 @@ TEST(galois_field_binary_test, inversion) {
   EXPECT_EQ(result, expected);
 }
 
-int main(int argc, char** argv) {
-  ::testing::InitGoogleTest(&argc, argv);
-  return RUN_ALL_TESTS();
+TEST(galois_field_binary_df, key_exchange) {
+  using cpp_int = boost::multiprecision::cpp_int;
+  Field g{cpp_int{0x2}, 0x13};
+
+  Field alicePub = g.exp(3);
+  Field bobPub = g.exp(5);
+
+  Field expectedPubAlice{cpp_int{0x8}, cpp_int{0x13}};
+  Field expectedPubBob{cpp_int{0x6}, cpp_int{0x13}};
+
+  EXPECT_EQ(alicePub, expectedPubAlice);
+  EXPECT_EQ(bobPub, expectedPubBob);
+
+  auto sharedSecret1 = alicePub.exp(5);
+  auto sharedSecret2 = bobPub.exp(3);
+  Field expectedShared{0x1, 0x13};
+
+  EXPECT_EQ(sharedSecret1, sharedSecret2);
+  EXPECT_EQ(sharedSecret1, expectedShared);
 }
