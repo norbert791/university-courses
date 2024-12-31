@@ -3,4 +3,4 @@ build/*
 .cache/*
 
 compile_commands.json
-slowikAPI/*
+slowikAPI/message.py

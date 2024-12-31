@@ -10,3 +10,6 @@ gtest_dep = dependency('gtest', main: true)
 
 subdir('galoisField')
 subdir('diffy-helman')
+
+main_int = executable('main_int', files('main_int.cpp'), dependencies: [boost_dep, galois_dep])
+main_bin = executable('main_bin', files('main_bin.cpp'), dependencies: [boost_dep, galois_dep])

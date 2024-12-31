@@ -24,6 +24,8 @@ public:
   Field exp(const boost::multiprecision::cpp_int) const;
   Field inverse() const;
 
+  inline boost::multiprecision::cpp_int getValue() const { return val; }
+
   inline bool operator==(const Field& f) const { return val == f.val; }
 
 private:

@@ -43,6 +43,13 @@ TEST(galois_field_polynomial_arithmetic, multiplication) {
   Field expected = newPolynomial({3, 3, 1});
 
   EXPECT_EQ(a * b, expected);
+
+  Field c = newPolynomial({0, 1});
+
+  Field val = c * c * c;
+  Field exp = newPolynomial({6, 5});
+
+  EXPECT_EQ(val, exp);
 }
 
 TEST(galois_field_polynomial_arithmetic, inversion) {
@@ -110,4 +117,13 @@ TEST(galois_field_polynomial_df, key_exchange) {
 
   auto sharedSecret1 = alicePub.exp(9);
   auto sharedSecret2 = bobPub.exp(5);
+
+  const auto newGf = [](int a) { return Gf3{cpp_int{a}, cpp_int{3}}; };
+
+  std::vector<Gf3> expectedSharedCoeffs{newGf(0), newGf(1), newGf(2),
+                                        newGf(2), newGf(1), newGf(1)};
+  Field expectedShared{expectedSharedCoeffs, gCoeffs};
+
+  EXPECT_EQ(sharedSecret1, sharedSecret2);
+  EXPECT_EQ(sharedSecret1, expectedShared);
 };

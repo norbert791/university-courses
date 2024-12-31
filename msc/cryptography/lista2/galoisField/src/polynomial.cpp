@@ -25,6 +25,9 @@ sub(const std::vector<galoisfield::integer::Field>& v1,
 inline std::vector<galoisfield::integer::Field>
 add(const std::vector<galoisfield::integer::Field>& v1,
     const std::vector<galoisfield::integer::Field>& v2);
+
+inline void reduce(std::vector<galoisfield::integer::Field>& coeffs,
+                   const std::vector<galoisfield::integer::Field>& base);
 } // namespace
 
 namespace galoisfield {
@@ -47,20 +50,8 @@ Field Field::operator-(const Field& f) const {
 Field Field::operator*(const Field& f) const {
   std::vector coeffs = mult(this->val, f.val);
   normalize(coeffs);
-
   // Compute modulo of the multiplication
-  while (degree(coeffs) >= degree(this->base)) {
-    integer::Field factor = coeffs.back() / this->base.back();
-    const size_t shift = degree(coeffs) - degree(this->base);
-    for (size_t i = 0; i < this->base.size(); i++) {
-      coeffs[shift + i] -= factor * this->base[i];
-    }
-    while (!coeffs.empty() &&
-           coeffs.back() == integer::Field(0, factor.getBase())) {
-      coeffs.pop_back();
-    }
-  }
-
+  reduce(coeffs, this->base);
   normalize(coeffs);
 
   for (const auto& c : coeffs) {
@@ -171,6 +162,19 @@ Field Field::exp(const boost::multiprecision::cpp_int f) const {
 } // namespace galoisfield
 
 namespace {
+inline void reduce(std::vector<galoisfield::integer::Field>& coeffs,
+                   const std::vector<galoisfield::integer::Field>& base) {
+  while (degree(coeffs) >= degree(base)) {
+    galoisfield::integer::Field factor = coeffs.back() / base.back();
+    const size_t shift = degree(coeffs) - degree(base);
+
+    for (size_t i = 0; i < base.size(); i++) {
+      coeffs[shift + i] -= factor * base[i];
+    }
+    normalize(coeffs);
+  }
+}
+
 inline size_t degree(const std::vector<galoisfield::integer::Field>& v) {
   return v.size() > 0 ? v.size() - 1 : 0;
 }

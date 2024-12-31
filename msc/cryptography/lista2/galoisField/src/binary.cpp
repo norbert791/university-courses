@@ -20,19 +20,21 @@ Field Field::operator*(const Field& f) const {
   boost::multiprecision::cpp_int a = val;
   boost::multiprecision::cpp_int b = f.val;
 
+  const auto msb = boost::multiprecision::msb(base);
+  const auto mask = (boost::multiprecision::cpp_int{1} << msb) - 1;
+
   while (b > 0) {
     if (b & 1) {   // Check if the lowest bit is set
       result ^= a; // Add a to the result (XOR for GF(2^k))
     }
-    b >>= 1; // Shift b to the right
-    a <<= 1; // Shift a to the left
-    if (a & (1 << (boost::multiprecision::msb(
-                 base)))) { // Check if a exceeds the field size
-      a ^= base;            // Reduce modulo the base
+    b >>= 1;              // Shift b to the right
+    a <<= 1;              // Shift a to the left
+    if (a & (1 << msb)) { // Check if a exceeds the field size
+      a ^= base;          // Reduce modulo the base
     }
   }
 
-  return Field(result, this->base);
+  return Field(result & mask, this->base);
 }
 
 Field Field::operator/(const Field& f) const {
