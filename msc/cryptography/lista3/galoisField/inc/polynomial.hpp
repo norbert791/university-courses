@@ -11,6 +11,7 @@ namespace polynomial {
 
 class Field {
 public:
+  Field() = default;
   Field(std::vector<galoisfield::integer::Field> val,
         std::vector<galoisfield::integer::Field> base)
       : val(val), base(base) {}
@@ -24,10 +25,15 @@ public:
   Field operator-(const Field&) const;
   Field operator/(const Field&) const;
 
+  Field operator-() const;
+
+  Field operator*(boost::multiprecision::cpp_int) const;
+
   Field exp(const boost::multiprecision::cpp_int) const;
   Field inverse() const;
 
   inline bool operator==(const Field& f) const { return f.val == val; }
+  inline bool operator!=(const Field& f) const { return f.val != val; }
 
 private:
   std::vector<galoisfield::integer::Field> val;

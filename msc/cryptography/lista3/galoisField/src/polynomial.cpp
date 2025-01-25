@@ -54,11 +54,6 @@ Field Field::operator*(const Field& f) const {
   reduce(coeffs, this->base);
   normalize(coeffs);
 
-  for (const auto& c : coeffs) {
-    std::cout << c.getValue() << " ";
-  }
-  std::cout << std::endl;
-
   return Field(coeffs, this->base);
 }
 
@@ -125,11 +120,6 @@ Field Field::inverse() const {
     throw std::invalid_argument("not invertible");
   }
 
-  for (const auto& val : s0) {
-    std::cout << val.getValue() << " ";
-  }
-  std::cout << std::endl;
-
   return Field(s0, this->base);
 }
 
@@ -156,6 +146,24 @@ Field Field::exp(const boost::multiprecision::cpp_int f) const {
   }
 
   return result;
+}
+
+Field Field::operator*(const boost::multiprecision::cpp_int n) const {
+  std::vector<integer::Field> coeffs = this->val;
+  for (auto& coeff : coeffs) {
+    coeff = coeff * galoisfield::integer::Field(n, this->base[0].getBase());
+  }
+
+  return Field(coeffs, this->base);
+}
+
+Field Field::operator-() const {
+  std::vector<integer::Field> coeffs = this->val;
+  for (auto& coeff : coeffs) {
+    coeff = -coeff;
+  }
+
+  return Field(coeffs, this->base);
 }
 
 } // namespace polynomial

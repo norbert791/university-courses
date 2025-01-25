@@ -9,6 +9,7 @@ boost_dep = dependency('boost')
 gtest_dep = dependency('gtest', main: true)
 
 subdir('galoisField')
+subdir('elipticCurve')
 subdir('diffy-helman')
 
 main_int = executable('main_int', files('main_int.cpp'), dependencies: [boost_dep, galois_dep])
