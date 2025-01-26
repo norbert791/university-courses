@@ -1,65 +1,63 @@
 from pyspark.sql import SparkSession
-from pyspark.sql.functions import explode, split, lower, length, col, desc
-from pyspark.ml.feature import Tokenizer, StopWordsRemover
+from pyspark.sql.functions import col, explode, split, lower, regexp_replace, length
+from pyspark.ml.feature import StopWordsRemover, HashingTF, IDF
+from pyspark.ml.linalg import DenseVector
 import matplotlib.pyplot as plt
 from wordcloud import WordCloud
 
-def process_shakespeare_text(file_path):
-    # Initialize Spark Session
-    spark = SparkSession.builder \
-        .appName("ShakespeareTextAnalysis") \
-        .getOrCreate()
+# Initialize Spark session
+spark = SparkSession.builder.appName("WordCloud").getOrCreate()
 
-    # Read text file
-    text_df = spark.read.text(file_path)
+# Read all text files under the "shakespear/" directory
+text_df = spark.read.text("shakespear/*.txt")
+text_df.show()
 
-    # Tokenize text
-    tokenizer = Tokenizer(inputCol="value", outputCol="words")
-    words_df = tokenizer.transform(text_df)
+# Preprocess text: convert to lowercase, remove punctuation, and split into words
+words_df = text_df.select(split(lower(regexp_replace(col("value"), "[^a-zA-Z\\s]", "")), "\\s+").alias("words"))
 
-    # Preprocess words
-    processed_words = words_df.select(
-        explode("words").alias("word")
-    ).filter(
-        (length(col("word")) > 2) & 
-        (col("word") != "")
-    )
+# Remove stop words and words of length shorter than 3
+remover = StopWordsRemover(inputCol="words", outputCol="filtered_words")
+remover.loadDefaultStopWords("english")
+filtered_df = remover.transform(words_df)
 
-    filtered_df = processed_words.select("word")
+# Explode the filtered words into individual rows
+filtered_words_df = filtered_df.select(explode(col("filtered_words")).alias("word"))
+filtered_words_df = filtered_words_df.filter(length(col("word")) >= 3)
 
-    # Remove stop words
-    remover = StopWordsRemover(inputCol="word", outputCol="filtered_words")
-    remover.setCaseSensitive(False)
-    remover.setStopWords(remover.loadDefaultStopWords("english"))
-    print(processed_words.head())
-    filtered_df = remover.transform(processed_words)
+# Compute term frequency (TF)
+hashing_tf = HashingTF(inputCol="filtered_words", outputCol="raw_features")
+featurized_data = hashing_tf.transform(filtered_df)
 
-    
-    # Count word frequencies
-    word_counts = filtered_df \
-        .groupBy("word") \
-        .count() \
-        .orderBy(desc("count"))
+# Compute inverse document frequency (IDF)
+idf = IDF(inputCol="raw_features", outputCol="features")
+idf_model = idf.fit(featurized_data)
+rescaled_data = idf_model.transform(featurized_data)
 
-    # Generate word cloud
-    word_freq_dict = {row['word']: row['count'] for row in word_counts.collect()}
-    
-    wordcloud = WordCloud(width=800, height=400).generate_from_frequencies(word_freq_dict)
-    plt.figure(figsize=(10,5))
-    plt.imshow(wordcloud, interpolation='bilinear')
-    plt.axis("off")
-    plt.tight_layout(pad=0)
-    plt.savefig('shakespeare_wordcloud.png')
-    plt.close()
+# Extract TF-IDF scores
+def extract_values(v):
+    return v.values.tolist()
 
-    # Show top 20 words
-    print("Top 20 words:")
-    word_counts.show(20)
+extract_values_udf = spark.udf.register("extract_values", extract_values, "array<double>")
 
-    # Close Spark session
-    spark.stop()
+tfidf_scores = rescaled_data.select(explode(col("filtered_words")).alias("word"), explode(extract_values_udf(col("features"))).alias("score"))
 
-    return word_counts
+# Sum the TF-IDF scores for each word
+tfidf_scores = tfidf_scores.groupBy("word").sum("score").orderBy("sum(score)", ascending=False)
 
-# Example usage
-results = process_shakespeare_text("./shakespear/hamlet.txt")
+# Get the 20 words with the highest TF-IDF scores
+top_words = tfidf_scores.limit(20).collect()
+
+# Convert to dictionary for word cloud
+word_freq = {row['word']: row['sum(score)'] for row in top_words}
+
+# Generate word cloud
+wordcloud = WordCloud(width=800, height=400, background_color='white').generate_from_frequencies(word_freq)
+
+# Display the word cloud
+plt.figure(figsize=(10, 5))
+plt.imshow(wordcloud, interpolation='bilinear')
+plt.axis('off')
+plt.show()
+
+# Stop Spark session
+spark.stop()
