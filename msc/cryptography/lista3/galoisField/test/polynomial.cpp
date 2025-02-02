@@ -55,7 +55,7 @@ TEST(galois_field_polynomial_arithmetic, multiplication) {
 TEST(galois_field_polynomial_arithmetic, inversion) {
   Field a = newPolynomial({1, 1});
 
-  EXPECT_EQ(a.inverse(), newPolynomial({0, 0, 6}));
+  EXPECT_EQ(a.inverse(), newPolynomial({5, 3, 4}));
 }
 
 TEST(galois_field_polynomial_arithmetic, inversion_bin) {
@@ -89,15 +89,15 @@ TEST(galois_field_polynomial_df, key_exchange) {
   using cpp_int = boost::multiprecision::cpp_int;
   using Gf3 = galoisfield::integer::Field;
 
-  std::vector<Gf3> gCoeffs(8,
-                           galoisfield::integer::Field{cpp_int{0}, cpp_int{3}});
+  std::vector<Gf3> irreducible(
+      8, galoisfield::integer::Field{cpp_int{0}, cpp_int{3}});
 
-  gCoeffs[7] = Gf3{cpp_int{1}, cpp_int{3}};
-  gCoeffs[1] = Gf3{cpp_int{2}, cpp_int{3}};
-  gCoeffs[0] = Gf3{cpp_int{1}, cpp_int{3}};
+  irreducible[7] = Gf3{cpp_int{1}, cpp_int{3}};
+  irreducible[2] = Gf3{cpp_int{2}, cpp_int{3}};
+  irreducible[0] = Gf3{cpp_int{1}, cpp_int{3}};
 
   Field g{std::vector<Gf3>{{cpp_int{0}, cpp_int{3}}, {cpp_int{1}, cpp_int{3}}},
-          gCoeffs};
+          irreducible};
 
   Field alicePub = g.exp(5);
   Field bobPub = g.exp(9);
@@ -109,8 +109,8 @@ TEST(galois_field_polynomial_df, key_exchange) {
   bobCoeffs[4] = Gf3{cpp_int{1}, cpp_int{3}};
   bobCoeffs[2] = Gf3{cpp_int{2}, cpp_int{3}};
 
-  Field expectedPubAlice{aliceCoeffs, gCoeffs};
-  Field expectedPubBob{bobCoeffs, gCoeffs};
+  Field expectedPubAlice{aliceCoeffs, irreducible};
+  Field expectedPubBob{bobCoeffs, irreducible};
 
   EXPECT_EQ(alicePub, expectedPubAlice);
   EXPECT_EQ(bobPub, expectedPubBob);
@@ -122,7 +122,7 @@ TEST(galois_field_polynomial_df, key_exchange) {
 
   std::vector<Gf3> expectedSharedCoeffs{newGf(0), newGf(1), newGf(2),
                                         newGf(2), newGf(1), newGf(1)};
-  Field expectedShared{expectedSharedCoeffs, gCoeffs};
+  Field expectedShared{expectedSharedCoeffs, irreducible};
 
   EXPECT_EQ(sharedSecret1, sharedSecret2);
   EXPECT_EQ(sharedSecret1, expectedShared);

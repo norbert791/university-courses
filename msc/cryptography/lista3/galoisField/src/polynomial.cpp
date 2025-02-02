@@ -63,64 +63,30 @@ Field Field::operator/(const Field& f) const {
 }
 
 Field Field::inverse() const {
-  std::vector<integer::Field> r0 = this->val;
-  std::vector<integer::Field> r1 = this->base;
-  std::vector<integer::Field> s0 = {integer::Field(1, this->base[0].getBase())};
-  std::vector<integer::Field> s1 = {integer::Field(0, this->base[0].getBase())};
+  // Extended Euclidean Algorithm to find the inverse
+  std::vector<integer::Field> r0 = this->base;
+  std::vector<integer::Field> r1 = this->val;
+  std::vector<integer::Field> t0 = {integer::Field(0, this->base[0].getBase())};
+  std::vector<integer::Field> t1 = {integer::Field(1, this->base[0].getBase())};
 
   while (!r1.empty()) {
-    // Handle the case where r1 becomes empty (not invertible)
-    if (r1.empty()) {
-      break;
-    }
+    std::vector<integer::Field> q = div(r0, r1);
+    std::vector<integer::Field> r = sub(r0, mult(q, r1));
+    normalize(r);
+    std::vector<integer::Field> t = sub(t0, mult(q, t1));
+    normalize(t);
 
-    // Normalize r1
-    if (r1.back().getValue() == 0) {
-      r1.pop_back();
-      continue;
-    }
-    integer::Field leading_inv = r1.back().inverse();
-    for (auto& coeff : r1) {
-      coeff = coeff * leading_inv;
-    }
-
-    std::vector<integer::Field> quotient{};
-    std::vector<integer::Field> remainder = r0;
-
-    while (!remainder.empty() &&
-           degree(remainder) >= degree(r1)) { // Check for empty remainder FIRST
-      integer::Field factor = remainder.back();
-      int shift =
-          static_cast<int>(degree(remainder)) - static_cast<int>(degree(r1));
-      if (shift < 0)
-        break;
-
-      std::vector<integer::Field> term(shift + 1,
-                                       integer::Field(0, r1[0].getBase()));
-      term.back() = factor;
-
-      quotient = add(quotient, term);
-      remainder = sub(remainder, mult(term, r1));
-      normalize(remainder);
-    }
-
-    std::vector<integer::Field> temp_r0 = r0;
     r0 = r1;
-    r1 = remainder;
-
-    std::vector<integer::Field> temp_s0 = s0;
-    s0 = s1;
-    s1 = sub(temp_s0, mult(quotient, s1));
-    normalize(s1);
+    r1 = r;
+    t0 = t1;
+    t1 = t;
   }
 
-  normalize(s0);
-
-  if (r0.empty()) {
-    throw std::invalid_argument("not invertible");
+  if (degree(r0) != 0 || r0[0].getValue() != 1) {
+    throw std::runtime_error("No inverse exists");
   }
 
-  return Field(s0, this->base);
+  return Field(t0, this->base);
 }
 
 Field Field::exp(const boost::multiprecision::cpp_int f) const {
@@ -271,6 +237,7 @@ sub(const std::vector<galoisfield::integer::Field>& v1,
     result[i] = swaped ? -result[i] : result[i];
   }
 
+  normalize(result);
   return result;
 }
 
@@ -288,6 +255,7 @@ add(const std::vector<galoisfield::integer::Field>& v1,
     result[i] += shorter[i];
   }
 
+  normalize(result);
   return result;
 }
 
