@@ -1,0 +1,13 @@
+# Object file
+*.o
+
+# Ada Library Information
+*.ali
+
+#Examples
+examples/*
+
+#temp files
+
+randomTestTempFile.txt
+plotsTemp.txt
