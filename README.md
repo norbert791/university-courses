@@ -66,14 +66,16 @@ Work that never reached a default branch is kept under `archive/<original-repo>/
 - **Document test inputs.** PDF and DOCX files from `Kodowanie-arytmetyczne` and
   `Kodowanie-uniwersalne` were stripped from every branch and all history because their
   redistribution status had not been established.
-- **Build output.** Stripped from all history: compiled artifacts (`.class`, `.jar`, `.war`,
-  `.o`, `.obj`, `.exe`, `.dll`, `.so`, `.pyc`), static archives (`.a`), `target/`,
-  `CMakeFiles/` and `cmake-build-debug/` trees, CMake-generated `Makefile`,
-  `cmake_install.cmake`, `CMakeCache.txt` and `.cmake/` API output, gnatmake `.objs/`
-  output, `.svn` metadata, Valgrind core dumps, a committed Python virtualenv, and three
-  ~59 MB model checkpoints. Hand-written makefiles were kept.
-
-A handful of extensionless compiled binaries predating these rules remain in the tree.
+- **Build output, caches, models and test clutter.** Stripped from all history: compiled
+  artifacts (`.class`, `.jar`, `.war`, `.o`, `.obj`, `.exe`, `.dll`, `.so`, `.pyc`, and
+  extensionless ELF/Mach-O executables), static archives (`.a`), `target/`, `CMakeFiles/`
+  and `cmake-build-debug/` trees, CMake-generated `Makefile`, `cmake_install.cmake`,
+  `CMakeCache.txt` and `.cmake/` API output, gnatmake `.objs/` output, `.svn` metadata,
+  Valgrind core dumps, a committed Python virtualenv, saved ML models and checkpoints
+  (`.h5` and SavedModel trees), TensorBoard logs (`umsi/lista4/logs/`), clangd index
+  caches (`.cache/clangd/`), OS/editor trash (`.DS_Store`, `.kate-swp`), the duplicate
+  `Hangman.tar.gz` archive, and unverified `.tga` test images from `kwantyzacja-wektorowa`.
+  Hand-written makefiles were kept.
 
 Third-party libraries that were vendored into assignments (libtga)
 and public research datasets (MovieLens, SMS Spam Collection, Fashion-MNIST and
