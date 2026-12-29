@@ -1,0 +1,11 @@
+<resources>
+    <string name="app_name">My Application</string>
+    <string name="GameTitle">Zgadnij liczbę!</string>
+    <string name="CurrentPrompt">Wpisz liczbę!</string>
+    <string name="scoreTitle">Próby</string>
+    <string name="ScoreCounter">0</string>
+    <string name="GuessButton">Zgadnij</string>
+    <string name="userWinsText">Wygrałeś w %1$d próbach! Jeśli chcesz grać dalej, to zgadnij jaką liczbę wylosowałem teraz!</string>
+    <string name="toLargePrompt">Za duża!</string>
+    <string name="toSmallPrompt">Za mała!</string>
+</resources>
