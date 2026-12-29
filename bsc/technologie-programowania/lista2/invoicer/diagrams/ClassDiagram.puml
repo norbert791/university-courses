@@ -1,0 +1,96 @@
+@startuml
+'https://plantuml.com/class-diagram
+skinparam classAttributeIconSize 0
+
+Class Item
+Class Invoice
+Class Customer
+Class InvoiceBuilder
+Interface CustomerManager
+Class Terminal
+Class NewCustomer
+Class MyManager
+Interface TaxMaster
+Interface UI
+Interface DataBaseManager
+Interface PDFPrinter
+
+CustomerManager "1" -- "*" Terminal : Mediates between other elements
+Invoice "*" --> "1" Customer
+Item "*" --> "1" InvoiceBuilder
+Customer ..> MyManager
+InvoiceBuilder ..> MyManager
+MyManager --|> CustomerManager : implements
+TaxMaster ..> InvoiceBuilder
+UI ..> Terminal
+PDFPrinter ..> Terminal
+MyManager --|> DataBaseManager: implements
+NewCustomer --+ Terminal
+Item --> Invoice
+DataBaseManager "1" --> "*" Terminal : database management
+
+Class Terminal{
+    showCustomers() : String
+    showInvoices() : String
+    showInvoices(Int) : String
+    addItem(<<String>>) : void
+    CreateInvoice() : void
+    CreateInvoice(int) : void
+}
+
+Interface CustomerManager{
+    selectCustomer(int) : void
+    CreateInvoice(String date) : void
+    addItem(Item) : void
+    getInvoices(int) : Invoice List
+    getInvoices() : Invoice List
+    getCustomers() : Customer List
+}
+
+Class Customer{
+    nip : String
+    address : String
+    firstName : String
+    lastName : String
+    AddInvoice() : void
+    showData() : <String>List
+}
+
+Class Invoice{
+    <CustomerFields>
+    --
+    items : <TaxedItem> List
+}
+Class Item{
+    id : Int
+    name : String
+    unitPrice : float
+    quantity : float
+    quantitySpecifier : String
+    tax : String
+    totalPrice : int
+}
+Interface TaxMaster{
+    TaxedPrice(int) : float
+    tax(int) : String
+}
+Class InvoiceBuilder{
+    items : Item
+    AddItem (String List) : void
+    CreateInvoice(<<Customer Data>>) : Invoice
+}
+Class MyManager{
+    customers : <Customer> ArrayList
+    selectedCustomer : Customer
+    builder : InvoiceBuilder
+}
+Interface DataBaseManager{
+    exportData() : void
+    importData() : void
+}
+Interface UI{
+    printInvoices();
+    printInvoices(int);
+    printClients();
+}
+@enduml
