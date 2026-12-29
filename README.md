@@ -56,6 +56,13 @@ Work that never reached a default branch is kept under `archive/<original-repo>/
   has not been established. Their directories were removed from every branch and all history here.
 - **Previously identified instructor material.** Course skeletons, training projects and
   supplied test suites identified during the earlier consolidation were removed from this repo.
+- **Teaching notebooks and lecture projects.** UMSI notebooks combine supplied lab material
+  with completed solutions; their complete historical versions are preserved in the private
+  archive. Standalone UMSI solution scripts remain here. The Mobile Applications
+  `Wyklad1Java` and `Wyklad1Kotlin` projects, including duplicate copies, are also archived
+  privately. These materials were removed from all branches and history here.
+- **WSI images.** Photographic inputs, converted copies and image plots were removed from
+  all branches and history. Supply local image inputs when running the relevant exercises.
 - **Document test inputs.** PDF and DOCX files from `Kodowanie-arytmetyczne` and
   `Kodowanie-uniwersalne` were stripped from every branch and all history because their
   redistribution status had not been established.
@@ -69,5 +76,7 @@ Work that never reached a default branch is kept under `archive/<original-repo>/
 A handful of extensionless compiled binaries predating these rules remain in the tree.
 
 Third-party libraries that were vendored into assignments (libtga)
-and public research datasets (MovieLens, SMS Spam Collection, Project Gutenberg texts)
-are kept with their original licence files intact.
+and public research datasets (MovieLens, SMS Spam Collection, Fashion-MNIST and
+Project Gutenberg texts) are kept with their original licence files intact.
+Fashion-MNIST includes the upstream Zalando copyright and MIT permission notice
+alongside the data, including in historical commits containing the dataset.

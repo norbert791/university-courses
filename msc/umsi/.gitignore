@@ -84,6 +84,15 @@ target/
 # Jupyter Notebook
 .ipynb_checkpoints
 
+# These notebooks mix supplied lab material with solutions and are archived privately.
+/lista1.ipynb
+/lista1/lista1.ipynb
+/lista2/lista2.ipynb
+/lista3/lista3.ipynb
+/lista4/lista4.ipynb
+/lista5/lista5.ipynb
+/lista6/lab6.ipynb
+
 # IPython
 profile_default/
 ipython_config.py

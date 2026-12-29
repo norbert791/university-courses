@@ -90,3 +90,7 @@ lint/tmp/
 ./mk1-261749
 mk1-261749/*
 firebaseDemo/*
+
+# Supplied lecture projects, including duplicate copies, are archived privately.
+**/Wyklad1Java/
+**/Wyklad1Kotlin/

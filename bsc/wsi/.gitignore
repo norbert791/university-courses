@@ -3,3 +3,13 @@
 
 # Ada Library Information
 *.ali
+
+# Image inputs and generated image copies are kept outside Git.
+*.jpg
+*.jpeg
+*.png
+*.gif
+*.webp
+*.bmp
+*.tif
+*.tiff
