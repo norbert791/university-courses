@@ -1,0 +1,11 @@
+# Object file
+*.bin
+
+# Ada Library Information
+*.ali
+
+# lex output
+
+*.yy.c
+
+*.vscode
