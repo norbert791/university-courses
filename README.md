@@ -1,8 +1,8 @@
 # university-courses
 
 Coursework from my studies at Wrocław University of Science and Technology (PWr),
-Algorithmic Computer Science — consolidated from 46 separate repositories into one,
-with full commit history preserved.
+Algorithmic Computer Science — consolidated from 44 separate repositories into one,
+with commit history retained for the included coursework.
 
 Commits span **2021-10-16 – 2026-12-29**. `git log -- <path>` shows the real history
 of any individual assignment.
@@ -18,12 +18,11 @@ bsc/
   kodowanie-i-kompresja-danych/    Kodowanie i Kompresja Danych            lista 1–7
   mps/                             Modele Probabilistyczne i Symulacje     lista 7
   obliczenia-naukowe/              Obliczenia Naukowe                      lista 1–5
-  paro/                            PARO                                    lista 1, STL
+  paro/                            PARO                                    lista 1
   technologie-programowania/       Technologie Programowania               lista 1–2
   technologie-sieciowe/            Technologie Sieciowe                    lista 2, 3, 5
   aplikacje-mobilne/               Aplikacje Mobilne
   metody-optymalizacji-dyskretnej/ Metody Optymalizacji Dyskretnej
-  nowoczesne-www/                  Nowoczesne Technologie WWW
   programowanie-wspolbiezne/       Programowanie Współbieżne
   wsi/                             Wstęp do Sztucznej Inteligencji
 msc/
@@ -50,10 +49,16 @@ Work that never reached a default branch is kept under `archive/<original-repo>/
 
 ## Not included
 
-- **Group work.** Assignments co-authored with other students were left in their original
-  repositories, so this repo contains only my own commits.
-- **Instructor-provided material.** Course skeletons, training projects and supplied test
-  suites distributed by teaching staff were removed rather than redistributed here.
+- **Private archive.** Group assignments, Nowoczesne Technologie WWW (`nowoczesne_www`)
+  and the PARO STL assignment (`paro2022-stl`) are preserved with their original contents
+  and history in [university-courses-archive](https://github.com/norbert791/university-courses-archive).
+  The two latter courses include supplied teaching material whose redistribution status
+  has not been established. Their directories were removed from every branch and all history here.
+- **Previously identified instructor material.** Course skeletons, training projects and
+  supplied test suites identified during the earlier consolidation were removed from this repo.
+- **Document test inputs.** PDF and DOCX files from `Kodowanie-arytmetyczne` and
+  `Kodowanie-uniwersalne` were stripped from every branch and all history because their
+  redistribution status had not been established.
 - **Build output.** Stripped from all history: compiled artifacts (`.class`, `.jar`, `.war`,
   `.o`, `.obj`, `.exe`, `.dll`, `.so`, `.pyc`), static archives (`.a`), `target/`,
   `CMakeFiles/` and `cmake-build-debug/` trees, CMake-generated `Makefile`,
@@ -63,6 +68,6 @@ Work that never reached a default branch is kept under `archive/<original-repo>/
 
 A handful of extensionless compiled binaries predating these rules remain in the tree.
 
-Third-party libraries that were vendored into assignments (googletest/googlemock, libtga)
+Third-party libraries that were vendored into assignments (libtga)
 and public research datasets (MovieLens, SMS Spam Collection, Project Gutenberg texts)
 are kept with their original licence files intact.
