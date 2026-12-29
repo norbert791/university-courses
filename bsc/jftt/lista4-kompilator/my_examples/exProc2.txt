@@ -1,0 +1,19 @@
+PROCEDURE slabnia(n) IS
+VAR acc
+BEGIN
+  acc := 0;
+  WHILE n > 0
+  DO
+    acc := acc + n;
+    n := n - 1;
+  ENDWHILE
+  n := acc;
+END
+
+PROGRAM IS
+VAR n
+BEGIN
+  READ n;
+  slabnia(n);
+  WRITE n;
+END

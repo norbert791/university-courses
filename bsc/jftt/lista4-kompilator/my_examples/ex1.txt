@@ -1,0 +1,8 @@
+PROGRAM IS
+VAR n, p
+BEGIN
+  READ n;
+  p := 3;
+  p := n + p;
+  WRITE p;
+END
