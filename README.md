@@ -5,6 +5,8 @@ This repository and the description below was created and curated by an AI agent
 
 I decided too keep this for sentiment and because some students might need it someday, although nowadays AI writes better code than I was back then :)
 
+## AI's glorious markdown starts here
+
 Coursework from my studies at Wrocław University of Science and Technology (PWr),
 Algorithmic Computer Science — consolidated from 44 separate repositories into one,
 with commit history retained for the included coursework.
