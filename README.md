@@ -1,5 +1,10 @@
 # university-courses
 
+## Disclaimer
+This repository and the description below was created and curated by an AI agent from my historical, handcrafted, repositories that I created during my 5y studies at Wrocław University of Science and Technology. There are some repositories, notably my Engineer and Master Thesis that I excluded from here and maintain in my private repository. Some of the data had to be stripped from the included repositories (e.g. Lecturer's assignment contents). There are multiple License files scattered here and there. Most of the code should still compile and work, although some test data might have been deleted during for the above mentioned reasons.
+
+I decided too keep this for sentiment and because some students might need it someday, although nowadays AI writes better code than I was back then :)
+
 Coursework from my studies at Wrocław University of Science and Technology (PWr),
 Algorithmic Computer Science — consolidated from 44 separate repositories into one,
 with commit history retained for the included coursework.
